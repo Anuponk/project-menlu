@@ -13,7 +13,7 @@ import {createAdventurePodiumClient} from './adventure-podium-notifications.js';
 import {setupAppUpdates} from './app-updates.js';
 import {createShareDialog,discoveryUrl,friendsShareUrlFor,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
 import {createCircleClient,setupCircles,readCircleToken,privateCirclesEnabled} from './circles.js';
-import {createQuotaLedger,constellationOrdinals,discoveryQuestIds,activationReached,attemptQuotaKind,quotaDecision,quotasApply} from '../campaign/premium-quota.js';
+import {createQuotaLedger,constellationOrdinals,activationReached,attemptQuotaKind,quotaDecision,quotasApply} from '../campaign/premium-quota.js';
 import {createCommerceClient,premiumSurfaceVisible} from '../persistence/commerce.js';
 import {createCommerceJournal,priceFromLabel} from '../analytics/commerce-journal.js';
 import {createScreenJournal,screenFor} from '../analytics/screen-journal.js';
@@ -31,9 +31,6 @@ import {consumeInstallRequest,installationChannel,PLAY_STORE_URL,requestedInstal
 import {pwaFirstOpenEligible,createPwaFirstOpen} from './pwa-first-open.js';
 import {readNativeAuthLinkResult,scrubNativeAuthLinkError,authLinkMessage} from '../persistence/auth-link-result.js';
 import {createPasswordRecoveryFlow,passwordRecoveryView} from './password-recovery.js';
-import {createAnalyticsNavigation} from './analytics-navigation.js';
-import {analyticsPlayers,buildAnalyticsDashboard,renderAnalyticsDashboard,revealAnalyticsQuest} from './analytics-dashboard.js';
-import {renderPlayerDirectory,renderPlayerSessions,rememberSessionExpansion} from './cockpit-sessions.js';
 import {DIFFICULTY_LABELS,qualifyDifficulty} from "../campaign/difficulty.js";
 import {readQuestView} from "../campaign/quest-view.js";
 import {QUEST_MILESTONES,questLearningRules,questPerformanceRecord,questBadgeQualification} from "../campaign/quest-rules.js";
@@ -61,16 +58,9 @@ import {createServiceLoad,governServiceCalls} from '../persistence/service-load.
 import {createGuestRanking,GUEST_AUTH_KEY} from '../persistence/guest-ranking.js';
 import {commitLegacyVictoryCommand as commitGuestLegacyVictory} from '../persistence/legacy-command.js';
 import {setupSocialHub} from './social-hub.js';
-import {renderAnalyticsEngagement} from './analytics-engagement.js';
-import {renderScreenAdoption,screenAdoptionDays} from './analytics-screens.js';
-import {renderPushRetention} from './analytics-push.js';
-import {renderActivityCockpit,ACTIVITY_DEFAULTS,SIMULATED_QUOTAS} from './analytics-activity.js';
-import {renderQuotaPlayers,quotaPlayersArgs,quotaPlayersState,QUOTA_PLAYERS_DEFAULTS} from './analytics-quota-players.js';
-import {renderVersionHealth} from './analytics-versions.js';
-import {renderCriticalIncidents} from './critical-incidents.js';
-import {renderHealthCockpit} from './health-cockpit.js';
 import {createPerformanceSampler} from '../analytics/performance-sampler.js';
-import {duelFromChallenge,duelFromSentRow,renderDuelCard,renderDuelRow,renderMyChallenges,renderFriendReceived,renderFriendSent} from '../campaign/duel-view.js';
+import {duelFromChallenge,duelFromSentRow,renderDuelCard,renderDuelRow,renderChallengeHistory,renderFriendReceived,renderFriendSent} from '../campaign/duel-view.js';
+import {buildChallengeHistory,createChallengeArchive,historyWhen,FINISHED_PAGE} from '../campaign/challenge-history.js';
 import {createSocialNotifications,forgetNotificationHistory} from './social-notifications.js';
 import {createRankingView} from './ranking.js';
 import {createVictoryPresentation} from './victory-presentation.js';
@@ -87,7 +77,6 @@ import {createDiagnostics} from "../testing/diagnostics.js";
 import {applyApprovedDeviceRecovery} from "../persistence/approved-device-recovery.js";
 import {createLongPressGuardian} from './long-press-guardian.js';
 import {createGestureClickSuppression} from './gesture-click-suppression.js';
-import {buildIncidentInvestigation,incidentAlerts,renderIncidentInvestigation} from './incident-investigation.js';
 import {createLocalPersistence} from "../persistence/local.js";
 import {currentCatalogueOrigin} from '../campaign/catalogue-origin.js';
 import {canonicalAttemptToResume,nextCanonicalAtLegacyBoundary,preserveAttemptSnapshot} from '../campaign/campaign-resume.js';
@@ -104,7 +93,6 @@ import {nextCanonicalQuest} from '../campaign/playable-navigation.js';
 import {extendedSequentialCount,extendedQuestLimit} from "../campaign/extended-boundary.js";
 import {generatedQuestReward,generatedAdventureRewards} from "../campaign/generated-rewards.js";
 import {generatedQuestProgress} from "../campaign/generated-progression.js";
-import {adminCatalogueTree,adminCanonicalCatalogueTree} from "../campaign/admin-catalogue.js";
 import {mapConstellationRange,generatedMapSummary} from "../campaign/generated-map.js";
 import {installQaScenario,activeQaScenario,qaScenarioPremium,qaChapterScenarios,qaScenarioSeenChapters} from "../campaign/qa-scenarios.js";
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,EXPANSION_CONTENT,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess,withPremiumPacks} from "../campaign/content.js";
@@ -116,7 +104,6 @@ import {chapterEnding,celestialEnding} from './chapter-ending.js';
 import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
 import {createChapterCelebration} from './chapter-celebration.js';
 import {createPlayInvitation,playInvitationContext,playInvitationMayAsk,markPlayInvitationAsked,markPlayInvitationAnswered,playInvitationPaused,playNativeReportDue,readPlayInvitation,reportPlayInvitationEvent} from './play-invitation.js';
-import {mountPlayInvitation} from './play-invitation-panel.js';
 import {createGoogleDirect,googleDirectEnabled,googleDirectSupported} from './google-direct.js';
 import {createV2Play} from "./v2-play.js";
 import {createV2PlayHome} from "./v2-play-home.js";
@@ -154,9 +141,6 @@ import {createOutboxHealthReporter,LOCAL_STORAGE_LIMIT_BYTES} from "../persisten
 import {buildReportSnapshot} from './report-snapshot.js';
 import {createMyReports} from './my-reports.js';
 import {createGroupRanking} from './group-ranking.js';
-import {mountFeedbackInbox} from './feedback-inbox.js';
-import {appendPlayerDates} from './cockpit-dates.js';
-import {playerHealth} from './player-health.js';
 import {createDiagnosticReporter,mapCloudDiagnostic,installDiagnosticListeners,diagnosticErrorKind} from '../persistence/diagnostic-reporter.js';
 import {createSyncPresentation} from "../persistence/sync-presentation.js";
 import {walletCommandsSupported,recoverWalletCacheDurably} from "../persistence/wallet-command.js";
@@ -173,8 +157,7 @@ import {milkyWaySvg,gildDrawing} from './celestial-effects.js';
 import {createCelestialCelebration} from './celestial-celebration.js';
 import {createTutorial} from "./tutorial.js";
 import {captureSupportCopy} from '../persistence/support-capture.js';
-import {mountSupportPanel,mountSupportDossier,mountSupportLookup} from './support-panel.js';
-import {mountAdventureAccess} from './adventure-access-panel.js';
+import {mountSupportPanel} from './support-panel.js';
 import {masteryUnlockCandidates,claimMasteryUnlocks} from './mastery-unlock.js';
 import {adventureOfferModel,mountAdventureOffer,purchaseProgressMessage,updateAdventureOfferMastery,mainSkyOffer} from './adventure-offer.js';
 import {purchaseThanksModel,showPurchaseThanks} from './purchase-thanks.js';
@@ -311,7 +294,6 @@ let authLinkWatchdog=null,passwordRecoveryFlowInstance=null;
 const bootBrandedLinkKind=(()=>{try{const params=new URL(location.href).searchParams;return params.get('lumen_confirm')?(params.get('type')==='recovery'?'recovery':'signup'):null}catch{return null}})();
 const firstWelcomeEligible=!PENDING_LINK&&(()=>{try{return claimFirstWelcome(localStorage,new URL(location.href))}catch{return false}})();
 let firstWelcome=null;
-let adminAnalytics=null;
 const qaParams=new URL(location.href).searchParams;
 const qaMode=qaParams.get("qa")==="new"?"new":null;
 const qaActive=qaMode==="new";
@@ -903,19 +885,24 @@ function preserveUnsyncedCloudProgress(reason){
   const prefix="lumenUnsyncedCloudBackupV2:"+uid+":";
   const progress=JSON.parse(JSON.stringify(lumenProgress));
   const payload=JSON.stringify({savedAt:new Date().toISOString(),reason,progress});
-  const latestKey=prefix+"latest";
-  const latest=localStorage.getItem(latestKey);
-  if(latest){
+  // #1392: compare with the newest immutable checkpoint. The former `latest` pointer
+  // duplicated it in full (1.6 MB on a large profile) and is no longer written.
+  let newestKey=null,newestTime=-1;
+  for(let i=0;i<localStorage.length;i++){
+   const candidate=localStorage.key(i);
+   if(!candidate?.startsWith(prefix)||candidate===prefix+"latest")continue;
+   const time=Number(candidate.slice(prefix.length).split(":")[0]);
+   if(time>newestTime){newestTime=time;newestKey=candidate}
+  }
+  if(newestKey){
    try{
-    const prev=JSON.parse(latest);
+    const prev=JSON.parse(localStorage.getItem(newestKey));
     if(sameCloudProfile(prev.progress,progress))return true;
    }catch(_){}
   }
   const key=prefix+Date.now()+":"+Math.random().toString(36).slice(2);
-  // Write immutable checkpoint first, then update the convenient latest pointer.
   localStorage.setItem(key,payload);
   if(localStorage.getItem(key)!==payload)throw Error("Unsynced checkpoint not verified");
-  try{localStorage.setItem(latestKey,payload)}catch(_){}
   recordCloudDiagnostic("outbox_preserved",{verified:true});
   return true;
  }catch(error){
@@ -1063,7 +1050,7 @@ get levelIndex(){return levelIndex},set levelIndex(value){levelIndex=value},
 get navigationLocked(){return !!socialChallenge},
 get usedHintThisGame(){return usedHintThisGame},set usedHintThisGame(value){usedHintThisGame=value}
 };
-const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilities,cloudSavePuzzle,verifyLegacyProgressMirror,cloudMergeProgress,initLumenCloud,cloudSaveDaily,cloudMergeDaily,cloudMergeHistoricalPerformance,signIn,signInWithGoogleToken,emailPasswordAuth,setAccountPassword,requestPasswordRecovery,signOut,hydrateCloudProfile}=createCloudPersistence(persistenceModel,{activeGameSeconds:(...args)=>activeGameSeconds(...args),campaignQuestCount:()=>playableQuestCount(),exactSkyScoreForSolvedPrefix:(...args)=>exactSkyScoreForSolvedPrefix(...args),saveLumenProgress:(...args)=>saveLumenProgress(...args),refreshJourney:(...args)=>refreshJourney(...args),init:(...args)=>init(...args),getLocale:()=>localePreference?.locale??"fr",isLocaleWriteAck:user=>localeWrite?.owner===user.id&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.at===localeWrite.choice.at&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.mode===localeWrite.choice.mode,onAccountChanged:(event)=>{if(event?.type==="account"||event?.type==="password_recovery")updateLocaleAccount(event.authEvent);queueMicrotask(()=>rankingView.mount());if(event?.type==="account")queueMicrotask(()=>{void refreshCommerce();void dailyRecaps?.wake();void refreshDailyEntry();const signedOut=event.authEvent==='SIGNED_OUT';dailyPushSettings?.ownerChanged({signedOut});socialPushSettings?.ownerChanged({signedOut})});queueDiagnosticPreferenceRefresh();if(event?.authEvent)recordCloudDiagnostic("auth_state_changed",{authEvent:event.authEvent,signedIn:!!lumenUser});if(["SIGNED_IN","TOKEN_REFRESHED"].includes(event?.authEvent)){const ownerId=lumenUser?.id,client=lumenSupabase;setTimeout(()=>{void resumeCanonicalAfterAuthRefresh(ownerId,client);void resumeLegacyAfterAuthRefresh(ownerId,client);acquisitionRecoveryAttempts=0;void acquisitionRecovery.wake()},0)}if(event?.type==="restore_failed"){cloudProfileFailure={reason:"restore_failed"};if(event.network)queueMicrotask(()=>enterNetworkUnavailable('auth'))}if(event?.type==="profile"){queueMicrotask(()=>void refreshRankingAccount());const input=document.getElementById("nicknameInput");if(input)input.value=lumenNickname}if(event?.type==="password_recovery")sessionStorage.setItem("lumenPasswordRecoveryPending","1");updateAuthUI();if(event?.type==="auth_link")showAuthLinkResult(event.result);if(event?.type==="account"&&lumenUser)void refreshCanonicalOutboxNotice(lumenUser.id);if(event?.type==="account"||event?.type==="profile")setTimeout(()=>void retryGuestClaims(),0);if(event?.type==="account"&&navigator.onLine===false&&offlineQuestAccessContext().verifiedSession)void resumeOfflineAfterAuth(lumenUser?.id,lumenSupabase);if(event?.type==="password_recovery")openPasswordRecovery()},renderDaily:(...args)=>renderDaily(...args),claimWalletDaily:(date,index)=>claimWalletDaily(date,index),afterAuthCloudSync:async()=>{
+const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilities,cloudSavePuzzle,verifyLegacyProgressMirror,cloudMergeProgress,initLumenCloud,cloudSaveDaily,cloudMergeDaily,cloudMergeHistoricalPerformance,signIn,signInWithGoogleToken,emailPasswordAuth,setAccountPassword,requestPasswordRecovery,signOut,hydrateCloudProfile}=createCloudPersistence(persistenceModel,{activeGameSeconds:(...args)=>activeGameSeconds(...args),campaignQuestCount:()=>playableQuestCount(),exactSkyScoreForSolvedPrefix:(...args)=>exactSkyScoreForSolvedPrefix(...args),saveLumenProgress:(...args)=>saveLumenProgress(...args),refreshJourney:(...args)=>refreshJourney(...args),init:(...args)=>init(...args),getLocale:()=>contentLocale(),isLocaleWriteAck:user=>localeWrite?.owner===user.id&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.at===localeWrite.choice.at&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.mode===localeWrite.choice.mode,onAccountChanged:(event)=>{if(event?.type==="account"||event?.type==="password_recovery")updateLocaleAccount(event.authEvent);queueMicrotask(()=>rankingView.mount());if(event?.type==="account")queueMicrotask(()=>{void refreshCommerce();void dailyRecaps?.wake();void refreshDailyEntry();const signedOut=event.authEvent==='SIGNED_OUT';dailyPushSettings?.ownerChanged({signedOut});socialPushSettings?.ownerChanged({signedOut})});queueDiagnosticPreferenceRefresh();if(event?.authEvent)recordCloudDiagnostic("auth_state_changed",{authEvent:event.authEvent,signedIn:!!lumenUser});if(["SIGNED_IN","TOKEN_REFRESHED"].includes(event?.authEvent)){const ownerId=lumenUser?.id,client=lumenSupabase;setTimeout(()=>{void resumeCanonicalAfterAuthRefresh(ownerId,client);void resumeLegacyAfterAuthRefresh(ownerId,client);acquisitionRecoveryAttempts=0;void acquisitionRecovery.wake()},0)}if(event?.type==="restore_failed"){cloudProfileFailure={reason:"restore_failed"};if(event.network)queueMicrotask(()=>enterNetworkUnavailable('auth'))}if(event?.type==="profile"){queueMicrotask(()=>void refreshRankingAccount());const input=document.getElementById("nicknameInput");if(input)input.value=lumenNickname}if(event?.type==="password_recovery")sessionStorage.setItem("lumenPasswordRecoveryPending","1");updateAuthUI();if(event?.type==="auth_link")showAuthLinkResult(event.result);if(event?.type==="account"&&lumenUser)void refreshCanonicalOutboxNotice(lumenUser.id);if(event?.type==="account"||event?.type==="profile")setTimeout(()=>void retryGuestClaims(),0);if(event?.type==="account"&&navigator.onLine===false&&offlineQuestAccessContext().verifiedSession)void resumeOfflineAfterAuth(lumenUser?.id,lumenSupabase);if(event?.type==="password_recovery")openPasswordRecovery()},renderDaily:(...args)=>renderDaily(...args),claimWalletDaily:(date,index)=>claimWalletDaily(date,index),afterAuthCloudSync:async()=>{
  if(qaActive||!lumenUser||!lumenSupabase)return;
  const priorAcquisitionRecovery=canonicalRecoveryContext;
  canonicalRecoveryContext=null;canonicalRecovery.cancel();
@@ -2232,27 +2219,18 @@ function syncAdministrationMenu(){
 }
 function updateAdminTools(){
  syncAdministrationMenu();
- const box=document.getElementById("adminTools"),cockpit=document.getElementById("adminCockpitOpen"),qaTools=document.getElementById("qaAccountTools");
+ const box=document.getElementById("adminTools"),qaTools=document.getElementById("qaAccountTools");
  if(!box)return;
  const analytics=hasInternalCapability("analytics_cockpit");
  box.hidden=!(analytics||qaActive);
  if(qaTools)qaTools.hidden=!(analytics||qaActive);
- // #708: Analytics is the single administration. For an administrator the test
- // tools live in Support (same element and handlers); a QA profile without the
- // capability keeps them in the menu so it can always return to the real profile.
- const supportTools=document.getElementById("analyticsSupportTools"),toolsHome=analytics&&supportTools?supportTools:box;
- if(qaTools&&toolsHome?.append&&qaTools.parentElement!==toolsHome)toolsHome.append(qaTools);
- if(cockpit)cockpit.hidden=!analytics;
+ // #1566: Cockpit Central (/admin/) is the only administration screen. The test
+ // tools and previews stay in this menu; a QA profile without the capability
+ // keeps its tools so it can always return to the real profile.
  const desktopCockpit=document.getElementById("adminDesktopCockpit");
  if(desktopCockpit)desktopCockpit.hidden=!analytics;
- const adminModal=document.getElementById('adminCockpit');
- if(!analytics||(adminModal?.cockpitOwner&&adminModal.cockpitOwner!==lumenUser?.id)){
-  adminAnalytics?.close({write:false});
-  for(const id of ['adminDiagnosticIncidents','adminPlayers','adminSupportLookup','adminTimeline','adminAccounts','adminCockpitKpis','adminDailyChart','adminRetention','adminFunnel','adminFriction','adminAlerts','adminFeedbacks','analyticsOverview','analyticsJourneys','analyticsTechnical','analyticsEngagement','analyticsScreens','analyticsPush','analyticsVersions','analyticsCriticalIncidents','analyticsHealthCockpit'])document.getElementById(id)?.replaceChildren();
-  const timeline=document.getElementById('adminTimeline');if(timeline){timeline.cockpitRequest=null;timeline.cockpitPlayer=null}
-  const modal=document.getElementById('adminCockpit');if(modal){modal.hidden=true;modal.cockpitOwner=null}
- }
- adminAnalytics?.syncAccess();
+ const previews=document.getElementById("adminPreviewTools");
+ if(previews)previews.hidden=!analytics;
 }
 function cloudReconciliationMessage(failure){
  if(failure?.reason==='partial_reconciliation'){
@@ -2586,6 +2564,10 @@ async function flushLocaleChoice(){
  }
 }
 function refreshLocalePresentation(){
+  // #1571: German, Italian or Portuguese chosen here or on another device: the screen
+  // changes once its catalogue is there (English if it cannot be reached offline).
+  const loading=localePreference.loading?.();
+  if(loading){void loading.then(refreshLocalePresentation);return}
   translate=localePreference.translator().t;
   dailyPushSettings?.refreshDevice();
   translateGameCopy();
@@ -2691,8 +2673,6 @@ function setupMobileAuth(){
    const id=button.dataset.qaScenario;
    button.setAttribute("aria-pressed",String(qaScenario===id));
    button.onclick=()=>{
-     // Leave Analytics before restarting the app with its local QA profile.
-     if(v2Shell.active())adminAnalytics?.close();
      const url=new URL(location.href);
      url.searchParams.set("qa","new");url.searchParams.set("qaFresh","1");url.searchParams.set("qaScenario",id);
      location.href=url.pathname+url.search+url.hash;
@@ -2713,7 +2693,6 @@ function setupMobileAuth(){
    chapterRun.setAttribute("aria-pressed",String(!!qaScenario&&qaScenario===chapterPick.value));
    chapterRun.onclick=()=>{
      if(!chapterPick.value)return;
-     if(v2Shell.active())adminAnalytics?.close();
      const url=new URL(location.href);
      url.searchParams.set("qa","new");url.searchParams.set("qaFresh","1");url.searchParams.set("qaScenario",chapterPick.value);
      location.href=url.pathname+url.search+url.hash;
@@ -3225,12 +3204,51 @@ function celebrateSocialChallengeSuccess(){
  if(celebrated)return;
  if(socialChallenge?.daily){celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");finishSocialChallenge("completed");return}trackAttemptEvent("attempt_completed",{outcome:"success",...(socialChallenge?.virtual?{virtual_duel:true}:{social_challenge:true}),hint_uses:hintUsesThisGame,verify_uses:verifyUsesThisGame,auto_marking_used:!!autoUsedThisGame});celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");trackAttemptEvent("challenge_completed",{duration_seconds:activeGameSeconds(),assisted:!!attemptEngine.snapshot()?.assistanceUsed});finishSocialChallenge("completed");
 }
-async function loadMyChallenges(){
+// #1570: « Mes défis » is one history of the challenges I sent and took up. The two extra
+// reads (targeted inbox, taken-up challenges) are made only when the list is opened; the
+// boot and focus refreshes keep reading the sent list alone, for the unread badge.
+const challengeArchive=createChallengeArchive({storage:localStorage,owner:()=>lumenUser?.id||null});
+let challengeHistory=null,historyReads=null,historyFinishedLimit=FINISHED_PAGE;
+function renderChallengeHistoryList(){
+ const list=document.getElementById("myChallengesList");if(!list||!challengeHistory)return;
+ const archivedOpen=!!list.querySelector('.history-archived')?.open;
+ list.innerHTML=renderChallengeHistory(challengeHistory,duelContext({canSendFriend:!!lumenUser,finishedLimit:historyFinishedLimit,when:at=>historyWhen(at,{t,locale:contentLocale()})}));
+ const archived=list.querySelector('.history-archived');if(archived&&archivedOpen)archived.open=true;
+}
+function rebuildChallengeHistory(){
+ const reads=historyReads?.owner===(lumenUser?.id||null)?historyReads:null;
+ challengeHistory=buildChallengeHistory({sent:myChallengeRows,inbox:reads?.inbox||null,played:reads?.played||null,details:receivedDuels,marks:challengeArchive.marks()});
+ renderChallengeHistoryList();
+ // Without the taken-up reader (older server), a finished targeted duel needs its get (#896), cached.
+ for(const id of challengeHistory.missing.slice(0,12)){
+  receivedDuels.set(id,'loading');
+  challengeClient.get(id).then(data=>{receivedDuels.set(id,data||'error')}).catch(()=>{receivedDuels.set(id,'error')}).finally(()=>{if(!document.getElementById("myChallengesModal")?.hidden)rebuildChallengeHistory()});
+ }
+}
+async function readChallengeHistory(owner){
+ const [inbox,played]=await Promise.all([owner?friendsClient.inbox().catch(()=>null):null,challengeClient.played().catch(()=>null)]);
+ return {owner,inbox,played};
+}
+function handleChallengeHistoryAction(event){
+ const el=event.target.closest("[data-history-open],[data-history-play],[data-history-archive],[data-history-archive-all],[data-history-restore],[data-history-more]");if(!el)return false;
+ const d=el.dataset;
+ if(d.historyOpen!==undefined){const entry=challengeHistory?.entries.get(d.historyOpen);if(entry?.openable&&entry.duel)showDuelCard(entry.duel)}
+ else if(d.historyPlay)location.href=socialChallengeUrl(d.historyPlay);
+ else if(d.historyArchive){challengeArchive.archive(d.historyArchive);rebuildChallengeHistory();document.querySelector('#myChallengesList .history-archived summary')?.focus({preventScroll:true})}
+ else if(d.historyArchiveAll!==undefined){challengeArchive.archive(challengeHistory?.unanswered||[]);rebuildChallengeHistory();document.querySelector('#myChallengesList .history-archived summary')?.focus({preventScroll:true})}
+ else if(d.historyRestore){challengeArchive.restore(d.historyRestore);rebuildChallengeHistory();document.querySelector('#myChallengesList [data-challenge-id="'+CSS.escape(d.historyRestore)+'"]')?.scrollIntoView({block:"center"})}
+ else if(d.historyMore!==undefined){historyFinishedLimit+=FINISHED_PAGE;renderChallengeHistoryList()}
+ return true;
+}
+async function loadMyChallenges({history=false}={}){
  try{
-  const rows=await challengeClient.sent(),list=document.getElementById("myChallengesList"),badge=document.getElementById("challengeUnreadBadge");let unread=0;
+  const owner=lumenUser?.id||null;
+  const [rows,reads]=await Promise.all([challengeClient.sent(),history?readChallengeHistory(owner):null]);
+  if((lumenUser?.id||null)!==owner)return [];
+  const badge=document.getElementById("challengeUnreadBadge");let unread=0;
   myChallengeRows=rows||[];for(const row of myChallengeRows)unread+=Number(row.unread_count)||0;
-  // #896: one duel row per participant (verdict, both times, gap).
-  list.innerHTML=renderMyChallenges(myChallengeRows,duelContext({canSendFriend:!!lumenUser}));
+  if(reads)historyReads=reads;
+  rebuildChallengeHistory();
   if(badge){badge.hidden=!unread;badge.textContent=unread||""}
   void refreshFriendsBadge();void renderVirtualDuels();
   return rows||[];
@@ -3239,10 +3257,13 @@ async function loadMyChallenges(){
 async function openMyChallenges(focusId=null,{duel=false}={}){
  // #925: the pause holds while the list loads, after the previous menu stepped aside.
  const loaded=menuPause.hold();let rows;
- try{rows=await loadMyChallenges();document.getElementById("myChallengesModal").hidden=false}finally{loaded()}
+ historyFinishedLimit=FINISHED_PAGE;
+ try{rows=await loadMyChallenges({history:true});document.getElementById("myChallengesModal").hidden=false}finally{loaded()}
+ // #896/#1570: a result notification opens the latest finished duel of that challenge.
+ const latest=focusId?(challengeHistory?.finished||[]).findIndex(e=>e.challengeId===focusId&&e.openable):-1;
+ if(latest>=historyFinishedLimit){historyFinishedLimit=Math.ceil((latest+1)/FINISHED_PAGE)*FINISHED_PAGE;renderChallengeHistoryList()}
  if(focusId)document.querySelector('#myChallengesList [data-challenge-id="'+CSS.escape(focusId)+'"]')?.scrollIntoView({block:"center"});
- // #896: a result notification opens the latest finished duel of that challenge.
- if(duel&&focusId){const row=(rows||[]).find(r=>r.challenge_id===focusId),index=(row?.participants||[]).findIndex(p=>["completed","abandoned"].includes(p?.status));if(index>=0)showDuelCard(duelFromSentRow(row,row.participants[index]))}
+ if(duel&&latest>=0)showDuelCard(challengeHistory.finished[latest].duel);
  const unread=(rows||[]).filter(r=>Number(r.unread_count)>0);for(const row of unread)await challengeClient.markRead(row.challenge_id);
  if(unread.length)loadMyChallenges();
 }
@@ -4089,7 +4110,7 @@ function setupFriends(){
    if(id)location.href=socialChallengeUrl(id)}
   handleDuelAction(event);
  });
- document.getElementById("myChallengesList")?.addEventListener("click",event=>{const send=event.target.closest("[data-send-friend]");if(send){openFriendPicker(send.dataset.sendFriend);return}handleDuelAction(event)});
+ document.getElementById("myChallengesList")?.addEventListener("click",event=>{const send=event.target.closest("[data-send-friend]");if(send){openFriendPicker(send.dataset.sendFriend);return}if(handleChallengeHistoryAction(event))return;handleDuelAction(event)});
  const sendFriend=document.getElementById("challengeSendFriend");if(sendFriend)sendFriend.onclick=()=>{if(pendingChallengeId)openFriendPicker(pendingChallengeId)};
  document.getElementById("friendPickerClose").onclick=()=>document.getElementById("friendPickerModal").hidden=true;
  document.getElementById("friendPickerList").addEventListener("click",async event=>{
@@ -4127,9 +4148,19 @@ function guestRankingSession(){return !lumenUser&&!qaActive&&!authSessionPending
 const rankingContext=()=>{const g=guestRankingSession();return g?{owner:g.owner,client:g.client,nickname:'',qa:false,guest:true}:{owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive}};
 const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,guestPending:(id,op)=>guestRanking?.pending(id,op),currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
 let invalidateRevisedQuestStats=()=>{};
-const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(update.state==='ready'&&!questReview&&inheritsQuestRecord(update.quest))invalidateRevisedQuestStats(update.quest.constellationId);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
+const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(update.state==='ready'&&!questReview&&inheritsQuestRecord(update.quest))invalidateRevisedQuestStats(update.quest.constellationId);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t,
+ // #1371: a guest's « withdrawn » board may be a merge into an account in another browser.
+ mergedElsewhere:owner=>rankingContext().guest&&guestRanking?guestRanking.mergedElsewhere(owner):false});
 // #974: the only general ranking exposed is the adventure ranking.
 let groupRanking=null,premiumStats=null,sevenDays=null;
+// #1569: a guest opens the full ranking of the quest it just won, as an account does.
+function questBoardArgs(quest){return {p_kind:'quest',p_id:quest.id,p_grid_revision:quest.gridRevision??0,p_scope:'general'}}
+function openQuestRanking(quest,origin){
+ const q=canonicalQuestById(quest?.id);if(!q)return;
+ const view=readQuestView(q,lumenProgress,canonicalConstellationQuests(q.constellationId),CONTENT_CONSTELLATIONS);
+ const entry=CONTENT_CONSTELLATIONS.find(c=>c.id===q.constellationId);
+ groupRanking?.open({questId:q.id,gridRevision:quest.gridRevision??q.gridRevision??0,questName:(entry?skyNavigation.displayName(entry):view.constellationName)+' · '+t('v2.compQuest',{number:view.position}),origin});
+}
 function openGroupRanking(quest,origin){
  if(!quest?.packId)return;
  const pack=CONTENT_PACKS.find(p=>p.id===quest.packId);
@@ -4442,8 +4473,9 @@ function ensureAttemptStarted(){
  if(started?.rankingVersion===1&&!socialChallenge&&!learningReplayActive()){
   const quest=activeQuest(),begin=()=>rankingClient.begin(quest,started).then(result=>{if(result?.eligible===false)demoteForServerWindow(started.attemptId)}).catch(()=>{});
   // #1294: a guest's ranked attempt opens its ranking session first (switch on only),
-  // on every quest of the campaign since #1365.
-  if(!lumenUser&&!qaActive&&guestRanking)void guestRanking.ensure().then(g=>{if(g&&guestRankingSession()){void sendAcquisition().catch(()=>{});return begin()}if(!g)guestJourney.error('session')});
+  // on every quest of the campaign since #1365. #1371: a ranked start, where a guest whose
+  // ticket left with a signup is asked again whether it was merged elsewhere.
+  if(!lumenUser&&!qaActive&&guestRanking)void guestRanking.ensure({ranked:true}).then(g=>{if(g&&guestRankingSession()){void sendAcquisition().catch(()=>{});return begin()}if(!g)guestJourney.error('session')});
   else void begin();
  }
  trackAttemptEvent("attempt_started",{entry_point:attemptMode()});
@@ -5152,71 +5184,7 @@ let betaFeedback=null,myReports=null;
 function openBetaFeedback(options={}){betaFeedback?.open(options)}
 // #960: a « Report this problem » action for blocking errors, prefilled with the error code.
 function reportProblemButton(errorCode,surface='error'){const b=document.createElement('button');b.type='button';b.className='report-problem';b.textContent=t('feedback.reportThis');b.onclick=()=>openBetaFeedback({kind:'bug',surface,errorCode,origin:b});return b}
-// #1020/#960: the reports inbox (feedback-inbox.js) and the facts of the player table
-// (one bounded lumen_admin_player_health read), kept for the player's summary card.
-let adminInbox=null,adminHealth=null,adminPlayerNames=new Map();
-function adminFeedbackInbox(owner,client){
- if(adminInbox?.owner===owner&&adminInbox.client===client)return adminInbox;
- const authorized=()=>lumenUser?.id===owner&&lumenSupabase===client&&hasInternalCapability('analytics_cockpit');
- const inbox=mountFeedbackInbox(document.getElementById('adminFeedbacks'),{rpc:(name,args)=>client.rpc(name,args),authorized,
-  days:()=>Math.max(30,Number(document.getElementById('adminCockpitDays')?.value||30)),
-  onPlayer:key=>{adminAnalytics?.navigate('players');void loadAdminTimeline(key);document.getElementById('adminTimeline')?.scrollIntoView({block:'nearest'})},
-  onDossier:(host,{target,reference})=>mountSupportDossier(host,{client,owner,target,reference,authorized}),t});
- adminInbox={...inbox,owner,client};return adminInbox;
-}
-function showPlayerReports(key,label){
- adminAnalytics?.navigate('support');
- void adminInbox?.filterPlayer(key,label||adminPlayerNames.get(key)||key);
- document.getElementById('adminFeedbacks')?.closest('details')?.setAttribute('open','');
-}
-// #708: compact summary first (health, last quest, versions, check), details folded.
-function renderAdminPlayerSummary(box,key){
- const facts=adminHealth?.players?.[key];if(!box)return;
- const model=playerHealth(facts,{t}),doc=box.ownerDocument,card=doc.createElement('section');card.className='admin-player-summary';card.dataset.health=model.state;
- const title=doc.createElement('h4');title.textContent=(adminPlayerNames.get(key)||t('admin.summary.player'))+' — '+model.icon+' '+model.label;card.append(title);
- const list=doc.createElement('ul');
- const line=(label,value)=>{const li=doc.createElement('li');const strong=doc.createElement('strong');strong.textContent=t(label)+' : ';li.append(strong,value);list.append(li)};
- const date=v=>v?new Date(v).toLocaleString(t('admin.dateLocale')):null;
- line('admin.summary.state',model.reasons.join(' · '));
- line('admin.summary.lastQuest',date(model.gameAt)||t('admin.summary.noQuest'));
- line('admin.summary.sync',model.devices?(model.pending?t('admin.summary.pending',{count:model.pending}):t('admin.summary.noPending')):t('admin.summary.notObserved'));
- line('admin.summary.web',model.web?t('admin.summary.seen',{version:model.web.version,date:date(model.web.at)}):t('admin.summary.unknown'));
- line('admin.summary.android',model.android?t('admin.summary.seen',{version:model.android.version,date:date(model.android.at)}):t('admin.summary.noNative'));
- line('admin.summary.check',model.observedAt?t('admin.summary.checkValue',{date:date(model.observedAt),freshness:model.freshness}):t('admin.summary.none'));
- line('admin.summary.lastSignIn',date(facts?.auth_at)||t('admin.summary.unknown'));
- card.append(list);
- if(model.reports.total){const b=doc.createElement('button');b.type='button';b.textContent=t('admin.summary.reports',{open:model.reports.open,total:model.reports.total});b.onclick=()=>showPlayerReports(key);card.append(b)}
- const details=doc.createElement('details');const summary=doc.createElement('summary');summary.textContent=t('admin.summary.details');details.append(summary);
- const dates=doc.createElement('div');dates.className='admin-player-dates';appendPlayerDates(dates,{},facts||undefined);details.append(dates);
- const devices=doc.createElement('pre');devices.textContent=JSON.stringify(facts?.devices||[],null,1);details.append(devices);card.append(details);
- box.prepend(card);
-}
 function adminEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function adminNumber(v){return new Intl.NumberFormat("fr-FR").format(Number(v)||0)}
-function adminEventLabel(name){return ({session_start:"Ouverture",attempt_started:"Quête commencée",puzzle_start:"Quête commencée",attempt_completed:"Quête réussie",puzzle_complete:"Quête réussie",attempt_reset:"Réinitialisation",attempt_abandoned:"Abandon",hint_used:"Indice utilisé",verify_used:"Vérification",guided_intervention:"Contrôle guidé"}[name]||name)}
-async function loadAdminTimeline(key){
- if(typeof key!=='string'||!key.startsWith('u:'))return;
- if(!lumenUser||!lumenSupabase||!hasInternalCapability('analytics_cockpit'))return;
- const owner=lumenUser.id,client=lumenSupabase,box=document.getElementById("adminTimeline"),request={};
- rememberSessionExpansion(box);
- box.cockpitRequest=request;box.cockpitPlayer=key;
- const authorized=()=>lumenUser?.id===owner&&lumenSupabase===client&&hasInternalCapability('analytics_cockpit')&&box.cockpitRequest===request;
- box.innerHTML="<p>Chargement…</p>";
- let response;try{response=await client.rpc("lumen_admin_player_sessions",{p_player_key:key})}catch(_){response={error:true}}
- if(!authorized())return;
- const {data,error}=response;
- if(error){box.innerHTML="<p>Timeline indisponible.</p>";return}
- renderPlayerSessions(box,data,{authorized,scope:owner+':'+key});
- renderAdminPlayerSummary(box,key);
- void mountSupportDossier(box,{client,owner,target:key.slice(2),authorized});
- void mountAdventureAccess(box,{client,owner,target:key.slice(2),authorized,packs:CONTENT_PACKS});
- void mountPlayInvitation(box,{client,owner,target:key.slice(2),authorized});
-}
-function adminAlerts(rows){
- const alerts=[];
- for(const r of rows||[]){const started=Number(r.started)||0,completed=Number(r.completed)||0;if(started<3)continue;const rate=started?completed/started:0;if(rate<.55)alerts.push("Q"+r.quest_ordinal+" : seulement "+Math.round(rate*100)+" % des joueurs observés terminent la quête ("+started+" joueurs).");if(Number(r.resets)>=started)alerts.push("Q"+r.quest_ordinal+" : resets élevés ("+r.resets+" pour "+started+" joueurs).");if(Number(r.hints)>started*.8)alerts.push("Q"+r.quest_ordinal+" : indices très utilisés ("+r.hints+").")}
- return alerts.slice(0,6);
-}
 function canonicalQuestAccess(quest,as={}){
  return canonicalInsertedQuestDecision(quest,navigationProgress(),{
   entitlements:adventureAccessEntitlements(),entitlementsState:adventureEntitlementsState(),attempt:attemptEngine.snapshot(),
@@ -5337,257 +5305,24 @@ function renderCanonicalJourneyPreview(){
   section.appendChild(group);
  }
 }
-function renderAdminCatalogue(){
- const host=document.getElementById("adminCatalogueTree");
- if(!host)return;
- host.replaceChildren();
- for(const adventure of adminCanonicalCatalogueTree()){
-  const group=document.createElement("details");
-  const heading=document.createElement("summary");
-  heading.textContent=adventure.name+" · "+adventure.constellations.length+" constellations · "+adventure.questCount+" quêtes";
-  group.appendChild(heading);
-  for(const constellation of adventure.constellations){
-   const section=document.createElement("details");
-   const label=document.createElement("summary");
-   label.textContent=constellation.name+" · "+constellation.quests.length+" grilles";
-   section.appendChild(label);
-   const wrap=document.createElement("div");wrap.className="admin-table-wrap";
-   const table=document.createElement("table");
-   const thead=document.createElement("thead");
-   const header=document.createElement("tr");
-   for(const title of ["Quête","Grille","Taille","Difficulté"]){const th=document.createElement("th");th.textContent=title;header.appendChild(th)}
-   thead.appendChild(header);table.appendChild(thead);
-   const tbody=document.createElement("tbody");
-   for(const quest of constellation.quests){
-    const tr=document.createElement("tr");
-    for(const value of [quest.number,quest.id||"—",quest.size?quest.size+"×"+quest.size:"—",quest.difficulty]){
-     const td=document.createElement("td");td.textContent=String(value);tr.appendChild(td);
-    }
-    tbody.appendChild(tr);
-   }
-   table.appendChild(tbody);wrap.appendChild(table);section.appendChild(wrap);group.appendChild(section);
-  }
-  host.appendChild(group);
- }
-}
-async function loadAdminCockpit(){
- if(!lumenUser||!lumenSupabase||!hasInternalCapability('analytics_cockpit'))return;
- const requestUser=lumenUser.id,requestClient=lumenSupabase,request={};
- const modal=document.getElementById('adminCockpit');if(modal)modal.cockpitOwner=requestUser;
- loadAdminCockpit.request=request;
- const authorized=()=>lumenUser?.id===requestUser&&lumenSupabase===requestClient&&hasInternalCapability('analytics_cockpit')&&loadAdminCockpit.request===request;
- let supportLookup=document.getElementById('adminSupportLookup');
- if(!supportLookup){supportLookup=document.createElement('div');supportLookup.id='adminSupportLookup';document.getElementById('adminPlayers').after(supportLookup)}
- mountSupportLookup(supportLookup,{client:requestClient,owner:requestUser,authorized});
- const status=document.getElementById("adminCockpitStatus"),days=Number(document.getElementById("adminCockpitDays")?.value||7);
- status.textContent="Actualisation…";
- const [cockpit,accounts,playerSnapshot,syncHealth,questMetrics,engagement,versionHealth,criticalIncidents,healthSnapshot]=await Promise.all([
-   lumenSupabase.rpc("lumen_admin_cockpit",{p_days:days}),
-   lumenSupabase.rpc("lumen_admin_accounts",{p_limit:250}),
-   lumenSupabase.rpc("lumen_admin_recent_players",{p_limit:250}),
-   lumenSupabase.rpc("lumen_admin_sync_health",{p_days:days}),
-   lumenSupabase.rpc("lumen_admin_quest_metrics",{p_days:days}),
-   lumenSupabase.rpc("lumen_admin_engagement",{p_days:days}),
-   lumenSupabase.rpc("lumen_admin_version_health",{p_days:days}),
-   lumenSupabase.rpc("lumen_admin_critical_incidents"),
-   lumenSupabase.rpc("lumen_admin_health_snapshot",{p_days:days})
- ].map(request=>Promise.resolve(request).catch(()=>({error:{message:'Service indisponible'}}))));
- if(!authorized())return;
- // #708 Lot C: Acquisition & engagement (aggregates; a failed source is shown as unavailable).
- renderAnalyticsEngagement(document.getElementById('analyticsEngagement'),engagement.error?null:engagement.data,{collectionEnabled:cockpit.data?.collection?.enabled===true,t});
- // #708 Lot D: release comparison with exposure (a failed source is unavailable, not 0).
- renderVersionHealth(document.getElementById('analyticsVersions'),versionHealth.error?null:versionHealth.data,{t});
- renderHealthCockpit(document.getElementById('analyticsHealthCockpit'),healthSnapshot.error?null:healthSnapshot.data,{t});
- renderCriticalIncidents(document.getElementById('analyticsCriticalIncidents'),criticalIncidents.error?null:criticalIncidents.data,{
-  t,acknowledge:async (signature,episode)=>{
-   if(!authorized())return false;
-   const result=await requestClient.rpc('lumen_admin_ack_critical_incident',{p_signature:signature,p_episode:episode});
-   return authorized()&&!result.error&&result.data===true;
-  }
- });
- const receivedPlayers=new Map((cockpit.data?.service_activity?.players||[]).map(p=>[p.player_key,p]));
- const players=analyticsPlayers(playerSnapshot.error?[]:playerSnapshot.data,accounts.error?[]:accounts.data).map(x=>({...x,current_quest:Math.max(questMetrics.data?.current_players?.[x.player_key]||0,receivedPlayers.get(x.player_key)?.furthest_confirmed_quest||0)||null}));
- const playerError=playerSnapshot.error&&accounts.error;
- // #708: one bounded read gives the facts of the whole player table (replaces observations).
- let observations;try{observations=await requestClient.rpc('lumen_admin_player_health',{p_player_keys:players.map(p=>p.player_key)})}catch(_){observations={error:true}}
- if(!authorized())return;
- adminHealth=observations.error?null:observations.data;adminPlayerNames=new Map(players.map(p=>[p.player_key,String(p.display_name||p.player_label||'Joueur')]));
- const d={...cockpit.data,friction:questMetrics.data?.friction||[],funnel:questMetrics.data?.funnel||[]},m=d.summary||{};
- document.getElementById("adminCockpitKpis").innerHTML=[
-  ["Joueurs uniques",null],["Nouveaux",null],["Revenants",null],["DAU",null],["WAU",null],["Sessions",null],["Quêtes commencées",null],["Quêtes terminées",null],["Feedbacks reçus",m.feedback_count]
- ].map(x=>'<div class="admin-kpi"><strong>'+(x[1]==null?'—':adminNumber(x[1]))+'</strong><span>'+x[0]+'</span></div>').join("");
- const health=syncHealth.error?null:syncHealth.data;
- const incidentView=document.getElementById('adminDiagnosticIncidents');
- renderIncidentInvestigation(incidentView,health?.diagnostics,{authorized});
- const daily=d.daily||[],max=Math.max(1,...daily.map(x=>Number(x.players)||0));
- document.getElementById("adminDailyChart").innerHTML=daily.map(x=>'<div class="admin-bar" style="height:'+Math.max(4,Math.round(100*(Number(x.players)||0)/max))+'%" data-label="'+adminEsc(x.activity_date+" · "+x.players+" joueurs")+'"></div>').join("");
- document.getElementById("adminRetention").innerHTML=["j1","j3","j7"].map(k=>'<div><strong>—</strong><span>'+k.toUpperCase()+' · collecte interrompue</span></div>').join("");
- const funnel=d.funnel||[];document.getElementById("adminFunnel").innerHTML=funnel.map(x=>'<div class="admin-funnel-row"><span>'+adminEsc(x.label)+'</span><strong>'+(x.players==null?'—':adminNumber(x.players))+' joueur(s) observé(s)</strong></div>').join("");
- document.getElementById("adminFriction").innerHTML=(d.friction||[]).map(x=>'<tr><td>Q'+x.quest_ordinal+'</td>'+[x.started,x.completed,x.resets,x.abandons,x.hints,x.verifies].map(value=>'<td>'+(value==null?'—':adminNumber(value))+'</td>').join('')+'<td>'+(x.median_seconds==null?'—':Math.round(x.median_seconds)+' s')+'</td></tr>').join('');
- const syncAlerts=health&&Number(health.stalled_players)>0?["Hydratation : "+health.stalled_players+" compte(s) avec un incident non résolu connu depuis plus de 15 minutes ; état actuel à vérifier"]:[];
- const outboxAlerts=health?.outbox?.alerts||[];
- const detailAlerts=incidentAlerts(buildIncidentInvestigation(health?.diagnostics));
- const alerts=[...syncAlerts,...outboxAlerts.map(a=>'Sauvegarde '+a.state+' · '+a.pending+' opération(s) · '+a.platform+' · '+a.version),...detailAlerts.map(a=>a.text)];document.getElementById("adminAlerts").innerHTML=alerts.map(x=>'<div class="admin-alert"><strong>⚠</strong><span>'+adminEsc(x)+'</span></div>').join("")||"<p>Pas d’alerte dans les sources disponibles. La couverture reste partielle.</p>";
- const directory=document.getElementById('adminPlayers');
- if(playerError){directory.replaceChildren();const note=document.createElement('p');note.textContent='Activité récente indisponible.';directory.append(note)}
- else renderPlayerDirectory(directory,players,observations.error?undefined:observations.data,{authorized,onSelect:loadAdminTimeline,onReports:showPlayerReports,t});
- const timeline=document.getElementById('adminTimeline');
- if(timeline?.cockpitPlayer){
-  if(players.some(p=>p.player_key===timeline.cockpitPlayer))loadAdminTimeline(timeline.cockpitPlayer);
-  else {timeline.cockpitRequest=null;timeline.cockpitPlayer=null;timeline.textContent='Sélectionne un joueur inscrit.'}
- }
- const accountRows=document.getElementById("adminAccounts");
- if(accountRows)accountRows.innerHTML=accounts.error?'<tr><td colspan="6">Comptes indisponibles.</td></tr>':(accounts.data||[]).map(x=>'<tr><td>'+adminEsc(x.email||"—")+'</td><td>'+adminEsc(x.nickname||"—")+'</td><td>'+new Date(x.created_at).toLocaleString("fr-FR")+'</td><td>'+(x.last_sign_in_at?new Date(x.last_sign_in_at).toLocaleString("fr-FR"):"—")+'</td><td>'+(x.last_activity?new Date(x.last_activity).toLocaleString("fr-FR"):"—")+'</td><td>'+(questMetrics.data?.current_players?.['u:'+x.user_id]||"—")+'</td></tr>').join("")||'<tr><td colspan="6">Aucun compte.</td></tr>';
- // #1020: the inbox reads its own page (filters and counters kept across refreshes).
- void adminFeedbackInbox(requestUser,requestClient).load();
- renderAnalyticsDashboard({overview:document.getElementById('analyticsOverview'),journeys:document.getElementById('analyticsJourneys'),technical:document.getElementById('analyticsTechnical')},
-  buildAnalyticsDashboard({product:cockpit.error?null:cockpit.data,quests:questMetrics.error?null:questMetrics.data,health,players,observations:observations.error?null:observations.data,catalogue:adminCanonicalCatalogueTree(),days}),
-  {authorized,scope:requestUser,onAction:action=>{
-   if(!authorized())return;
-   const reveal=host=>{let parent=host.parentElement;while(parent&&parent!==modal){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement}host.closest('details')?.querySelector('summary')?.focus();host.scrollIntoView({block:'nearest'})};
-   const section=action.type==='quest'?'journeys':['player','players'].includes(action.type)?'players':action.type==='diagnostics'?'sync':action.section;
-   adminAnalytics?.navigate(section);
-   if(action.type==='quest')revealAnalyticsQuest(document.getElementById('analyticsJourneys'),action.key);
-   if(['player','players'].includes(action.type)){
-    const directory=document.getElementById('adminPlayers'),search=directory.querySelector('input[type=search]');
-    if(search){search.value='';search.dispatchEvent(new Event('input'))}
-    directory.querySelector('[data-health-filter="'+(action.state||'all')+'"]')?.click();
-    if(action.type==='player')void loadAdminTimeline(action.key);
-    reveal(document.getElementById(action.type==='player'?'adminTimeline':'adminPlayers'));
-   }
-   if(action.type==='diagnostics'){
-    const host=document.getElementById('adminDiagnosticIncidents');
-    const filter=host.querySelector('[aria-label="Filtrer les épisodes contenant une version de LUMEN"]');
-    if(filter&&[...filter.options].some(option=>option.value===action.version)){filter.value=action.version;filter.dispatchEvent(new Event('change'))}
-    reveal(host);
-   }
-  }});
- const missing=[[cockpit.error,'activité agrégée'],[questMetrics.error,'parcours'],[syncHealth.error,'santé technique'],[playerSnapshot.error,'activité analytique des joueurs'],[accounts.error,'métadonnées des comptes'],[observations.error,'états individuels']].filter(x=>x[0]).map(x=>x[1]);
- status.textContent='Actualisé à '+new Date().toLocaleTimeString('fr-FR')+(missing.length?' · Indisponible : '+missing.join(', '):' · Chaque indicateur précise son périmètre.');
-}
-// #1078 Écrans consultés: one aggregate read, only when Acquisition & engagement is
-// shown or its own filter changes (cached per request until « Actualiser »).
-let screenAdoptionInternal=false;const screenAdoptionCache=new Map();
-async function loadScreenAdoption({force=false}={}){
- const host=document.getElementById('analyticsScreens');
- if(!host||!lumenUser||!lumenSupabase||!hasInternalCapability('analytics_cockpit'))return;
- if(force)screenAdoptionCache.clear();
- const requestUser=lumenUser.id,client=lumenSupabase,request={};loadScreenAdoption.request=request;
- const authorized=()=>lumenUser?.id===requestUser&&lumenSupabase===client&&hasInternalCapability('analytics_cockpit')&&loadScreenAdoption.request===request;
- const args={p_days:screenAdoptionDays(document.getElementById('adminCockpitDays')?.value),p_include_internal:screenAdoptionInternal},key=JSON.stringify([requestUser,args]);
- const view={includeInternal:screenAdoptionInternal,onInternal:value=>{screenAdoptionInternal=!!value;void loadScreenAdoption()},t,locale:localePreference?.locale??'fr'};
- if(!screenAdoptionCache.has(key)){
-  renderScreenAdoption(host,{...view,loading:true});
-  const result=await Promise.resolve(client.rpc('lumen_admin_screen_adoption',args)).catch(()=>({error:true}));
-  if(!authorized())return;
-  if(result.error||!result.data){renderScreenAdoption(host,{...view,failed:true});return}
-  screenAdoptionCache.set(key,result.data);
- }
- renderScreenAdoption(host,{...view,data:screenAdoptionCache.get(key)});
-}
-// #1036 Notifications et rétention: one aggregate read, only when Acquisition &
-// engagement is shown or its own filter changes (cached until « Actualiser »).
-let pushRetentionInternal=false;const pushRetentionCache=new Map();
-async function loadPushRetention({force=false}={}){
- const host=document.getElementById('analyticsPush');
- if(!host||!lumenUser||!lumenSupabase||!hasInternalCapability('analytics_cockpit'))return;
- if(force)pushRetentionCache.clear();
- const requestUser=lumenUser.id,client=lumenSupabase,request={};loadPushRetention.request=request;
- const authorized=()=>lumenUser?.id===requestUser&&lumenSupabase===client&&hasInternalCapability('analytics_cockpit')&&loadPushRetention.request===request;
- const args={p_include_internal:pushRetentionInternal},key=JSON.stringify([requestUser,args]);
- const view={includeInternal:pushRetentionInternal,onInternal:value=>{pushRetentionInternal=!!value;void loadPushRetention()},t,locale:localePreference?.locale??'fr'};
- if(!pushRetentionCache.has(key)){
-  renderPushRetention(host,{...view,loading:true});
-  const result=await Promise.resolve(client.rpc('lumen_admin_push_retention',args)).catch(()=>({error:true}));
-  if(!authorized())return;
-  if(result.error||!result.data){renderPushRetention(host,{...view,failed:true});return}
-  pushRetentionCache.set(key,result.data);
- }
- renderPushRetention(host,{...view,data:pushRetentionCache.get(key)});
-}
-// #1044 Activité & Premium: three aggregate reads in one group, only when the section
-// is shown or a filter changes (cached per filter set until « Actualiser »).
-let activityFilters={...ACTIVITY_DEFAULTS},activityLoaded=null;
-// #1164: the per-player table is a fourth aggregate read of the same group; its own
-// view, filter and page changes read that one aggregate again (cached per request
-// until « Actualiser »), never on a timer.
-let quotaPlayersView={...QUOTA_PLAYERS_DEFAULTS};const quotaPlayersCache=new Map();
-async function loadActivityCockpit({force=false}={}){
- const host=document.getElementById('analyticsActivity');
- if(!host||!lumenUser||!lumenSupabase||!hasInternalCapability('analytics_cockpit'))return;
- const filters={...activityFilters},key=JSON.stringify(filters);
- if(!force&&activityLoaded===key)return;
- activityLoaded=key;
- if(force)quotaPlayersCache.clear();
- const requestUser=lumenUser.id,client=lumenSupabase,request={};loadActivityCockpit.request=request;
- const authorized=()=>lumenUser?.id===requestUser&&lumenSupabase===client&&hasInternalCapability('analytics_cockpit')&&loadActivityCockpit.request===request;
- const onFilter=next=>{activityFilters=next;quotaPlayersView={...quotaPlayersView,offset:0};void loadActivityCockpit()};
- const readQuotaPlayers=async state=>{
-  const args=quotaPlayersArgs(filters,state),cacheKey=JSON.stringify(args);
-  if(!quotaPlayersCache.has(cacheKey)){
-   const result=await Promise.resolve(client.rpc('lumen_admin_quota_players',args)).catch(()=>({error:true}));
-   if(result.error||!result.data)return null;
-   if(authorized())quotaPlayersCache.set(cacheKey,result.data);
-  }
-  return quotaPlayersCache.get(cacheKey)??null;
- };
- const onQuotaPlayers=async next=>{
-  if(!authorized())return;
-  const state=quotaPlayersState(next),target=host.querySelector('[data-quota-players]');quotaPlayersView=state;
-  const common={state,filters,onChange:onQuotaPlayers,...view};
-  renderQuotaPlayers(target,{...common,loading:true});
-  const data=await readQuotaPlayers(state);
-  if(!authorized()||quotaPlayersView!==state)return;
-  renderQuotaPlayers(host.querySelector('[data-quota-players]'),{...common,data,failed:!data});
- };
- const view={t,locale:localePreference?.locale??'fr'};
- renderActivityCockpit(host,{filters,status:t('admin.activity.loading'),onFilter,...view});
- const quests=canonicalQuestList(),threshold=Number(commerce.state.config.thresholdConstellation)||4;
- const discovery=discoveryQuestIds(quests,threshold);
- const safe=promise=>Promise.resolve(promise).catch(()=>({error:true}));
- const playersState=quotaPlayersState(quotaPlayersView);
- const [activity,conversion,simulation,players]=await Promise.all([
-  safe(client.rpc('lumen_admin_activity',{p_days:filters.days,p_include_internal:filters.includeInternal,p_segment:filters.segment,p_discovery_quests:discovery.length?discovery:null})),
-  safe(client.rpc('lumen_admin_conversion',{p_days:filters.days,p_include_internal:filters.includeInternal,p_channel:filters.channel,p_window_days:filters.windowDays})),
-  discovery.length?safe(client.rpc('lumen_admin_quota_simulation',{p_days:filters.days,p_discovery_quests:discovery,p_quotas:SIMULATED_QUOTAS,p_replay_quota:Number(commerce.state.config.replayDaily)||5})):{error:true},
-  readQuotaPlayers(playersState)]);
- if(!authorized())return;
- if(activity.error)activityLoaded=null;
- renderActivityCockpit(host,{activity:activity.error?null:activity.data,conversion:conversion.error?null:conversion.data,simulation:simulation.error?null:simulation.data,filters,onFilter,
-  quotaPlayers:{data:players,failed:!players,state:playersState,onChange:onQuotaPlayers},
-  ...view,status:(()=>{const missing=[[activity.error,'admin.activity.srcActivity'],[conversion.error,'admin.activity.srcConversion'],[simulation.error,'admin.activity.srcSimulation']].filter(x=>x[0]).map(x=>t(x[1])).join(', ');
-   return t('admin.activity.refreshed',{time:new Date().toLocaleTimeString(view.locale==='en'?'en-GB':view.locale)})+(missing?t('admin.activity.unavailableList',{list:missing}):'')})()});
-}
-function setupAdminCockpit(){
- const open=document.getElementById("adminCockpitOpen"),modal=document.getElementById("adminCockpit"),close=document.getElementById("adminCockpitClose"),refresh=document.getElementById("adminCockpitRefresh"),days=document.getElementById("adminCockpitDays");
- if(!open||!modal)return;
- adminAnalytics=createAnalyticsNavigation({window,document,modal,
-  allowed:()=>!!lumenUser&&!!lumenSupabase&&hasInternalCapability('analytics_cockpit'),
-  onOpen:()=>{pauseGameClock();updateAttemptUI();renderAdminCatalogue();loadAdminCockpit()},
-  onPeriodChange:loadAdminCockpit,
-  onSection:section=>{if(section==='activity')void loadActivityCockpit();if(section==='acquisition'){void loadScreenAdoption();void loadPushRetention()}}
- });
- open.textContent='📊 Ouvrir Analytics';open.onclick=()=>adminAnalytics.open();
- close.onclick=()=>adminAnalytics.close();refresh.onclick=()=>{loadAdminCockpit();if(adminAnalytics.section()==='activity')void loadActivityCockpit({force:true});else activityLoaded=null;if(adminAnalytics.section()==='acquisition'){void loadScreenAdoption({force:true});void loadPushRetention({force:true})}else{screenAdoptionCache.clear();pushRetentionCache.clear()}};
- days.onchange=()=>{loadAdminCockpit();if(adminAnalytics.section()==='acquisition')void loadScreenAdoption()};
- modal.onclick=e=>{if(e.target===modal)adminAnalytics.close()};
- adminAnalytics.syncAccess();
- const preview=document.getElementById('adminPreviewMastery');
- if(preview)preview.onclick=()=>{
+// #1566: the test previews live in the game's Administration menu (the former
+// in-game Analytics window is gone; Cockpit Central /admin/ holds the reports).
+// Presentation only, for an administrator: the menu closes first so the real
+// celebration is visible.
+function setupAdminPreviews(){
+ const run=(preview,unavailable)=>()=>{
   if(!hasInternalCapability('analytics_cockpit'))return;
   const status=document.getElementById('adminPreviewStatus');
-  if(previewAdventureMastery()){adminAnalytics.close();if(status)status.textContent=''}
-  else if(status)status.textContent='Aperçu indisponible : ouvre d’abord une quête d’aventure, hors célébration en cours.';
+  const menu=document.getElementById('mobileAuthPopover');
+  if(preview()){if(menu)menu.hidden=true;if(status)status.textContent=''}
+  else if(status)status.textContent=unavailable();
  };
+ const mastery=document.getElementById('adminPreviewMastery');
+ if(mastery)mastery.onclick=run(previewAdventureMastery,()=>'Aperçu indisponible : ouvre d’abord une quête d’aventure, hors célébration en cours.');
  const chapter=document.getElementById('adminPreviewChapter');
- if(chapter)chapter.onclick=()=>{
-  if(!hasInternalCapability('analytics_cockpit'))return;
-  const status=document.getElementById('adminPreviewStatus');
-  if(previewChapterTransition()){adminAnalytics.close();if(status)status.textContent=''}
-  else if(status)status.textContent=t('admin.previewChapterUnavailable');
- };
+ if(chapter)chapter.onclick=run(previewChapterTransition,()=>t('admin.previewChapterUnavailable'));
 }
-setupAdminCockpit();
+setupAdminPreviews();
 
 function setupBetaFeedback(){
  // #960: compact report form (bug, question, suggestion) with a receipt, a kept
@@ -5655,7 +5390,10 @@ function setupBetaFeedback(){
   identity:()=>({userId:qaActive?null:lumenUser?.id||null,anonymousId:lumenAnonymousId,client:qaActive?null:lumenSupabase}),
   // #1415: a new summary updates the bell from what is known, without another read.
   onSummary:()=>{try{socialNotifications.recompute()}catch{}}});
- groupRanking=createGroupRanking({document,t,pageOwner:()=>rankingContext().owner,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),onClose:(kind,id)=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector(kind==='constellation'?'.v2-constellation-ranking':kind==='chapter'?`.v2-chapter-row[data-chapter="${CSS.escape(String(id))}"] .v2-chapter-ranking`:'.v2-adventure-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!rankingContext().owner&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
+ groupRanking=createGroupRanking({document,t,pageOwner:()=>rankingContext().owner,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),
+  // #1569: the full general ranking of one quest, the same read as its review list.
+  questReader:quest=>(offset,limit)=>readCompetitionPage({...questBoardArgs(quest),p_offset:offset,p_limit:limit}),questCompanions:quest=>readRankingCompanions(questBoardArgs(quest)),duration:formatDuration,
+  onClose:(kind,id)=>{if(kind!=='quest'&&v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector(kind==='constellation'?'.v2-constellation-ranking':kind==='chapter'?`.v2-chapter-row[data-chapter="${CSS.escape(String(id))}"] .v2-chapter-ranking`:'.v2-adventure-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!rankingContext().owner&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
   rpc:(name,args)=>{const c=rankingContext().client;return c?c.rpc(name,args):Promise.resolve({error:{offline:true}})}});
 
  // #1030 lot 2: advanced statistics (Premium, or offered once the feature is met).
@@ -7020,6 +6758,8 @@ function renderVictoryRank(update){
  tile.replaceChildren();
  const strong=document.createElement('strong');strong.textContent=summary.label||t('ranking.notRanked');tile.append(strong);
  if(summary.lead){const lead=document.createElement('small');lead.textContent=summary.lead;tile.append(lead)}
+ // #1569: the summary shows the podium; the whole tile opens the full ranking of the quest.
+ if(!victoryFacts.review&&update.quest?.id&&(data.top??data.rows??[]).length){const all=document.createElement('button'),q=update.quest;all.type='button';all.className='victory-rank-all';all.textContent=t('ranking.fullList');all.setAttribute('aria-label',t('ranking.fullListLabel'));all.onclick=()=>openQuestRanking(q,all);tile.append(all)}
  if(summary.rank&&!victoryFacts.review)victoryCelebration.amplify(celebrationLevel({...victoryFacts,rank:summary.rank}).level);
 }
 let celestialPending=null;
@@ -8117,7 +7857,8 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
      shareResult.onclick=()=>lumenShare.result({...sharedVictory,milestone:achievement,constellations:pack?.constellationIds?.length||0,quests:canonicalScopeProgress(lumenProgress,{packId:playedQuest.packId}).total},shareResult);
     }
    }
-   const rankingExpected=!(socialChallenge||learningReplayActive()||qaActive||!lumenUser);
+   // #1569: a guest ranked under its temporary session reserves the same podium and rank as an account.
+   const rankingExpected=!(socialChallenge||learningReplayActive()||qaActive||!rankingContext().owner);
    document.getElementById('skyRevealPerformance')?.classList.toggle('victory-performance-ranked',rankingExpected);
    const rankTile=document.getElementById('skyRevealRank');if(rankTile){rankTile.hidden=!rankingExpected;rankTile.className='victory-rank victory-rank-pending';rankTile.textContent=rankingExpected?(t(syncPending?'ranking.afterConfirmation':'ranking.shortLoading')):''}
    // No rank, podium or rank reward before the server confirms the victory.

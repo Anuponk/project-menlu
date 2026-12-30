@@ -71,7 +71,7 @@ export default Object.freeze({
   'rules.distance': "Dos Guardianes nunca pueden tocarse, ni siquiera en diagonal.",
   'rules.markTitle': "Marca lo imposible",
   'rules.mark': "Un toque descarta una casilla, dos toques colocan un Guardián y tres toques la dejan libre.",
-  'rules.touch': "En pantalla táctil, después del aprendizaje guiado, mantén pulsada una casilla medio segundo para colocar o quitar directamente un Guardián. Desliza desde una casilla vacía para marcar descartes. Empieza en un círculo rojo para borrar los círculos que atravieses. Vuelve a tocar un Guardián para quitarlo.",
+  'rules.touch': "En pantalla táctil, después del aprendizaje guiado, mantén pulsada una casilla medio segundo para colocar o quitar directamente un Guardián. Desliza desde una casilla vacía para marcar descartes. Empieza en una casilla marcada para borrar las marcas que atravieses. Vuelve a tocar un Guardián para quitarlo.",
   'rules.time': "El tiempo oficial suma 15 segundos por pista y 5 segundos por comprobación o intervención del Control guiado.",
   'rules.replayTitle': "¿Necesitas repasar lo básico?",
   'rules.replayCopy': "Vuelve a jugar las misiones 1 y 2 con su acompañamiento paso a paso. Tu progreso y tus recompensas no cambian.",

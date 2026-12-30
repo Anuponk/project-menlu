@@ -147,6 +147,16 @@ test('contextual learning tips follow the visible lesson, never a dormant numeri
  }
 });
 
+test('erase-gesture texts describe the marks without naming a colour (#1567)',()=>{
+ // The marks are amber rings, and ticks during the guided lesson: a colour word misleads players.
+ const files=['src/ui/locales/fr/learning.js','src/ui/locales/en/learning.js','src/ui/locales/es/learning.js','src/ui/locales/fr/board.js','src/ui/locales/en/board.js','src/ui/locales/es/board.js','src/ui/locales/de.js','src/ui/locales/it.js','src/ui/locales/pt.js','index.html'];
+ const colour=/\b(rouges?|red|rojos?|roten?|ross[oi]|vermelhos?)\b/i;
+ for(const file of files){
+  const text=fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
+  for(const line of text.split('\n'))if(/tipTools\.copy|rules\.touch|rulesModal/.test(line))assert.doesNotMatch(line,colour,file);
+ }
+});
+
 test('beyond discovery a guest victory is confirmed on the device, never held for an account (#1365)',async()=>{
  const source=gameScreenSource();
  const progress={solved:{0:1},xp:15,shards:3},before=JSON.stringify(progress);

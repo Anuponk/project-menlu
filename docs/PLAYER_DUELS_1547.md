@@ -38,6 +38,43 @@ humain. Si l'enregistrement échoue, le résultat n'est pas annoncé : « Réess
 
 Fermer ce message sans réessayer laisse le duel « commencé » ; il se reprend depuis l'historique.
 
+## « Mes défis » : les deux historiques (#1570)
+
+Constat du 30/12/2026 (lecture seule en production) : le duel gagné par le compte habituel était
+enregistré, mais sur un défi partagé par lien, sans invitation ciblée. « Mes défis » ne lisait que les
+défis que l'on a créés, la boîte de réception (#35) que les invitations ciblées : un défi relevé par
+lien n'apparaissait nulle part pour celui qui l'avait joué (6 participations de comptes sur 15). Ni
+rafraîchissement, ni tri, ni limite en cause ce jour-là ; la limite de 50 défis envoyés, choisis par
+date de création, pouvait en revanche cacher un résultat arrivé sur un ancien défi réutilisé.
+
+| Section | Contenu | Action |
+|---|---|---|
+| À jouer | défis reçus non terminés (lien commencé ou invitation) | « Relever le défi » / « Reprendre », seul bouton qui lance une partie |
+| Résultats | duels terminés, envoyés et reçus, le plus récent d'abord (date du résultat), 10 puis « Afficher plus » | appui sur la carte : la fiche du duel, sans partie |
+| En attente | mes défis sans résultat : invitation sans réponse ou partie en cours chez l'autre | « Partager » ; « Archiver » et « Tout archiver » pour les invitations sans réponse |
+| Archivés | invitations sans aucune participation archivées à la main, ou après 30 jours | « Remettre dans la liste », « Partager » (le lien reste valable) |
+
+- Carte : le pseudo de l'adversaire, « Envoyé ↗ » ou « Reçu ↙ », la quête, la date (heure jusqu'à six
+  jours), puis « Gagné », « Perdu » ou « Égalité » et les deux temps. Sans deux temps terminés, l'état
+  honnête de #896 et mon seul temps, jamais un score inventé. L'état se lit au libellé et à l'icône.
+- Un défi relevé est rendu une fois chez chacun : la participation et l'invitation du même défi ne font
+  qu'une carte. Les duels contre un compagnon virtuel restent dans leur historique à part, sous la liste.
+- Archivage : seulement une invitation sans aucune participation, commencée ou terminée. Une
+  participation tardive la fait revenir d'elle-même ; un duel commencé ou terminé n'est jamais archivé.
+  Rien n'est supprimé ni révoqué : le lien et les dates du serveur ne changent pas. Il n'existe pas
+  d'annulation d'un défi côté serveur ; « Annuler le défi » n'est donc pas proposé.
+- Le choix manuel est gardé sur l'appareil, par compte (`lumenChallengeArchiveV1:<compte>`, 200 défis au
+  plus), sans appel au serveur : un rangement d'affichage, pas une donnée de partie. L'archivage
+  automatique se recalcule partout depuis la date du défi.
+- Lecture : la liste des défis envoyés, la boîte de réception et `lumen_list_played_challenges_v1`
+  (mes 50 dernières participations, la référence de l'émetteur seulement une fois ma tentative finie),
+  à l'ouverture de « Mes défis » seulement. Un serveur sans cette fonction garde l'affichage précédent.
+
+**État : migration `20261230110000_challenge_history_1570.sql` écrite et testée, non appliquée** (accord
+du propriétaire requis). Additive : une fonction de lecture, un index, et l'ordre de sélection des 50
+défis envoyés (dernière activité au lieu de la création), colonnes et visibilité inchangées.
+Arrêt : `revoke execute on function public.lumen_list_played_challenges_v1(text,text) from anon,authenticated;`
+
 ## Mise en service
 
 **État : migration `20261229130000_player_duels_1547.sql` appliquée en production le 29/12/2026, avec

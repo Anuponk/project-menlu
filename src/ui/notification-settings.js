@@ -112,11 +112,13 @@ export function setupNotificationSettings({
           )
         : blocked
           ? t(
-              m.stale
-                ? 'daily.pushRestartPhone'
-                : on
-                  ? 'notif.phoneBlocked'
-                  : 'notif.phoneBlockedOff',
+              m.held
+                ? 'daily.pushChromeHeld'
+                : m.stale
+                  ? 'daily.pushRestartPhone'
+                  : on
+                    ? 'notif.phoneBlocked'
+                    : 'notif.phoneBlockedOff',
               {
                 device: m.device,
               },

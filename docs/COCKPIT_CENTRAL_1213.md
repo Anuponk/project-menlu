@@ -1,8 +1,10 @@
 # Cockpit Central
 
 Le cockpit desktop est servi à `/admin/`. L'accès passe par la session Lumen
-existante et la capacité serveur `analytics_cockpit`. Les rapports historiques
-restent accessibles à `/admin/analytics`.
+existante et la capacité serveur `analytics_cockpit`. Depuis #1566, c'est le seul
+écran d'administration : l'ancienne fenêtre « Ouvrir Analytics » du jeu a été
+retirée et `/admin/analytics` (liens des courriels d'activité et d'alerte, anciens
+favoris) ouvre le Cockpit Central sur la même section.
 
 Les vues regroupent activité, Joueurs 360°, explorateur, gameplay, santé,
 capacité, business, versions, privilèges Premium et support. Le filtre propose
@@ -253,6 +255,32 @@ Une donnée absente, indisponible ou de plus de 24 heures reste grise ; elle ne
 vaut jamais zéro. La tendance ne compare que deux relevés de même unité, de
 même périmètre et de même cycle. La Play Console exige un compte de service :
 les pistes Play restent des relevés manuels.
+
+## Support et ancienne fenêtre du jeu (#1566)
+
+La vue Support reprend les actions de support de l'ancienne fenêtre, avec les mêmes
+panneaux et les mêmes RPC : boîte des signalements (détail, réponse, statut,
+dossier lié), recherche d'un dossier par référence, et pour un joueur ouvert depuis
+Joueurs 360° (« Sessions et dossier de support ») ou depuis un signalement : ses
+sessions, son dossier privé, ses aventures débloquées et l'invitation Play. En tête
+de la fiche, l'état de santé du joueur (#962, #1392 : stockage presque plein et ce qui
+le remplit, mesure ancienne datée, sauvegardes en attente), lu par un seul appel
+`lumen_admin_player_health` pour ce joueur ; une lecture refusée l'indique. Santé
+technique affiche les investigations de synchronisation (`lumen_admin_sync_health`).
+Chaque panneau vérifie l'opérateur et la vue courante avant et après chaque appel.
+Les profils de test, les scénarios QA et les aperçus de célébration restent dans le
+menu Administration du jeu, visibles avec la seule capacité `analytics_cockpit`.
+
+Rapports de l'ancienne fenêtre non repris (le propriétaire ne les utilisait plus) :
+indicateurs historiques et activité quotidienne, rétention, jalons, catalogue des
+aventures, observations par quête, liste des comptes, Activité & Premium (quotas,
+simulation, tableau par joueur et par jour). Leurs RPC restent en place, sans
+migration ni changement de droits ; elles ne sont plus appelées par le client :
+`lumen_admin_cockpit`, `lumen_admin_accounts`, `lumen_admin_recent_players`,
+`lumen_admin_quest_metrics`, `lumen_admin_health_snapshot`,
+`lumen_admin_critical_incidents`,
+`lumen_admin_activity`, `lumen_admin_quota_simulation`, `lumen_admin_quota_players`.
+Leur révocation éventuelle relève d'un ticket séparé, comme #1437.
 
 ## Accès et exploitation
 

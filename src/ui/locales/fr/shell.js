@@ -242,6 +242,7 @@ export default Object.freeze({
   'groupRanking.less': "Replier",
   'groupRanking.cap': "{quests} quêtes · {max} points maximum",
   'groupRanking.title': "Classement de l’aventure",
+  'groupRanking.questTitle': "Classement de la quête",
   'groupRanking.constellationTitle': "Classement de la constellation",
   'groupRanking.chapterTitle': "Classement du chapitre",
   'groupRanking.chapter': "Chapitre",

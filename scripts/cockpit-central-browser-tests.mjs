@@ -81,6 +81,12 @@ const fixture = `(() => {
           history:revoked?[{action:'revoke',recorded_at:asOf,reason:args.p_reason}]:[] });
       }
       if (name==='lumen_admin_cockpit_health') return respond({health:{},incidents:[]});
+      // #1566: support actions moved from the former in-game window.
+      if (name==='lumen_admin_sync_health') return respond({diagnostics:{timeline:[],signatures:[]}});
+      if (name==='lumen_admin_feedback_inbox') return respond({items:[],counts:{all:0,action:0,new:0,reviewed:0,answered:0,closed:0},next_before:null});
+      // #1392/#1566: the player view reads that player's health.
+      if (name==='lumen_admin_player_health') return respond({observed_at:asOf,players:{[args.p_player_keys[0]]:{devices:[{observed_at:asOf,storage_ratio:86}]}}});
+      if (name==='lumen_admin_player_sessions') return respond({analytics:[{session_id:'00000000-0000-0000-0000-000000000002',event_name:'attempt_started',quest_ordinal:1,occurred_at:asOf,app_version:'1.11.1+921'}],diagnostics:[]});
       if (['lumen_admin_cockpit_capacity','lumen_admin_cockpit_gameplay'].includes(name)) return respond([]);
       if (['lumen_admin_conversion','lumen_admin_version_health'].includes(name)) return respond({});
       // #1504: one interrupted temporary profile and its timeline.
@@ -318,11 +324,11 @@ try {
 
   for (const [view, copy] of [
     ['gameplay', 'Médiane'],
-    ['health', 'Diagnostics joueurs'],
+    ['health', 'Aucun épisode'],
     ['capacity', 'Quotas par périmètre'],
-    ['business', 'Rapports connexes'],
+    ['business', 'Boutique et conversion'],
     ['releases', 'Publication et CI'],
-    ['support', 'Outils d’administration'],
+    ['support', 'Signalements et réponses'],
   ]) {
     await click('[data-route="' + view + '"]');
     await wait(
@@ -431,7 +437,29 @@ try {
       "document.querySelector('#drawer').textContent.includes('Sans résolution enregistrée')",
     ),
   );
-  await click('#drawer [data-action="close"]');
+  // #1566: the player's support tools (sessions, dossier, adventures, Play) open in Support.
+  await click('#drawer [data-action="support-player"]');
+  await wait(
+    "!document.getElementById('drawer').open && !!document.querySelector('[data-support-player] .admin-timeline details') && !!document.querySelector('[data-support-player] .play-invitation-admin')",
+  );
+  assert.equal(
+    await evaluate(
+      "window.cockpitCalls.filter(({name})=>name==='lumen_admin_player_sessions').map(({args})=>args.p_player_key).join()",
+    ),
+    'u:fixture-player',
+  );
+  // #1392/#1566: the player's health heads the view, storage detail included.
+  assert.match(
+    await evaluate("document.querySelector('[data-support-player] .admin-health-summary')?.textContent||''"),
+    /Stockage local presque plein \(86 %\)/,
+  );
+  assert.ok(
+    await evaluate(
+      "['Dossier d’assistance','Aventures débloquées'].every((s)=>document.querySelector('[data-support-player]').textContent.includes(s)) && !!document.querySelector('[data-support-lookup] form')",
+    ),
+  );
+  await click('[data-route="players"]');
+  await wait("!!document.querySelector('[data-action=open-player]')");
   await click('[data-action="period"][data-value="custom"]');
   await wait(lastPlayers + '?.p_live===false');
   assert.ok(

@@ -7,7 +7,19 @@ const OFFLINE_READY_MARKER="/__lumen_offline_ready_v24__";
 // replaced) every request stays network-first exactly as before.
 const RELEASE_PIN="/__lumen_release_pin_v24__";
 const pinnedClients=new Set();
-let pinRead=null,pinning=null;
+let pinRead=null,pinning=null,assetsRead=null;
+// #1459: when each file was last stored from the network by this worker. A pin trusts a
+// cached file only if it was stored after the document it pins; anything older is fetched.
+const storedAt=new Map();
+function stored(path){storedAt.set(path,Date.now())}
+// #1459: the files of the pinned release (the completion marker). A pinned page reads only
+// those from the cache; any other file (the cockpit's modules) stays network-first.
+function releaseAssets(){
+ return assetsRead??=(async()=>{
+  try{const marker=await (await caches.open(CACHE)).match(OFFLINE_READY_MARKER);const list=marker&&await marker.json();return Array.isArray(list)?new Set(list):null}
+  catch{return null}
+ })();
+}
 const SHELL=["/manifest.webmanifest","/manifest-en.webmanifest","/manifest-es.webmanifest","/icon.svg","/icon-maskable.svg","/","/src/main.js","/src/ui/game-screen.js","/src/ui/styles.css","/src/campaign/winter-stars.css","/src/ui/first-welcome.css","/src/ui/build-version.js","/src/ui/account-switch-boot.js","/src/vendor/supabase-2.118.0.js","/src/vendor/qrcode-1.0.0.js"];
 // Crawl the static ES-module graph before activation, including JSON imports.
 // Only same-origin public application resources are eligible for this cache.
@@ -35,7 +47,7 @@ async function precacheCompleteShell(cache){
    const source=await response.clone().text();
    pending.push(...staticDependencies(source,new URL(path,self.location.origin)));
   }
-  await cache.put(path,response);
+  await cache.put(path,response);stored(path);
  }
  return [...visited];
 }
@@ -92,18 +104,19 @@ async function pinRelease(build){
   if(visited.has(path))continue;
   visited.add(path);
   if(visited.size>2000)return;
-  let response=await cache.match(path);
+  // #1459: only a copy stored after that document belongs to its release.
+  let response=storedAt.get(path)>=storedAt.get('/')?await cache.match(path):undefined;
   if(!response){
    response=await fetch(path,{cache:"no-store"});
    if(!response.ok||response.redirected)return;
-   await cache.put(path,response.clone());
+   await cache.put(path,response.clone());stored(path);
   }
   if(/\.(?:js|mjs|css)$/.test(path))pending.push(...staticDependencies(await response.text(),new URL(path,self.location.origin)));
  }
  if(await publishedRelease()!==sha)return;
  await cache.put(OFFLINE_READY_MARKER,new Response(JSON.stringify([...visited])));
  await cache.put(RELEASE_PIN,new Response(JSON.stringify({sha})));
- pinRead=null;
+ pinRead=null;assetsRead=null;
 }
 // #1374: the hosting filter (o2switch TigerProtect) can refuse a device with 503, 429 or
 // 403 before the site answers. A refusal is not a release: a cached copy answers instead
@@ -124,7 +137,7 @@ self.addEventListener("install",e=>{
   const assets=await precacheCompleteShell(cache);
   // A completion marker is written last. A partially populated cache cannot
   // claim offline readiness even if the install was interrupted.
-  await cache.put(OFFLINE_READY_MARKER,new Response(JSON.stringify(assets)));
+  await cache.put(OFFLINE_READY_MARKER,new Response(JSON.stringify(assets)));assetsRead=null;
   await self.skipWaiting();
  })());
 });
@@ -198,7 +211,7 @@ self.addEventListener("fetch",e=>{
     if(pin&&e.resultingClientId&&response.ok&&await readPin())pinnedClients.add(e.resultingClientId);
     if(publicShell&&response.ok&&!response.redirected){
      const copy=response.clone();
-     e.waitUntil(caches.open(CACHE).then(cache=>cache.put(e.request,copy)).catch(()=>{}));
+     e.waitUntil(caches.open(CACHE).then(cache=>cache.put(e.request,copy)).then(()=>stored('/')).catch(()=>{}));
     }
     if((publicShell||appView)&&hostRefusal(response)){
      const cached=await caches.open(CACHE).then(cache=>cache.match(new URL('/',self.location.origin).href)).catch(()=>undefined);
@@ -220,8 +233,11 @@ self.addEventListener("fetch",e=>{
  if(!url.pathname.startsWith('/src/')&&!url.pathname.startsWith('/content/')&&!SHELL.includes(url.pathname))return;
  e.respondWith((async()=>{
   if(e.clientId&&pinnedClients.has(e.clientId)){
-   const pinned=await caches.open(CACHE).then(cache=>cache.match(e.request)).catch(()=>undefined);
-   if(pinned)return withoutHttpCache(pinned);
+   const listed=await releaseAssets();
+   if(!listed||listed.has(url.pathname)){
+    const pinned=await caches.open(CACHE).then(cache=>cache.match(e.request)).catch(()=>undefined);
+    if(pinned)return withoutHttpCache(pinned);
+   }
   }
   try{
    // Network-first must bypass the HTTP cache too: a fresh document alone
@@ -235,7 +251,8 @@ self.addEventListener("fetch",e=>{
     const copy=fresh.clone();
     // A pinned cache is one release: a document outside the pin may add a
     // missing file to it, never replace one with a copy from another release.
-    e.waitUntil(caches.open(CACHE).then(async cache=>{if(!(await readPin()&&await cache.match(e.request)))await cache.put(e.request,copy)}).catch(()=>{}));
+    // #1459: a file outside the pinned release is refreshed like any other.
+    e.waitUntil(caches.open(CACHE).then(async cache=>{if(!(await readPin()&&(await releaseAssets())?.has(url.pathname)!==false&&await cache.match(e.request))){await cache.put(e.request,copy);stored(url.pathname)}}).catch(()=>{}));
     return fresh;
    }
    if(hostRefusal(response)){

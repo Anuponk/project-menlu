@@ -22,6 +22,8 @@ const SAME_AS_FRENCH = new Set([
   'v2.questRank',
   // #1324: a bare count and time « 6/7 · 9:30 » reads the same in every language.
   'v2.compWeekValue',
+  // #1570: « {date}, {time} », a date and an hour joined the same way.
+  'history.dateTime',
   // #1329: « Term. 50 % », the same short form of « Terminé » and « Terminado ».
   'v2.progressDoneShort',
   // #1504: channel, tab and provider names identical in Spanish.
@@ -35,14 +37,6 @@ const SAME_AS_FRENCH = new Set([
   'admin.activity.aqdestination_web',
   'admin.activity.gjScreen_social',
   'admin.activity.gjRequest_google',
-  // #1044: product, channel and unit names identical in Spanish.
-  'admin.activity.channel',
-  'admin.activity.phasePremium',
-  'admin.activity.segPremium',
-  'admin.activity.chWeb',
-  'admin.activity.chPlay',
-  'admin.activity.minUnit',
-  'admin.activity.secondsUnit',
   // #1030: product names.
   'account.openingBrand',
   'premium.badge',
@@ -50,7 +44,6 @@ const SAME_AS_FRENCH = new Set([
   // Chantier E / #974: product names, units and a pure placeholder layout.
   'admin.players.column.web',
   'admin.players.column.android',
-  'admin.summary.checkValue',
   'groupRanking.points',
   'daily.minutes',
   'daily.hoursMinutes',

@@ -32,7 +32,9 @@ export function unrankedKey(data,personalBest){
 // view's capture; one early retry (RANKING_QUICK_RETRY_MS) shortens a blip, the
 // existing 30 s wake and the online event do the rest (no new polling).
 export const RANKING_FAILED_AFTER=3,RANKING_QUICK_RETRY_MS=5000;
-export function createRankingView({client,getContext,format,document=globalThis.document,onUpdate=()=>{},onGroups=null,t=fr,setTimer=(fn,ms)=>setTimeout(fn,ms)}={}){
+// #1371: mergedElsewhere(owner) tells a guest merged into an account (in another
+// browser) from a withdrawal by choice, asked only for a « withdrawn » board.
+export function createRankingView({client,getContext,format,document=globalThis.document,onUpdate=()=>{},onGroups=null,t=fr,setTimer=(fn,ms)=>setTimeout(fn,ms),mergedElsewhere=null}={}){
  const root=document.createElement('section');root.className='ranking';root.hidden=true;root.setAttribute('aria-label',t('ranking.board'));
  let generation=0,quest=null,owner=null,connection=null,operation=null,improvedForView=false,excludedForView=false,reasonForView=null,personalBest=null,animated=false,review=false,readBoard=null,failures=0;
  const reduced=()=>!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -80,7 +82,7 @@ export function createRankingView({client,getContext,format,document=globalThis.
   if(bare&&groups){card.classList.add('ranking-personal-bare');card.append(groups);root.append(card)}
   const verdict=rankingVerdict(data.reason,data.excluded,t);
   if(verdict){const p=element('p','ranking-excluded',verdict);p.dataset.reason=data.reason||'excluded';root.append(p)}
-  if(!data.participating)root.append(element('p','ranking-note',data.withdrawn?t('ranking.withdrawing'):t('ranking.account')));
+  if(!data.participating)root.append(element('p','ranking-note',data.merged?t('ranking.mergedElsewhere'):data.withdrawn?t('ranking.withdrawing'):t('ranking.account')));
   if(!animated&&!reduced()){
    [...list.children].forEach((e,i)=>e.animate?.([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:450,delay:i*300,easing:'ease-out',fill:'backwards'}));
    list.querySelector('.ranking-mine')?.animate?.([{boxShadow:'0 0 0 0 rgba(255,225,160,0)'},{boxShadow:'0 0 22px 4px rgba(255,225,160,.75)'},{boxShadow:'0 0 12px 2px rgba(255,225,160,.45)'}],{duration:1400,delay:900,fill:'forwards'});
@@ -98,12 +100,14 @@ export function createRankingView({client,getContext,format,document=globalThis.
     status(t('ranking.syncing'),'pending','syncing');return;
    }
    const data=await (readBoard?readBoard(q):client.board(q));
+   let merged=false;
+   if(data?.participating===false&&data?.withdrawn===true&&typeof mergedElsewhere==='function')merged=await Promise.resolve().then(()=>mergedElsewhere(owner)).then(v=>v===true,()=>false);
    if(token===generation&&quest===q&&getContext().owner===owner&&getContext().client===connection){
     const captured=operation?client.takeResult?.(operation):null;
     improvedForView=improvedForView||!!captured?.improved||(!operation&&results.some(r=>r?.questId===q.id&&r.improved));
     excludedForView=excludedForView||captured?.status==='ineligible'||captured?.status==='refused'||captured?.status==='membership_required'; // #962
     reasonForView=captured?.reason??reasonForView;
-    rows({...data,improved:improvedForView,excluded:excludedForView,reason:reasonForView});
+    rows({...data,merged,improved:improvedForView,excluded:excludedForView,reason:reasonForView});
    }
   }catch{if(token===generation)status(globalThis.navigator?.onLine===false?(review?t('ranking.offline'):t('ranking.offlineSaved')):(review?t('ranking.unavailable'):t('ranking.syncPending')),globalThis.navigator?.onLine===false?'offline':review?'error':'pending')}
  }

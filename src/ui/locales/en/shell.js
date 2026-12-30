@@ -242,6 +242,7 @@ export default Object.freeze({
   'groupRanking.less': "Collapse",
   'groupRanking.cap': "{quests} quests · {max} points maximum",
   'groupRanking.title': "Adventure ranking",
+  'groupRanking.questTitle': "Quest ranking",
   'groupRanking.constellationTitle': "Constellation ranking",
   'groupRanking.chapterTitle': "Chapter ranking",
   'groupRanking.chapter': "Chapter",

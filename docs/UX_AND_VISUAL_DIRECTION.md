@@ -22,7 +22,7 @@ The optional introduction, installed-app welcome and coach for the first two que
 
 To prepare an additional locale, use the French domain catalogue as a template, keep the same semantic keys and placeholder names, then register the canonical BCP 47 code, native name, availability, fallback and statically imported messages in `src/ui/i18n.js`. Use `t(key, params)` for complete messages and plural forms keyed by `Intl.PluralRules` categories with an `other` form. Use the translator’s number and date formatters for display. The French catalogue provides missing copy. Diagnostics report the key and locale. Player names and other user-provided values remain intact when inserted as parameters.
 
-German, Italian and Brazilian Portuguese are being prepared outside the published site (#1530): [LANGUAGES_1530](LANGUAGES_1530.md) holds the glossary, the local test mode and what remains before a publication.
+German, Italian and Brazilian Portuguese are published in the game (#1530, #1571) and loaded on demand: [LANGUAGES_1530](LANGUAGES_1530.md) holds the glossary, the loading, and what stays in English (mails, notifications, payment, legal and public pages, Google Play).
 
 The service worker follows the static imports to cache the French and English catalogues. The French introduction keeps its existing timing, entry choices and accessibility. Guarded teaching steps begin in the game after the introduction.
 
@@ -556,13 +556,13 @@ replaces « Mes défis par lien ». Notes stay honest: qualifying-replay referen
 Copy: `duel.*` (FR/EN). Captures: `docs/validation/duel-*.png` (before:
 `duel-before-*`).
 
-**Compact « Mes défis » (#896, recette 21/11/2026).** The list is for scanning; the detail card (unchanged) is for reading.
-- The quest is named once per challenge. Each player gets one compact line: verdict icon and sentence, with « Voir le duel » as the only main action (44 px).
-- Below it, for a finished comparable duel, « Toi 1:24 · Loutre 1:38 · 14 s d’avance ». For an unfinished one, only my own time, never a `0:00`.
-- No reference line, participant count or context notes in the list (still in the card).
-- Sharing (« Copier le lien », « Envoyer à un ami ») sits behind a discreet « Partager ▾ » menu in the card head, available even for a pending challenge.
-- Implemented in `renderMyChallenges` only (`.challenge-compact` styles). `renderDuelRow` (shared with « Amis et défis ») and `renderDuelCard` are untouched.
-- Captures: `duel-list-{320,360,390,1440}`, `duel-list-multi-360`, `duel-list-share-360` (before: `duel-before-compact-list-*`).
+**« Mes défis » in sections (#1570, owner-validated 30/12/2026; successor of the #896 compact list).** The list is for finding the latest duel; the detail card (unchanged) is for reading.
+- Sections in this order: « À jouer », « Résultats » (newest result first, sent and received together, 10 then « Afficher plus »), « En attente », « Archivés (n) » folded.
+- One compact card per duel: the opponent's nickname first, « ↗ Envoyé » / « ↙ Reçu », quest and date (hour up to six days), then « Gagné », « Perdu » or « Égalité » with both times side by side. For an unfinished duel, the honest #896 state and only my own time, never a `0:00`.
+- A finished card is one button that opens the detail card; nothing in the list starts an attempt except « Relever le défi » / « Reprendre » under « À jouer ».
+- State by label and icon; the colour (left edge) only underlines it. No reference line, participant count or technical wording.
+- « Partager ▾ » (copy, send to a friend) stays folded on waiting and archived invitations; « Archiver » and « Tout archiver » only on invitations nobody has played; « Remettre dans la liste » under « Archivés ». Rules: `docs/PLAYER_DUELS_1547.md`, section « Mes défis » (#1570).
+- Implemented in `renderChallengeHistory` (`src/campaign/duel-view.js`, `.history-*` styles) over `buildChallengeHistory` (`src/campaign/challenge-history.js`). `renderDuelRow` (« Amis et défis ») and `renderDuelCard` are untouched.
 
 « Amis et défis » (#35, row « Mes amis » of the panel) stays an optional screen,
 never on the game screen and never inside a grid. Guests see why friends need an account and
@@ -1333,6 +1333,20 @@ screen on every device, the winding path, the height tiers and the position memo
   860 px; up to 780 px the kicker goes and the podium tightens; up to 700 px the title
   already given by the header goes too. The trophy opening the Adventure ranking is always
   a 28 px disc beside the times, never over them.
+- **Trophy under the finger (#1531, owner 30/12).** The trophy disc keeps its place and
+  size, and its 44 px target is never under the actions: a ranked victory hides the
+  constellation title (named by the header) up to 860 px, the kicker up to 860 px, and the
+  repeated record line under a personal line up to 860 px; the drawing gives the rest of
+  the height (as for the attempt line, #1318), down to 32 px at 640 px. Its tap opens the
+  Adventure ranking above the result (the dialog sits over the result surface and below
+  the V2 header, also in a quest review). Below 640 px the target can still touch the
+  actions; the verdict line under the trophy can still pass under them by a few pixels.
+- **Full quest ranking from a victory (#1569, owner 30/12).** A guest ranked under its
+  temporary session gets the same rank tile as an account. The whole tile opens « Classement
+  de la quête »: podium, own position, places 4 to 13 then pages of 10, the virtual
+  companions as time marks with their note, general board only (no friends tab, no
+  points scale). Closing it returns to the summary, focus on the tile. Reading writes
+  nothing; a quest review keeps its own list under the podium.
 
 ## Mon ciel V2 · chapter selector, continuous navigation and compact badges (#1255)
 

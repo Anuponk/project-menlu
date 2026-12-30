@@ -1,25 +1,25 @@
-# Allemand, italien, portugais du Brésil (#1530)
+# Allemand, italien, portugais du Brésil (#1530, #1571)
 
-Trois langues sont prêtes à relire. **Aucune n'est publiée** : le site, l'application Android et la
-feuille de choix gardent le français, l'anglais et l'espagnol.
+Les trois langues sont **publiées dans le jeu** (#1571, décision du propriétaire du 30/12/2026, sans
+relecture native) : site Web et jeu dans l'application Android, Mon espace → Préférences → Langue,
+ou automatiquement d'après la langue de l'appareil. Le français, l'anglais et l'espagnol ne changent
+pas. Publié veut dire présent dans le code à publier : la mise en ligne suit la publication régulière.
 
-## Voir le jeu dans une langue préparée
+## Chargement
 
-```
-python3 -m http.server 8000
-```
+Les catalogues sont `src/ui/locales/de.js`, `it.js` et `pt.js`, environ 39 Ko compressés chacun.
+`loadLocale()` (`src/ui/i18n.js`) ne télécharge que celui de la langue lue :
 
-puis ouvrir `http://127.0.0.1:8000/?langues=recette` : les six langues sont dans Mon espace →
-Préférences → Langue. Le mode dure le temps de l'onglet ; `?langues=non` l'arrête.
+- en français, anglais ou espagnol, aucun catalogue de plus, au premier chargement comme dans la
+  copie hors ligne : l'import n'est pas une chaîne entre guillemets, `sw.js` ne le suit donc pas. Le
+  code de chargement et les trois noms (`src/ui/locales/on-demand.js`) ajoutent moins de 1 Ko
+  compressé (`offline-catalogue-budget.mjs` : 326 → 327 fichiers, +0,8 Ko brotli) ;
+- en allemand, italien ou portugais, `src/main.js` attend ce seul catalogue avant d'ouvrir le jeu ;
+  `sw.js` le garde ensuite pour jouer hors ligne ;
+- un choix fait en cours de partie ou sur un autre appareil change l'écran une fois le catalogue là ;
+- hors ligne avant le premier usage de la langue, le jeu s'ouvre en anglais, le choix reste.
 
-Trois protections le gardent hors production :
-
-- les catalogues sont dans `recette/langues/`, un dossier qu'aucun script de publication ne copie ;
-- `src/main.js` ne les demande que sur `localhost`, `127.0.0.1` ou `[::1]` ;
-- l'import n'est pas une chaîne entre guillemets, sinon `sw.js` chercherait un fichier absent.
-
-`scripts/i18n-prepared-tests.mjs` vérifie ces trois points. Sans le mode, le jeu démarre comme avant,
-sans octet ni attente de plus que ce test d'adresse.
+`scripts/i18n-prepared-tests.mjs` vérifie ces points.
 
 ## Ce qui est traduit
 
@@ -35,17 +35,32 @@ Restent en anglais dans ces langues :
 | Noms des chapitres III à X et leurs fiches | `content/catalogue/expansion/` |
 | Défi de l'Avent, nom du défi dans l'en-tête de résultat | `src/campaign/seasonal-events.js` |
 
-**À traiter séparément avant toute publication**, car ces textes ne sont pas dans le catalogue du jeu :
+Hors du jeu, rien n'est traduit. `publishedLocale()` donne l'anglais à tout ce qui quitte le jeu, et
+aucun code `de`, `it` ou `pt` n'est envoyé au serveur, à Stripe ni à une fonction :
 
-- courriels de compte : `supabase/functions/lumen-auth-mail` ;
-- notifications : fonctions `lumen-*-push*` et langues acceptées par `p_locale` en base ;
-- paiement Stripe : `lumen-stripe-checkout` n'accepte que fr, en, es ;
-- fiche Google Play et ses images ([brouillon](PLAY_STORE_LISTING_DRAFT.md)) ;
-- pages légales, conditions de vente, suppression de compte : à faire valider, pas seulement traduire ;
-- pages publiques (découverte, règles, jeu de logique), liens de partage `/go/`, manifestes, `hreflang` ;
-- textes d'attente de `index.html`, lus avant le chargement du jeu.
+| Texte | Langue reçue | Où |
+|---|---|---|
+| Courriels de compte (inscription, mot de passe) | anglais | `lumen-auth-mail`, `getLocale` de `src/persistence/cloud.js` |
+| Notifications (rappel, défis entre amis) | anglais | `p_locale` des fonctions `lumen-*-push*` (fr, en, es en base) |
+| Paiement Stripe | anglais | `lumen-stripe-checkout` n'accepte que fr, en, es |
+| Liens de partage `/go/`, cercles, image de partage | anglais | `src/analytics/acquisition.js` |
+| Pages légales, conditions de vente, suppression de compte | anglais | liens du jeu |
+| Manifeste d'installation | anglais | `manifest-en.webmanifest` |
 
-En attendant, `publishedLocale()` donne l'anglais à ces endroits.
+Le texte du partage est dans la langue du joueur, le lien mène à la page anglaise.
+
+Restent aussi sans ces langues, sans repli anglais :
+
+- pages publiques (découverte, règles, jeu de logique, page `/d/` du défi, calendrier de l'Avent) :
+  elles ont leur propre choix fr, en, es et se lisent en français pour un appareil allemand, italien
+  ou portugais ;
+- textes d'attente de `index.html`, lus avant le chargement du jeu (français) ;
+- fiche Google Play et ses images ([brouillon](PLAY_STORE_LISTING_DRAFT.md)) : non traduite ;
+- `hreflang` et manifestes par langue.
+
+Le choix de langue d'un compte (`lumen_locale` dans les données du compte) peut valoir `de`, `it` ou
+`pt` : seul le jeu le lit ; une version plus ancienne l'ignore et garde la langue de l'appareil. Le
+rapport de bêta garde la langue affichée (`locale` du contexte technique) pour le support.
 
 ## Portugais : la variante du Brésil
 
@@ -85,16 +100,18 @@ npm run i18n:prepared                                   # rapport ; échoue sur 
 node scripts/i18n-prepared.mjs --sheet de > de.tsv      # feuille de relecture
 node scripts/i18n-prepared.mjs --complete de            # échoue si « de » n'est pas à jour
 node scripts/i18n-prepared.mjs --review CLÉ…            # après avoir retraduit un texte modifié
-node scripts/prepared-languages-browser-tests.mjs       # vrai jeu, 320 et 360 px
+node scripts/prepared-languages-browser-tests.mjs       # vrai jeu, choix, chargement, 320 et 360 px
 LUMEN_JOURNEY_LOCALE=de node scripts/es-journeys-browser-tests.mjs   # textes restés en anglais
 ```
 
 Un défaut qui casserait l'écran échoue en CI : variable oubliée, pluriel mal formé, texte vide, mot
 d'une autre langue. Un nouveau texte du jeu, ou un texte anglais modifié, ne bloque personne : il est
-listé (`missing`, `outdated`) et se lit en anglais. `--complete` devra passer avant une publication.
+listé (`missing`, `outdated`) et se lit en anglais, à retraduire. `--complete de it pt` passait à la
+publication (30/12/2026).
 
-Dans le navigateur, on compare aux trois langues publiées : un débordement ou un bouton coupé qui
-n'existe que dans une langue préparée échoue. La partie et la progression ne changent pas.
+Dans le navigateur, on compare au français, à l'anglais et à l'espagnol : un débordement ou un bouton
+coupé qui n'existe qu'en allemand, italien ou portugais échoue. La partie et la progression ne
+changent pas, et seul le catalogue choisi est téléchargé.
 
 ## À faire relire par une personne dont c'est la langue
 
@@ -106,8 +123,9 @@ Aucune relecture native n'a été faite. Dans l'ordre :
 4. noms des aventures et des décors : `adventure.*`, `daily.*` ;
 5. mots courts utilisés dans plusieurs phrases, où l'accord peut manquer : `v2.*`, `sky.*`, `results.*`.
 
-## Publier une langue, plus tard
+## Après la publication
 
-Faire relire, traiter les textes externes ci-dessus, passer `--complete`, déplacer le catalogue dans
-`src/ui/locales/`, l'ajouter à `locales` et l'annoncer au serveur (`p_locale`, Stripe, courriels).
-Mesurer alors le poids : chaque catalogue pèse environ 39 Ko compressé, à charger à la demande.
+Une relecture native reste à faire (liste ci-dessus). Un texte retraduit s'enregistre avec
+`--review`. Pour traduire un jour les courriels, les notifications ou le paiement, il faudra
+l'annoncer au serveur (`p_locale` en base, `lumen-auth-mail`, `lumen-stripe-checkout`) et faire
+valider les textes légaux, pas seulement les traduire.

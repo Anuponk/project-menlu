@@ -17,6 +17,11 @@ const MAX_DELAY=30*60000;
 // The server keeps a ticket 30 days; a fresh one is asked well before.
 export const GUEST_TICKET_REFRESH_MS=7*86400000;
 const OPEN_CACHE_MS=10*60000,CLOSED_RETRY_MS=60000;
+// #1371: once its ticket has left with an email signup, the guest can be merged in
+// another browser at any time. Asked again at a ranked start, at most once a minute,
+// while the server can still bind that ticket (30 days).
+export const GUEST_MERGE_RECHECK_MS=60000;
+const SIGNUP_BIND_MS=30*86400000;
 // Terminal merge answers: the ticket can never do anything more.
 const SETTLED=new Set(['merged','same','unknown','claimed']);
 
@@ -26,7 +31,7 @@ export function guestShadowProfile(){
 }
 
 export function createGuestRanking({publicClient,createClient,storage,now=()=>Date.now()}={}){
- let client=null,owner=null,flight=null,openCache=null,generation=0,checked=null;
+ let client=null,owner=null,flight=null,openCache=null,generation=0,checked=null,checkedAt=0,rankedStart=false,retired=null,cause=null;
  const readTicket=()=>{try{const v=JSON.parse(storage.getItem(GUEST_TICKET_KEY)||'null');return v&&typeof v==='object'?v:null}catch{return null}};
  const writeTicket=value=>storage.setItem(GUEST_TICKET_KEY,JSON.stringify(value));
  const shadow=()=>client??=createClient();
@@ -55,24 +60,29 @@ export function createGuestRanking({publicClient,createClient,storage,now=()=>Da
   if(!(await open())||g!==generation)return null;
   await restore();
   if(g!==generation)return null;
+  // A guest whose result already read « merged elsewhere » (#1371) is dropped
+  // without asking again.
+  if(owner&&owner===retired){await forget();return establish()}
   // A stored guest may have been merged into an account elsewhere (the signup
   // confirmation opened in another browser): the server withdrew it for good, so it
-  // is dropped and a new guest plays on. Checked once per session; a guest that
-  // withdrew by itself (not merged) keeps its choice.
-  if(owner&&checked!==owner){
+  // is dropped and a new guest plays on. Checked once per session, and again at a
+  // ranked start while its ticket is out with a signup (#1371: the merge can come
+  // after the first check). A guest that withdrew by itself keeps its choice.
+  const ranked=rankedStart;rankedStart=false;
+  if(owner&&(checked!==owner||ranked&&handedOff(owner)&&!(now()-checkedAt<GUEST_MERGE_RECHECK_MS))){
    const id=owner,r=await client.rpc('lumen_guest_identity').catch(()=>null);
    if(g!==generation||owner!==id)return null;
    // A failed check never blocks the attempt: it is asked again next time.
    if(r&&!r.error){
     if(r.data?.merged===true){await forget();return establish()}
-    checked=id;
+    checked=id;checkedAt=now();
    }
   }
   if(!owner){
    const {data,error}=await shadow().auth.signInAnonymously();
    if(g!==generation)return null;
    if(error||!data?.user?.id)return null;
-   owner=checked=data.user.id;
+   owner=checked=data.user.id;checkedAt=now();
   }
   const id=owner,same=()=>g===generation&&owner===id;
   const saved=readTicket();
@@ -87,11 +97,13 @@ export function createGuestRanking({publicClient,createClient,storage,now=()=>Da
   if(!ticket?.ticket||!(now()-(ticket.at||0)<GUEST_TICKET_REFRESH_MS)){
    const r=await client.rpc('lumen_guest_merge_ticket');
    if(!same())return null;
-   if(!r.error&&typeof r.data==='string'&&/^[0-9a-f]{64}$/.test(r.data))writeTicket({owner:id,profile:true,ticket:r.data,at:now()});
+   // The signup mark stays: the server can still bind the ticket that left with it.
+   if(!r.error&&typeof r.data==='string'&&/^[0-9a-f]{64}$/.test(r.data))writeTicket({owner:id,profile:true,ticket:r.data,at:now(),...(Number.isFinite(ticket?.signupAt)?{signupAt:ticket.signupAt}:{})});
   }
   return current();
  }
  function current(){return owner&&client?{owner,client}:null}
+ function handedOff(id){const t=readTicket();return t?.owner===id&&Number.isFinite(t.signupAt)&&now()-t.signupAt<SIGNUP_BIND_MS}
  function readVictories(){
   const list=JSON.parse(storage.getItem(GUEST_VICTORIES_KEY)??'[]');
   if(!Array.isArray(list))throw Error('Unreadable guest victory queue');
@@ -165,14 +177,33 @@ export function createGuestRanking({publicClient,createClient,storage,now=()=>Da
   reconnect(){if(openCache&&!openCache.closed&&!openCache.value)openCache=null},
   // The ticket an email signup carries, so that the account claims this guest even
   // when the confirmation opens in another browser. Never sent outside a signup.
-  signupTicket(){const t=readTicket();return typeof t?.ticket==='string'&&/^[0-9a-f]{64}$/.test(t.ticket)?t.ticket:null},
+  // #1371: the ticket is marked as handed off, so that ranked starts ask again whether
+  // the guest was merged (in this browser or another one).
+  signupTicket(){
+   const t=readTicket();if(!(typeof t?.ticket==='string'&&/^[0-9a-f]{64}$/.test(t.ticket)))return null;
+   try{writeTicket({...t,signupAt:now()})}catch{}
+   return t.ticket;
+  },
   async victory(questId,facts,operationId,commit){
    const c=current();if(!c)return 0;
    enqueue(questId,facts,operationId);
    return resume(commit);
   },
   // One establishment at a time; null when the switch is closed or anything fails.
-  ensure(){return flight??=establish().catch(()=>null).finally(()=>{flight=null})},
+  // ranked: the start of a ranked attempt, where a handed-off guest is asked again.
+  ensure({ranked=false}={}){if(ranked)rankedStart=true;return flight??=establish().catch(()=>null).finally(()=>{flight=null})},
+  // #1371: a result of this guest reads « withdrawn ». Merged elsewhere (true) or
+  // withdrawn by choice (false), asked once per guest; an unreachable answer is false
+  // and asked again. A merged guest keeps its session for the result on screen and is
+  // replaced at the next ranked start.
+  async mergedElsewhere(id){
+   if(!id||owner!==id||!client)return false;
+   if(cause?.id===id)return cause.merged;
+   const c=client,r=await c.rpc('lumen_guest_identity').catch(()=>null);
+   if(!r||r.error||typeof r.data?.merged!=='boolean'||owner!==id)return false;
+   cause={id,merged:r.data.merged};if(cause.merged)retired=id;
+   return cause.merged;
+  },
   async identity(){const c=current();if(!c)return null;const r=await c.client.rpc('lumen_guest_identity');return r.error?null:r.data},
   // The signed-in account claims this browser's guest, once. A lost reply keeps
   // the ticket for the next sign-in; the server answers a replay identically.

@@ -1,6 +1,7 @@
-// #1530 · Langues préparées, dans le vrai jeu et sur écran étroit : elles n'apparaissent
-// qu'en recette, tout l'écran change de langue, la partie ne bouge pas, et aucun texte ne
-// déborde là où le français, l'anglais et l'espagnol tiennent.
+// #1530, #1571 · Allemand, italien et portugais du Brésil, dans le vrai jeu et sur écran
+// étroit : ils sont dans le choix, chargés à la demande, tout l'écran change de langue, la
+// partie ne bouge pas, et aucun texte ne déborde là où le français, l'anglais et l'espagnol
+// tiennent.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,7 +61,7 @@ const SCREENS = [
 
 async function open(query, locale, seed = true) {
   const profile = { solved: { 0: 1, 1: 1, 2: 1 }, badges: {} };
-  const fixture = await send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.clear();sessionStorage.clear();
+  const fixture = await send('Page.addScriptToEvaluateOnNewDocument', { source: `performance.setResourceTimingBufferSize(5000);localStorage.clear();sessionStorage.clear();
     localStorage.setItem('lumenSound','off');${locale ? `localStorage.setItem('lumen.locale','${locale}');` : ''}
     ${seed ? `localStorage.setItem('lumenIntroPresentedV1','1');localStorage.setItem('lumenSkyTourSeen','1');localStorage.setItem('lumenTutorialCompletedV1','1');
     localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(profile))});` : ''}` });
@@ -76,29 +77,33 @@ try {
   await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 640, deviceScaleFactor: 1, mobile: true });
 
-  await open('', 'de');
-  assert.deepEqual(await options(), ['auto', ...PUBLISHED], 'Sans recette, aucune langue préparée dans le choix');
-  assert.equal(await evaluate('document.documentElement.lang'), 'fr', 'Un choix préparé enregistré se lit en français');
-  results.push('sans recette : trois langues, choix inconnu sans effet');
-
-  await open('?langues=recette', 'fr');
+  const catalogues = `performance.getEntriesByType('resource').map(entry=>new URL(entry.name).pathname).filter(path=>/^\\/src\\/ui\\/locales\\/[a-z]+\\.js$/.test(path))`;
+  await open('', 'fr');
   assert.deepEqual(await options(), ['auto', ...PUBLISHED, ...PREPARED]);
+  assert.deepEqual(await evaluate(catalogues), [], 'En français, aucun catalogue de plus');
+  await open('', 'de');
+  assert.equal(await evaluate('document.documentElement.lang'), 'de', 'Un choix enregistré ouvre le jeu dans sa langue');
+  assert.equal(await evaluate(`document.getElementById('gameLocaleMode').value`), 'de');
+  assert.deepEqual(await evaluate(catalogues), ['/src/ui/locales/de.js'], 'Seul le catalogue lu est chargé');
+  results.push('six langues ; seul le catalogue choisi est chargé, aucun en français');
+
+  await open('', 'fr');
   const state = `JSON.stringify([lumenDiagnostics.snapshot().state,lumenDiagnostics.snapshot().progress])`;
   const before = await evaluate(state);
   for (const locale of PREPARED) {
     await evaluate(`(()=>{const s=document.getElementById('gameLocaleMode');s.value='${locale}';s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
-    assert.equal(await evaluate('document.documentElement.lang'), locale);
+    await waitFor(`document.documentElement.lang==='${locale}'`, 'langue ' + locale + ' chargée');
     assert.equal(await evaluate(state), before, 'Changer de langue garde la partie et la progression');
     assert.equal(await evaluate(`document.getElementById('accountDeletionRequestLink').getAttribute('href')`), '/delete-account.html');
     assert.equal(await evaluate(`document.querySelector('link[rel="manifest"]').getAttribute('href')`), '/manifest-en.webmanifest');
   }
-  results.push('recette : six langues, liens légaux anglais, partie intacte');
+  results.push('changement en direct : liens légaux et manifeste anglais, partie intacte');
 
   const seen = {};
   for (const width of [320, 360]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 640, deviceScaleFactor: 1, mobile: true });
     for (const locale of [...PUBLISHED, ...PREPARED]) {
-      await open('?langues=recette', locale);
+      await open('', locale);
       const found = (seen[width + locale] = new Set());
       for (const [screen, go] of [['quete', async () => {}], ...SCREENS]) {
         await go();
@@ -109,7 +114,7 @@ try {
           fs.writeFileSync(path.join(path.dirname(output), `langue-${locale}-${screen}.png`), Buffer.from(shot.data, 'base64'));
         }
       }
-      await open('?langues=recette', locale, false);
+      await open('', locale, false);
       for (const issue of await evaluate(MEASURE)) found.add('accueil · ' + issue);
     }
   }
@@ -119,8 +124,8 @@ try {
     if (process.env.LUMEN_LANGUAGES_VERBOSE) console.log(width, [...known]);
     for (const locale of PREPARED) for (const issue of seen[width + locale]) if (!known.has(issue)) failures.push(width + ' px · ' + locale + ' · ' + issue);
   }
-  assert.deepEqual(failures, [], 'Texte qui déborde dans une langue préparée');
-  results.push('320 et 360 px : neuf écrans, aucun débordement propre aux langues préparées');
+  assert.deepEqual(failures, [], 'Texte qui déborde en allemand, italien ou portugais seulement');
+  results.push('320 et 360 px : neuf écrans, aucun débordement propre à DE, IT, PT');
   assert.deepEqual(errors, []);
   if (output) fs.writeFileSync(output, JSON.stringify({ results }, null, 2));
   console.log(results.join('\n'));

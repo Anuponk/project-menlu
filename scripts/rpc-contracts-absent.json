@@ -15,8 +15,6 @@
     "lumen_admin_cockpit_refresh_capacity",
     "lumen_admin_cockpit_releases",
     "lumen_admin_cockpit_shop_funnel",
-    "lumen_admin_critical_incidents",
-    "lumen_admin_health_snapshot",
     "lumen_admin_player_sessions",
     "lumen_admin_release_health",
     "lumen_admin_restoration_trend",

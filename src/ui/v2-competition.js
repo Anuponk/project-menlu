@@ -8,6 +8,7 @@ import { formatWeekRange, formatDailyDate, formatWeekday } from './daily-view.js
 import { dailyPresentation, eventForDay } from '../campaign/seasonal-events.js';
 import { dailySkin } from '../campaign/daily-skins.js';
 import { applyDailySkinHeading } from './daily-skin.js';
+import { publishedLocale } from './i18n.js';
 
 // #1512: the cup of the weekly card, drawn here so that it looks the same on every device.
 const TROPHY =
@@ -470,7 +471,8 @@ export function createV2Competition({
       // #1057: Advent dressing of the existing heading only (presentation, no data).
       // A day outside the event never gets a case number; the season CSS applies
       // only while the event runs (body[data-seasonal], 1–24 December, Paris).
-      const advent = state.weekly ? null : dailyPresentation(state.day, locale());
+      // The Advent names exist in French, English and Spanish only (#1571).
+      const advent = state.weekly ? null : dailyPresentation(state.day, publishedLocale(locale()));
       if (advent?.event) {
         heading.dataset.advent = 'day';
         if (selected?.mark !== 'missed') {

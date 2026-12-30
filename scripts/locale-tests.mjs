@@ -26,12 +26,14 @@ const messages = {
 test('automatic locale follows ordered preferences, exact tags, base languages and French fallback', () => {
   const preference = (languages, language, appLanguage) =>
     createLocalePreference({ languages, language, appLanguage }).locale;
-  assert.equal(preference(['de-DE', 'en-GB', 'fr-FR']), 'en');
+  // #1571: German is published; Dutch stands for a language Lumen does not have.
+  assert.equal(preference(['nl-NL', 'en-GB', 'fr-FR']), 'en');
+  assert.equal(preference(['de-DE', 'en-GB', 'fr-FR']), 'de');
   assert.equal(preference(['fr-CA', 'en-US']), 'fr');
-  assert.equal(preference(['de-DE'], 'en-US'), 'fr');
+  assert.equal(preference(['nl-NL'], 'en-US'), 'fr');
   assert.equal(preference([], 'en-US'), 'en');
   assert.equal(preference(['en-US'], 'en-US', 'fr-CA'), 'fr');
-  assert.equal(preference(['en-US'], 'en-US', 'de-DE'), 'en');
+  assert.equal(preference(['en-US'], 'en-US', 'nl-NL'), 'en');
   assert.equal(preference(['bad_tag']), 'fr');
   const thirdLocale = createLocalePreference({ registry, languages: ['DE-de'] });
   assert.equal(thirdLocale.locale, 'de-DE');

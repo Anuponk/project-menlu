@@ -38,6 +38,11 @@ export function createGroupRanking({
   onClose = () => {},
   pageReader = null,
   pageOwner = () => null,
+  // #1569: the general ranking of one quest (times, pages, companions), read like an
+  // account's by a guest; never a friends board, never a write.
+  questReader = null,
+  questCompanions = () => [],
+  duration = String,
 }) {
   const $ = (id) => document.getElementById(id),
     modal = $('groupRankingModal');
@@ -50,6 +55,7 @@ export function createGroupRanking({
   // friends board and its paged V2 reader exist for adventures only.
   let kind = 'adventure',
     adventure = null,
+    questRevision = 0,
     scope = 'general',
     expandedByDefault = false,
     generation = 0,
@@ -249,6 +255,22 @@ export function createGroupRanking({
       status.textContent = t('ranking.offline');
       return;
     }
+    if (kind === 'quest' && questReader) {
+      status.textContent = '';
+      const quest = { id, gridRevision: questRevision };
+      pageView = createCompetitionRanking({
+        document,
+        t,
+        owner: pageOwner,
+        quest,
+        loadPage: questReader(quest),
+        loadCompanions: () => questCompanions(quest),
+        value: (row) => duration(row.score),
+      });
+      body.append(pageView.root);
+      void pageView.load();
+      return;
+    }
     const readPage = kind === 'adventure' ? pageReader?.(id, scope) : null;
     if (readPage) {
       status.textContent = '';
@@ -310,33 +332,53 @@ export function createGroupRanking({
     constellationName,
     chapterId,
     chapterName,
+    questId,
+    questName,
+    gridRevision = 0,
     origin,
     scope: wanted = 'general',
     expandedByDefault: expand = false,
   } = {}) {
-    if (!adventureId && !constellationId && !chapterId) return;
+    if (!adventureId && !constellationId && !chapterId && !questId) return;
     if (modal.hidden) opener = origin || document.activeElement;
     // An adventure asked for stays an adventure ranking, as before #1315: the
     // constellation perimeter is read only when it is the one perimeter named.
     // #1417: a chapter ranking is read like a constellation one: general board only.
-    kind = adventureId ? 'adventure' : chapterId && !constellationId ? 'chapter' : 'constellation';
-    adventure = adventureId || (kind === 'chapter' ? chapterId : constellationId);
+    kind = questId
+      ? 'quest'
+      : adventureId
+        ? 'adventure'
+        : chapterId && !constellationId
+          ? 'chapter'
+          : 'constellation';
+    adventure =
+      kind === 'quest'
+        ? questId
+        : adventureId || (kind === 'chapter' ? chapterId : constellationId);
+    questRevision = kind === 'quest' && Number.isSafeInteger(gridRevision) ? gridRevision : 0;
     scope = kind === 'adventure' && wanted === 'friends' ? 'friends' : 'general';
     expandedByDefault = expand;
     if (title)
       title.textContent = t(
-        kind === 'constellation'
-          ? 'groupRanking.constellationTitle'
-          : kind === 'chapter'
-            ? 'groupRanking.chapterTitle'
-            : 'groupRanking.title',
+        kind === 'quest'
+          ? 'groupRanking.questTitle'
+          : kind === 'constellation'
+            ? 'groupRanking.constellationTitle'
+            : kind === 'chapter'
+              ? 'groupRanking.chapterTitle'
+              : 'groupRanking.title',
       );
     name.textContent =
-      kind === 'constellation'
-        ? constellationName || t('groupRanking.constellation')
-        : kind === 'chapter'
-          ? chapterName || t('groupRanking.chapter')
-          : adventureName || t('groupRanking.adventure');
+      kind === 'quest'
+        ? questName || ''
+        : kind === 'constellation'
+          ? constellationName || t('groupRanking.constellation')
+          : kind === 'chapter'
+            ? chapterName || t('groupRanking.chapter')
+            : adventureName || t('groupRanking.adventure');
+    // The points scale explains the cumulated rankings, not the times of one quest.
+    const tip = modal.querySelector?.('.beta-head .tip');
+    if (tip) tip.hidden = kind === 'quest';
     modal.hidden = false;
     onOpen();
     void load();

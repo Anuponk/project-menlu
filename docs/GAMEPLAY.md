@@ -192,8 +192,9 @@ The sender's time and badges stay hidden before the recipient finishes, so the r
 
 ## Continuité des glissements (#632)
 
-Un glissé depuis une case vide pose des marques. Depuis un rond rouge ou un
-Gardien, le glissé efface uniquement les ronds rouges traversés. Retouche un
+Un glissé depuis une case vide pose des marques. Depuis une case marquée (anneau
+ambre) ou un Gardien, le glissé efface uniquement les marques traversées. Les textes
+décrivent le geste, jamais la couleur des marques (#1567). Retouche un
 Gardien pour le retirer. Un glissé commence au-delà de 8 px **et** hors de la case
 de départ (#994) : un doigt qui roule de quelques pixels dans sa case reste un
 toucher (rond → Gardien → vide), comme sur Android où la tolérance d'un toucher

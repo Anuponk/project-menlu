@@ -3,7 +3,9 @@
 ## Branches
 
 Analytics #708 B1 adds a scoped `admin/.htaccess` rewrite to serve the same
-application shell at `/admin/analytics` (with optional trailing slash). The
+application shell at `/admin/analytics` (with optional trailing slash). Since
+#1566 that shell only replaces the address with Cockpit Central (`/admin/`, same
+`section`) and the game does not start there; the publisher check is unchanged. The
 o2switch publisher stages only that file under `admin`, preserves the root
 hosting configuration and compares the route's HTTP response with the stamped
 root HTML before success; failure uses the existing whole-release rollback.

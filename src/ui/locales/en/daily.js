@@ -48,6 +48,7 @@ export default Object.freeze({
   'daily.pushOpenSettings': "Allow notifications",
   'daily.pushRecheck': "Check again",
   'daily.pushStillBlocked': "Notifications are still blocked on this device.",
+  'daily.pushChromeHeld': "Chrome still refuses, without asking Lumen. Open the Chrome app, then ⋮ › Settings › Site settings › Notifications. If lumen.nopuna.fr is blocked there, allow it, then tap “Try again” here. Otherwise, restart your phone once.",
   'daily.pushRestartPhone': "Android already allows Lumen, but Chrome has not picked it up yet. Tap “Try again”. If nothing changes, restart your phone once.",
   'daily.pushHelpAndroidApp': "Open your phone’s Settings › Apps › Lumen › Notifications and turn them on. Then close Lumen and open it again. Tip: update Lumen and a single button will do it.",
   'daily.pushHelpAndroidBrowser': "Tap the icon left of the address › Permissions › Notifications and turn them on.",

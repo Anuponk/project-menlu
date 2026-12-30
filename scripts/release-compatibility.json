@@ -48,6 +48,10 @@
     "20261230100000_companions_fill_1564.sql": {
       "older_client": "works",
       "why": "Même lecture, même forme de réponse, moins de compagnons. Un client plus ancien affiche la liste reçue."
+    },
+    "20261230110000_challenge_history_1570.sql": {
+      "older_client": "works",
+      "why": "Une lecture ajoutée et un index ; lumen_list_social_challenges garde colonnes et limite, seul l'ordre des 50 défis change. Un client plus ancien n'appelle pas la nouvelle lecture ; un client plus récent sans la migration garde l'affichage précédent."
     }
   }
 }

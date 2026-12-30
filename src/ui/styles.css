@@ -75,7 +75,6 @@ button{font:inherit;font-weight:700;background:#fff;border:1.8px solid #555;bord
  #board.win,.success-card,.success-gem,.confetti{animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
 
-
 /* LUMEN — ENERGY MAP */
 :root{--void:#090d16;--ink:#edf5ff;--muted:#8190a8;--cyan:#68e7ff;color-scheme:dark}
 html{background:#090d16}
@@ -110,7 +109,6 @@ button{background:#121a29;color:#dcecff;border:1px solid #2b3b55;border-radius:1
 @keyframes orbPulse{50%{transform:scale(1.06)}}
 @media(max-width:500px){.app{padding:18px 12px 38px}.lumen-brand{font-size:30px}#board{padding:8px;gap:2px;border-radius:23px}}
 
-
 /* LUMEN — cell/core contrast */
 .cell{box-shadow:inset 0 0 0 1px rgba(124,160,199,.075)}
 .cell:before{inset:25%;border:1px solid rgba(164,202,235,.34);background:radial-gradient(circle,rgba(40,68,99,.46),rgba(17,29,47,.58));box-shadow:inset 0 0 10px rgba(85,144,194,.07)}
@@ -130,7 +128,6 @@ button{background:#121a29;color:#dcecff;border:1px solid #2b3b55;border-radius:1
    inset 0 0 5px rgba(255,186,71,.16);
  opacity:1;
 }
-
 
 .clear-hint{border-color:#59667a!important;color:#d5deea!important;background:#172131!important}
 .clear-hint[hidden]{display:none!important}
@@ -226,7 +223,6 @@ button{background:#121a29;color:#dcecff;border:1px solid #2b3b55;border-radius:1
  .msg:empty{display:none}
  .rules{margin-top:7px;padding:12px;font-size:12px}
 
-
 /* First-run tutorial */
 .tutorial-help{width:36px;height:36px;padding:0;border-radius:50%;background:#101d2e;border:1px solid #28415b;color:#b9cee1}
 .tutorial-overlay{position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,7,13,.9);backdrop-filter:blur(7px)}
@@ -320,7 +316,6 @@ button{background:#121a29;color:#dcecff;border:1px solid #2b3b55;border-radius:1
 .success-achievement-detail{font-size:13px;color:#9fb7ca;margin-top:3px}
 #successShare.share-primary{background:linear-gradient(135deg,#68e7ff,#8b7cff);color:#07111d;border-color:transparent;box-shadow:0 0 22px rgba(104,231,255,.2)}.success-actions #successNew.success-primary{background:linear-gradient(135deg,#68e7ff,#8b7cff);color:#07111d;border-color:transparent;box-shadow:0 0 22px rgba(104,231,255,.2)}.share-toast{position:fixed;left:50%;bottom:24px;z-index:1400;transform:translateX(-50%);background:#0d1a29;color:#eefaff;border:1px solid rgba(104,231,255,.4);border-radius:999px;padding:10px 16px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.35)}.lumen-version{text-align:center;margin:14px 0 2px;font-size:11px;letter-spacing:.08em;opacity:.45;user-select:text}
 
-
 /* Issue #27 — play-first viewport and unified Lumen assistance */
 .hint-guided-close{width:30px!important;height:30px;padding:0!important;border-radius:50%;font-size:20px;line-height:1;background:transparent!important;color:#5b3b00!important;border-color:rgba(91,59,0,.3)!important}
 .hint-guided-card{border-color:#f2b84b}
@@ -353,7 +348,6 @@ button{background:#121a29;color:#dcecff;border:1px solid #2b3b55;border-radius:1
  .actions button{min-width:0;padding:7px 4px;font-size:11px;line-height:1.15}
  .hint-wallet{margin:4px 0 0}
  .reward-live{min-height:22px;margin:2px 0 4px}
-
 
 /* Attempt lifecycle (#36) */
 .learning-board-wrap{position:relative}
@@ -466,7 +460,6 @@ body.account-switch-hold .mobile-auth-popover:not([hidden]){z-index:5100}
 .learning-board-wrap.is-learning{padding-top:0}
 
 
-
 /* Social challenges (#18) */
 .remarkable-challenge{margin:10px 0;padding:12px;border:1px solid rgba(255,222,126,.45);border-radius:14px;background:rgba(255,214,96,.08);display:grid;gap:3px;text-align:center}.remarkable-challenge[hidden]{display:none}.remarkable-challenge strong{color:#ffe39a;font-size:13px;letter-spacing:.08em}.remarkable-challenge span{color:#dcecff;font-size:12px}
 #successShare.remarkable{box-shadow:0 0 0 1px rgba(255,220,115,.65),0 0 24px rgba(255,203,76,.2);font-weight:900}
@@ -518,7 +511,6 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 .learning-board-wrap #scriptedLearnCopy{min-height:0;max-height:none;overflow:visible;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 .onboarding-control-focus{outline:3px solid #ffe1a0;outline-offset:4px;border-radius:8px}
 .onboarding-control-focus input{min-width:24px;min-height:24px}
-
 
 
 /* Mon ciel: bounded height, one responsive component for every catalogue. */
@@ -606,45 +598,12 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 #successOverlay{backdrop-filter:none}
 
 /* Admin beta cockpit (#115) */
-.admin-cockpit{position:fixed;inset:0;z-index:10050;background:#06101a;overflow:auto;padding:24px}
-.admin-cockpit-shell{max-width:1180px;margin:auto;color:#e9f8ff}
-.analytics-navigation{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
-.analytics-navigation button{min-height:44px;flex:1 1 150px}
-.analytics-navigation button[aria-current="page"]{background:#174057;border-color:#8beaff;color:#fff}
-.admin-cockpit [data-analytics-panel][hidden],.analytics-access[hidden]{display:none!important}
-.analytics-access{position:fixed;inset:auto 12px 12px;z-index:10051;padding:16px;background:#0c1a28;color:#e9f8ff;border:1px solid #8beaff;border-radius:12px;max-width:560px}
-.analytics-access a{color:#8beaff}
-.analytics-dashboard{margin:12px 0 24px;min-width:0}
-.analytics-heading{max-width:820px;margin:24px 0}.analytics-heading h3{font-size:clamp(22px,3vw,32px);line-height:1.18;letter-spacing:-.025em}
-.analytics-eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;color:#8beaff;margin:0 0 10px}.analytics-muted{color:#a4bdcb;line-height:1.6}
-.analytics-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.analytics-block{min-width:0;padding:20px;margin-bottom:18px;background:linear-gradient(145deg,#102336,#091522);border:1px solid #24475d;border-radius:16px}
-.analytics-block h4{font-size:17px;margin:0 0 18px;color:#eefaff}.analytics-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:18px}
-.analytics-metric{min-width:0;padding:14px;background:#071320;border:1px solid #1d3c51;border-radius:12px}.analytics-metric>span,.analytics-metric>small{display:block;color:#a8c1d0;line-height:1.45;font-size:12px}.analytics-metric strong{display:block;font-size:32px;line-height:1.5;color:#e7faff;font-variant-numeric:tabular-nums}
-.analytics-notice{font-size:12px;line-height:1.6;color:#a9c2cf;margin:12px 0;overflow-wrap:anywhere}.analytics-notice.warning{padding:12px;border-left:3px solid #e2b85a;background:#2b271b;color:#f2deb0;border-radius:0 8px 8px 0}
-.analytics-action{min-height:44px;margin:5px 8px 5px 0;padding:9px 12px;border:1px solid #3c748d;border-radius:9px;color:#c7f5ff;background:#112d3d;text-align:left;white-space:normal;overflow-wrap:anywhere;max-width:100%}.analytics-action:hover{background:#194258}
-.analytics-list-row{padding:12px 0;border-bottom:1px solid #244052}.analytics-list-row>strong,.analytics-list-row>span{display:block;overflow-wrap:anywhere}.analytics-list-row>span{color:#a9c2cf;font-size:12px;line-height:1.6;margin-top:5px}
-.analytics-bar-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(70px,1.5fr) 55px;align-items:center;gap:12px;padding:8px 0;font-size:12px}.analytics-bar-row>span{overflow-wrap:anywhere}.analytics-bar-row strong{text-align:right;font-variant-numeric:tabular-nums}.analytics-bar-row meter{width:100%;height:16px}.analytics-bar-row meter::-webkit-meter-bar{background:#173347;border:0;border-radius:4px}.analytics-bar-row meter::-webkit-meter-optimum-value{background:#65cbd5}.analytics-activity{max-height:390px;overflow:auto}
-.analytics-controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.analytics-controls :is(input,select){min-height:44px;min-width:0;max-width:100%;flex:1 1 160px}.analytics-controls input{flex-basis:220px}
-.analytics-controls :is(input,select),.admin-cockpit-filters select{background:#0a2131;color:#e7f7ff;border:1px solid #416477;border-radius:8px;padding:9px}.analytics-controls input::placeholder{color:#a9c0cd}
-.analytics-dashboard table{min-width:720px}.analytics-dashboard :is(th,td){white-space:normal;vertical-align:top}.analytics-dashboard td small{display:block;color:#9dbacb;max-width:180px}.analytics-quest-detail{padding:18px;margin-top:18px;background:#102e40;border:1px solid #5093a8;border-radius:12px;scroll-margin:80px}
-@media(max-width:760px){.analytics-columns{grid-template-columns:1fr}.analytics-block{padding:14px}.analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-metric{padding:10px}.analytics-metric strong{font-size:27px}.analytics-heading{margin-top:18px}.analytics-bar-row{grid-template-columns:1fr 55px;gap:7px}.analytics-bar-row>span{grid-column:1/-1}}
-.admin-cockpit-head,.admin-cockpit-filters{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
-.admin-cockpit-head span{font-size:11px;letter-spacing:.18em;color:#68e7ff}.admin-cockpit-head h2{margin:4px 0 0}
-.admin-cockpit :is(section,.admin-section){background:#0c1a28;border:1px solid #183a50;border-radius:16px;padding:16px;margin-bottom:16px}
-.admin-cockpit h3{margin:0 0 12px}.admin-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.admin-kpi{background:#102335;border:1px solid #1d455e;border-radius:12px;padding:12px}.admin-kpi strong{display:block;font-size:25px}.admin-kpi span{font-size:11px;color:#9eb9c8}
-.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.admin-grid{align-items:start}.admin-grid :is(section,.admin-section){min-width:0}
-.admin-bars{display:flex;align-items:flex-end;gap:5px;height:150px}.admin-bar{flex:1;min-width:5px;background:#42d7ff;border-radius:4px 4px 0 0;position:relative}.admin-bar:hover:after{content:attr(data-label);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#06101a;padding:4px 6px;border-radius:5px;font-size:10px}
-.admin-retention{display:flex;gap:10px}.admin-retention div{flex:1;text-align:center;background:#102335;border-radius:12px;padding:16px}.admin-retention strong{display:block;font-size:24px}
-.admin-funnel-row,.admin-player,.admin-feedback,.admin-alert,.admin-event{display:flex;gap:10px;justify-content:space-between;padding:9px 0;border-bottom:1px solid #173044;font-size:13px}
-.admin-player{cursor:pointer}.admin-player:hover{background:#102335}.admin-table-wrap{overflow:auto}.admin-cockpit table{width:100%;border-collapse:collapse;font-size:12px}.admin-cockpit th,.admin-cockpit td{text-align:left;padding:8px;border-bottom:1px solid #173044;white-space:nowrap}
-.admin-alert{justify-content:flex-start}.admin-alert strong{color:#ffd37a}.admin-feedback{display:block}.admin-feedback small,.admin-event small{color:#8aa7b8}.admin-cockpit-status{min-height:20px;color:#8fdff3;margin-bottom:8px}
-@media(max-width:760px){.admin-cockpit{padding:10px}.admin-kpis{grid-template-columns:repeat(2,1fr)}.admin-grid{grid-template-columns:1fr}.admin-cockpit-head{align-items:flex-start}.admin-cockpit-filters{flex-wrap:wrap}}
+.admin-player,.admin-feedback,.admin-event{display:flex;gap:10px;justify-content:space-between;padding:9px 0;border-bottom:1px solid #173044;font-size:13px}
+.admin-player{cursor:pointer}.admin-player:hover{background:#102335}
+.admin-feedback{display:block}.admin-feedback small,.admin-event small{color:#8aa7b8}
 
 /* Account onboarding (#114) */
 .account-optin{position:fixed;inset:0;z-index:1420;display:flex;align-items:center;justify-content:center;background:rgba(3,7,13,.88);padding:24px}.account-optin[hidden]{display:none}.account-optin-card{width:min(420px,100%);background:#0d1a29;color:#eefaff;border:1px solid rgba(104,231,255,.35);border-radius:24px;padding:24px;text-align:center;box-shadow:0 18px 70px rgba(0,0,0,.45)}.account-optin-icon{font-size:42px;color:#eaffff;text-shadow:0 0 14px rgba(104,231,255,.9)}.account-optin-card h2{margin:8px 0 10px}.account-optin-card p{color:#bfd0df;line-height:1.45}.account-optin-actions{display:grid;gap:9px;margin-top:18px}.account-optin-actions .primary{background:#68e7ff;color:#07111d;border-color:#68e7ff}.account-saved-toast{position:fixed;z-index:1600;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 15px;border-radius:999px;background:#102535;color:#dffcff;border:1px solid rgba(104,231,255,.35);font-size:13px;font-weight:850;box-shadow:0 10px 35px rgba(0,0,0,.35)}.account-saved-toast[hidden]{display:none}
-
 
 /* LUMEN — gameplay energy & staged rewards */
 #board{--lumen-energy:0;transition:box-shadow .35s ease,filter .35s ease;background-image:radial-gradient(circle at 50% 50%,rgba(104,231,255,calc(.025 + var(--lumen-energy) * .075)),transparent 72%)}
@@ -662,7 +621,6 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 @keyframes masteryReveal{0%{opacity:0;transform:scale(.72);filter:brightness(2)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#board:is(.energy-pulse,.board-half)::after,.cell.victory-wave,.success-reward,#successRewards.mastery-earned:after{animation-duration:.01ms!important;animation-delay:0ms!important}}
 
-
 /* Gameplay V2 #137 — logical consequences stay visual, fast and non-blocking. */
 .cell.guardian-impact .lumen-orb{animation:guardianImpact .46s cubic-bezier(.2,1.4,.3,1) both}
 .cell.cascade-cross .lumen-dim{animation:cascadeCross .38s ease-out var(--resolve-delay,0ms) both}
@@ -675,7 +633,6 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 @keyframes cascadeCross{0%{opacity:.15;transform:scale(.55)}60%{opacity:1;transform:scale(1.18)}100%{opacity:1;transform:scale(1)}}
 @keyframes resolvedGlow{0%,100%{opacity:0}45%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.cell.guardian-impact .lumen-orb,.cell.cascade-cross .lumen-dim,.lumen-dim.just-marked,.cell:is(.unit-resolved,.territory-resolved)::after{animation-duration:.01ms!important;animation-delay:0ms!important}}
-
 
 /* Cosmic account dialog — scoped to the authentication overlay. */
 .account-optin{padding:16px!important;align-items:center!important;justify-content:center!important;background:rgba(3,9,24,.84)!important;backdrop-filter:blur(8px)}
@@ -719,7 +676,6 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 /* #240: opt-out must not add another row to the quest-one coach on short screens. */
 .learning-board-wrap .scripted-learn:has(.learning-skip:not([hidden])) strong{padding-right:124px}
 .learning-board-wrap .scripted-learn .learning-skip:not([hidden]){position:absolute;top:5px;right:6px;width:auto;margin:0;padding:4px 6px;font-size:10px;line-height:1.2;z-index:2;background:transparent;color:#ffe1a0;border:1px solid rgba(255,225,160,.65);border-radius:8px}
-
 
 /* #228 — Mobile viewport contract. Keep the game readable without hiding controls.
    On extremely short landscape / keyboard viewports, allow accessible scrolling
@@ -819,7 +775,6 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 @media(prefers-reduced-motion:reduce){.quest-secondary-star.new-secondary{animation:none}}
 
 
-
 /* #315: play screen contract — no scrolling/clipped controls, including PWA safe areas.
    Reserve vertical space for headers, status, assists, actions and messages
    before sizing the square grid. Decorative margins shrink before text does. */
@@ -863,7 +818,6 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
   width:min(100%,calc(100dvh - 200px - var(--challenge-banner-space,0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important}
 }
 
-
 /* Specific overrides for older 5-cell layout rules (which used !important). */
 /* #749: formerly (max-width:700px); now every width */
  #board[data-size="5"],.game-core:has(#board[data-size="5"]) .actions{
@@ -875,7 +829,6 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
   width:min(100%,calc(100dvh - 278px - var(--challenge-banner-space,0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;
  }
 }
-
 
 /* #315: the tutorial coach is positioned against measured board/action
    rectangles by positionLearningCoach(), not by a fixed 110px offset. */
@@ -952,7 +905,6 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 .daily-celebration-card{width:min(420px,100%);box-sizing:border-box;border:1px solid #4a6681;border-radius:24px;padding:26px 20px;background:linear-gradient(160deg,#1a2c46,#0c1629);color:#edf7ff;text-align:center;box-shadow:0 24px 90px #000a}
 .daily-celebration-card h2{font-size:clamp(22px,6vw,30px);margin:10px 0}.daily-celebration-card p{line-height:1.5}.daily-celebration-kicker{letter-spacing:.2em;font-size:11px;color:#c6d7ee}.daily-celebration-glow{font-size:60px;color:#ffe6a2;text-shadow:0 0 35px #ffd36b;animation:daily-light-in .7s ease-out both}.daily-celebration-stars{display:flex;justify-content:center;gap:clamp(7px,3vw,17px);margin:20px 0;font-size:25px}.daily-celebration-stars span{color:#41536b}.daily-celebration-stars span.on{color:#ffe5a1;text-shadow:0 0 12px #ffe5a199}.daily-celebration-card button{margin-top:12px;padding:12px 18px;border-radius:13px;background:#bceef3;color:#071825;font-weight:700}
 @keyframes daily-light-in{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.daily-celebration-glow{animation:none}}
-
 
 /* #357: ten constellation quests stay in two stable rows of five. */
 #mapDetail .puzzle-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:row;gap:clamp(5px,1.3vw,10px);width:100%;max-height:none;overflow:visible}
@@ -1066,11 +1018,6 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 
 #accountSyncDiagnosticPanel{margin-top:10px}
 #accountStorageSummary{white-space:pre-line;line-height:1.45}
-.diagnostic-incidents{overflow-wrap:anywhere;max-height:500px;overflow:auto;font-size:12px}
-.diagnostic-incidents details{padding:8px 0;border-bottom:1px solid #ffffff30}
-.diagnostic-incidents textarea{box-sizing:border-box;width:100%;max-width:100%;margin:8px 0;white-space:pre-wrap}
-.diagnostic-incidents label,.diagnostic-incidents a,.diagnostic-incidents button{display:block;margin:8px 0}
-.diagnostic-incidents a[hidden]{display:none}
 #accountSyncDiagnosticPanel label{display:block;font-size:12px;line-height:1.4}
 #accountSyncDiagnosticText{box-sizing:border-box;width:100%;max-width:100%;margin-top:8px;padding:8px;background:#0b1525;color:#dce8f5;border:1px solid #28415b;border-radius:8px;font-size:12px;resize:vertical}
 
@@ -1096,27 +1043,12 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 .puzzle-card.account-required{opacity:.85;cursor:pointer}
 
 /* #534: bounded, keyboard-operable administrative directory and sessions. */
-.admin-player-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.admin-player-controls>*{max-width:100%;min-width:0;flex:1 1 150px}
 .admin-player-list{display:grid;gap:12px;max-height:75vh;overflow:auto}
 .admin-player-list .admin-player{display:block;min-width:0;padding:12px;border:1px solid #294359;border-radius:10px;overflow-wrap:anywhere}
-.admin-player-dates{font-size:12px;line-height:1.6;white-space:normal}
-.admin-player-dates small{display:block;margin-top:8px}
 .admin-player-list button{max-width:100%;white-space:normal;min-height:44px}
-.admin-timeline details{border:1px solid #294359;border-radius:8px;margin:10px 0;padding:10px;min-width:0}
-.admin-timeline summary{cursor:pointer;min-height:44px;overflow-wrap:anywhere}
-.admin-timeline select{max-width:100%;margin:4px;min-height:44px}
-.admin-session-events{padding-left:22px;font-size:13px;overflow-wrap:anywhere}
-.admin-session-events li{margin:10px 0}
-.admin-cockpit :is(button,input,select,summary,a):focus-visible{outline:3px solid #8beaff;outline-offset:3px}
-.admin-cockpit-head{position:sticky;top:0;background:#0c1a28;z-index:2;padding:8px}
-@media(max-width:760px){.admin-cockpit-head{position:static}.admin-player-list{max-height:60vh}.admin-cockpit-shell{min-width:0}.admin-cockpit :is(section,.admin-section){padding:10px}}
-@media(prefers-reduced-motion:reduce){.admin-cockpit *{scroll-behavior:auto;transition:none;animation:none}}
+@media(max-width:760px){.admin-player-list{max-height:60vh}}
 
 /* Native cockpit disclosures retain filters and loaded content when collapsed. */
-.admin-section>summary{cursor:pointer;min-height:44px;align-content:center;overflow-wrap:anywhere}
-.admin-section>summary h3{display:inline;margin:0}
-.admin-section[open]>summary{margin-bottom:12px}
 .admin-player-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .admin-sync-badge{display:inline-flex;align-items:center;border:1px solid currentColor;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;line-height:1.4;color:#cad3df;background:#222e3d}
 .admin-player-list .admin-player[data-sync-state="confirmed"]{border-left:4px solid #73e8b0}
@@ -1367,13 +1299,9 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 
 
 
-
-
-
 .ranking-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sky-reveal #skyRevealRanking{grid-column:1/-1;color:#ffe1a0;border-color:#a48d53}
 #time{position:relative;font-variant-numeric:tabular-nums} .time-penalty{position:absolute;margin-left:5px;color:#ffe1a0;font-size:12px;pointer-events:none;white-space:nowrap}
-
 
 /* #661/#666, superseded by #682: one vertical victory surface (portrait app).
    Zones keep their own reserved footprint; no display:contents reordering and
@@ -1434,7 +1362,6 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 .learning-board-wrap .scripted-learn{min-width:0;max-width:100%;box-sizing:border-box}
 .learning-board-wrap .scripted-learn strong,.learning-board-wrap #scriptedLearnCopy{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:390px) and (max-height:650px){.learning-board-wrap .scripted-learn{padding:7px 9px;margin:3px 0;line-height:1.25;font-size:clamp(12px,3.6vw,14px)}.learning-board-wrap .scripted-learn strong{margin-bottom:2px}}
-
 
 /* #682 - stable single victory surface: constellation, 5 badges, performance and podium, navigation.
    Every zone has a reserved footprint from the first frame; late data never moves the others. */
@@ -1549,12 +1476,6 @@ body:has(#erasedAccountNotice:not([hidden])) #scriptedLearn{visibility:hidden!im
  .game-core:has(#learningBoardWrap.coach-above)>.attempt-controls,
  .game-core:has(#learningBoardWrap.coach-above)>#rewardLive{display:none!important}
 }
-/* #724: admin Adventure access panel (player detail in Analytics). */
-.adventure-access input[data-adventure-reason]{width:100%;box-sizing:border-box;margin:6px 0}
-.adventure-access-list{list-style:none;padding:0;margin:6px 0;display:grid;gap:6px}
-.adventure-access-list li{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.adventure-access-list button{min-height:36px}
-.adventure-access-history{font-size:12px;opacity:.85;padding-left:18px}
 /* #731: locked Adventure offer (paid and free paths). */
 .adventure-notice>div{max-height:100%;overflow-y:auto;box-sizing:border-box}
 .adventure-offer{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px}
@@ -1716,11 +1637,9 @@ html body .game-core .actions>#new.action-reset:hover,html body .game-core .acti
 .duel-row-actions button{flex:1 1 auto;min-height:44px;border-radius:12px}
 .duel-loading{min-height:120px}
 .friend-challenge>.duel-row{margin:6px 0}
-/* #896 recette 21/11: compact « Mes défis » list. Scoped to .challenge-compact;
-   the detail card (.duel-card) and the shared .duel-row are unchanged. */
-.challenge-list-item.challenge-compact{padding:6px 0 8px}
-.challenge-compact-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.challenge-compact-quest{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+/* #1570 « Mes défis » : sections (à jouer, résultats, en attente, archivés) et cartes
+   compactes. L'état se lit au libellé et à l'icône ; la couleur ne fait que souligner.
+   La fiche détaillée (.duel-card) et la ligne partagée (.duel-row) ne changent pas. */
 .challenge-share{position:relative;flex:none}
 .challenge-share>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:44px;min-width:44px;margin:-4px -6px -4px 0;padding:0 10px;border-radius:12px;font-size:13px;color:#9fdcf0}
 .challenge-share>summary::-webkit-details-marker{display:none}
@@ -1729,34 +1648,48 @@ html body .game-core .actions>#new.action-reset:hover,html body .game-core .acti
 .challenge-share>summary:focus-visible{outline:2px solid #68e7ff;outline-offset:2px}
 .challenge-share-actions{position:absolute;right:0;top:100%;z-index:3;display:grid;gap:6px;min-width:190px;padding:8px;border-radius:14px;background:#0d1b2a;border:1px solid rgba(104,231,255,.25);box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .challenge-share-actions button{min-height:44px;border-radius:12px;font-size:14px;white-space:nowrap}
-.challenge-duels{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
-.challenge-duel{display:grid;gap:0;padding:2px 4px 4px 10px;border-radius:12px;background:rgba(104,231,255,.05);border:1px solid rgba(104,231,255,.12)}
-.challenge-duel-main{display:flex;align-items:center;gap:8px;min-height:44px}
-.challenge-duel-icon{flex:none;width:1.2em;text-align:center}
-.challenge-duel-verdict{flex:1 1 auto;min-width:0;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
-.challenge-duel-open{flex:none;min-height:44px;padding:0 14px;border-radius:12px;font-size:14px}
-.challenge-duel-times{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:-4px 0 6px;font-size:13px;color:#cfe3ee}
-.challenge-duel-time{min-width:0}
-.challenge-duel-time small{display:inline-block;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;font-size:12px;color:#9fb8c9}
-.challenge-duel-time b{font-size:15px;font-variant-numeric:tabular-nums;color:#ffffff}
-.challenge-duel-sep{color:#6f8aa0}
-.challenge-duel.duel-won{border-color:rgba(255,214,120,.5)}
-.challenge-duel.duel-won .challenge-duel-verdict{color:#ffe39a}
-.challenge-duel-empty{margin:6px 0 0;font-size:13px;color:#9fb8c9}
+.history-section{margin:4px 0 14px}
+.history-title{display:flex;align-items:baseline;gap:6px;margin:10px 0 6px;font-size:15px;color:#ffffff}
+.history-count{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:rgba(104,231,255,.14);color:#cfe3ee;font-size:12px;font-weight:800}
+.history-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.history-item{border-radius:14px;background:rgba(104,231,255,.05);border:1px solid rgba(104,231,255,.14);border-left-width:4px;min-width:0}
+.history-card{display:grid;gap:2px;width:100%;min-height:44px;margin:0;padding:8px 30px 8px 10px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;position:relative;cursor:pointer}
+.history-card.history-static{cursor:default;padding-right:10px}
+.history-card:focus-visible{outline:2px solid #68e7ff;outline-offset:2px}
+.history-chevron{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:22px;color:#9fdcf0}
+.history-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.history-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;color:#ffffff}
+.history-direction{flex:none;font-size:12px;color:#9fb8c9}
+.history-meta{font-size:12px;color:#9fb8c9}
+.history-quest{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-when{flex:none}
+.history-result{flex-wrap:wrap;justify-content:flex-start;gap:2px 12px;margin-top:2px}
+.history-verdict{display:inline-flex;align-items:baseline;gap:6px;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.history-icon{flex:none;width:1.2em;text-align:center}
+.history-times{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:13px;color:#cfe3ee}
+.history-time{display:inline-flex;align-items:baseline;gap:4px;min-width:0}
+.history-time small{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#9fb8c9}
+.history-time b{font-size:15px;font-variant-numeric:tabular-nums;color:#ffffff}
+.history-gap{font-size:12px;color:#9fb8c9}
+.history-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;padding:0 8px 8px}
+.history-actions>button,.history-cleanup button,.history-more{min-height:44px;padding:0 14px;border-radius:12px;font-size:14px}
+.history-actions .challenge-share>summary{margin:0}
+.history-primary{font-weight:800}
+.history-cleanup{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:0 0 8px;font-size:13px;color:#cfe3ee}
+.history-more{display:block;width:100%;margin:8px 0 0}
+.history-archived{margin:6px 0 10px}
+.history-archived>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:#9fdcf0}
+.history-archived>summary:focus-visible{outline:2px solid #68e7ff;outline-offset:2px}
+.history-note{margin:0 0 8px;font-size:12px!important}
+.history-item.duel-won{border-left-color:#ffd678}
+.history-item.duel-won .history-verdict{color:#ffe39a}
+.history-item.duel-lost{border-left-color:#8fa3b8}
+.history-item.duel-tied{border-left-color:#68e7ff}
+.history-item.duel-pending,.history-item.duel-playing,.history-item.duel-pending-me,.history-item.duel-playing-me{border-left-color:rgba(104,231,255,.35);border-left-style:dashed}
+.history-play .history-item{border-left-color:#ffcc63}
 @media(max-width:380px){.duel-time{font-size:24px}.duel-verdict strong{font-size:19px}.duel-player{padding:10px 4px 8px}}
 @media(prefers-reduced-motion:reduce){.duel-card *,.duel-row *{transition:none!important;animation:none!important}}
 
-/* #708 Lot C · Acquisition & engagement: every figure carries its contract. */
-.analytics-engagement{display:grid;gap:14px}
-.analytics-engagement .admin-kpi small{display:block;font-size:11px;color:#9fb8c9}
-.analytics-contract{margin:6px 0 0;font-size:12px;line-height:1.45;color:#9fb8c9}
-.analytics-warning{margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(255,204,99,.1);border:1px solid rgba(255,204,99,.35);color:#ffe3a1;font-size:13px}
-.analytics-unavailable{padding:10px;border-radius:10px;border:1px dashed rgba(159,184,201,.5);color:#cfe3ee}
-.analytics-table-wrap{max-width:100%;overflow-x:auto}
-.analytics-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-.analytics-table th,.analytics-table td{padding:6px 8px;border-bottom:1px solid rgba(104,231,255,.14);text-align:right;white-space:nowrap}
-.analytics-table th[scope=row],.analytics-table thead th:first-child{text-align:left}
-.analytics-table tr.analytics-row-alert th,.analytics-table tr.analytics-row-alert td{background:rgba(255,128,103,.12);color:#ffd6cc}
 /* #932 « Partager Lumen »: compact icon entry (header and Mon Ciel). */
 .map-head-actions{display:flex;align-items:center;gap:8px;flex:none}
 /* #921: in-game confirmations (never the browser's native confirm). Above every game layer. */
@@ -1820,7 +1753,6 @@ html body .game-core .actions>#new.action-reset:hover,html body .game-core .acti
 .head-actions .head-icon:hover{color:#eafaff;border-color:#3d6283}
 .head-actions .head-icon:focus-visible{outline:3px solid #68e7ff;outline-offset:2px}
 .head-actions .head-icon[aria-expanded="true"]{color:#eafaff;border-color:#68e7ff}
-
 
 
 .account-state-dot{position:absolute;right:2px;bottom:2px;width:9px;height:9px;border-radius:50%;border:2px solid #101d2e;display:none}
@@ -1932,11 +1864,7 @@ html body .game-core .actions>#new.action-reset .action-top{color:#ffb38a}
    (#959). No permanent yellow; the only accent is the small cyan dot of a
    challenge still to play today, like the other "something new" dots. */
 
-
 .daily-icon{display:block;pointer-events:none}
-
-
-
 
 
 
@@ -1991,53 +1919,6 @@ html body .game-core .actions>#new.action-reset .action-top{color:#ffb38a}
 #puzzleGrid.is-badge-filtered .performance-slot:not(.earned)>span{visibility:visible;opacity:.34}
 #puzzleGrid.is-badge-filtered .puzzle-card:is(.done,.locked)::before{content:attr(data-quest-number);display:block;font-size:10px;line-height:12px;color:#c9dcea}
 #puzzleGrid.is-badge-filtered .puzzle-card.done .performance-grid{height:calc(100% - 12px)}
-/* #708: dense, sortable player table (horizontal scroll inside its own box only). */
-.admin-health-filters,.admin-inbox-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.admin-health-filters button,.admin-inbox-filters button{min-height:36px;padding:4px 10px;border:1px solid #294359;border-radius:999px;background:#0f1d2d;color:#dceaf6;font-size:12.5px}
-.admin-health-filters button[aria-pressed="true"],.admin-inbox-filters button[aria-pressed="true"]{background:#16405a;border-color:#68e7ff;color:#fff}
-.admin-health-reports{display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
-.admin-player-table-wrap{max-width:100%;max-height:70vh;overflow:auto;border:1px solid #1d3047;border-radius:8px}
-.admin-player-table{width:100%;min-width:860px;border-collapse:collapse;font-size:12.5px}
-.admin-player-table th,.admin-player-table td{padding:6px 8px;border-bottom:1px solid #1d3047;text-align:left;vertical-align:top}
-.admin-player-table thead th{position:sticky;top:0;background:#0b1828;z-index:1}
-.admin-player-table thead button{background:none;border:0;padding:0;color:#bcd2e3;font:inherit;font-weight:800;cursor:pointer;min-height:32px}
-.admin-player-table thead th[aria-sort="ascending"] button::after{content:" ▲"}
-.admin-player-table thead th[aria-sort="descending"] button::after{content:" ▼"}
-.admin-player-table td small{display:block;color:#9fb3c8;font-size:11px}
-.admin-player-table td button{min-height:32px;font-size:12px}
-.admin-player-table tr[data-health="trouble"]{background:rgba(255,120,120,.07)}
-.admin-player-table tr[data-health="trouble"] .admin-health-badge{color:#ff9d9d;font-weight:800}
-.admin-player-table tr[data-health="pending"] .admin-health-badge{color:#f4cf78;font-weight:700}
-.admin-player-table tr[data-health="healthy"] .admin-health-badge{color:#73e8b0}
-.admin-player-table tr[data-health="unknown"] .admin-health-badge{color:#9fb3c8}
-.admin-cell-muted{color:#7f94ad}
-.admin-player-summary{margin:0 0 10px;padding:10px;border:1px solid #294359;border-radius:10px}
-.admin-player-summary[data-health="trouble"]{border-left:4px solid #ff9d9d}
-.admin-player-summary[data-health="pending"]{border-left:4px solid #f4cf78}
-.admin-player-summary[data-health="healthy"]{border-left:4px solid #73e8b0}
-.admin-player-summary h4{margin:0 0 6px}
-.admin-player-summary ul{margin:0 0 6px;padding-left:18px;font-size:12.5px;line-height:1.6}
-.admin-player-summary pre,.admin-inbox-body pre{max-height:14rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
-/* #1020: reports inbox. */
-.admin-inbox-list{display:grid;gap:6px}
-.admin-inbox-item{border:1px solid #1d3047;border-radius:8px;padding:6px 8px}
-.admin-inbox-item>summary{cursor:pointer;list-style:revert}
-.admin-inbox-item small{display:block;color:#9fb3c8}
-.admin-inbox-message{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.admin-inbox-status{padding:1px 8px;border-radius:999px;background:#1d3047;font-size:12px}
-.admin-inbox-item[data-status="answered"] .admin-inbox-status{background:#16405a}
-.admin-inbox-item[data-status="closed"] .admin-inbox-status,.admin-inbox-item[data-status="fixed"] .admin-inbox-status{background:#173a2a}
-.admin-inbox-action{padding:1px 8px;border-radius:999px;background:#f4cf78;color:#1a1300;font-size:11px;font-weight:800}
-.admin-inbox-synthesis{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:2px 10px;margin:8px 0;font-size:12.5px}
-.admin-inbox-synthesis dt{color:#9fb3c8}.admin-inbox-synthesis dd{margin:0;overflow-wrap:anywhere}
-.admin-inbox-links{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-.admin-inbox-board{font-family:ui-monospace,monospace;line-height:1.3}
-.admin-inbox-thread{list-style:none;padding:0;display:grid;gap:6px}
-.admin-inbox-thread li{padding:6px 8px;border-radius:6px;background:#0f1d2d}
-.admin-inbox-thread li[data-by="admin"]{background:#12304a}
-.admin-inbox-thread p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.admin-inbox-reply{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
-.admin-inbox-reply textarea{flex:1 1 100%;min-height:4em;font:inherit}
 /* #974: constellation and adventure rankings. */
 .group-ranking-card{max-height:min(88vh,640px);overflow:auto}
 .group-ranking-podium,.group-ranking-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
@@ -2263,42 +2144,7 @@ html[data-daily-boot] #localPersistenceStatus{visibility:visible}
 .daily-theme .lumen-my-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .daily-theme .lumen-my-icon{width:24px;height:24px;background-size:14px}
 /* #1044 Analytics › Activité & Premium: one value axis per chart, today hatched, unmeasured days apart. */
-.analytics-activity .act-filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 6px}.analytics-activity .act-filters label{display:flex;gap:6px;align-items:center;font-size:13px;color:#b9cddd}.analytics-activity .act-filters select{max-width:150px}
-.analytics-activity .act-scope{margin:0 0 12px;font-size:12px;color:#9fb1c8}.analytics-activity .act-section>summary{cursor:pointer;list-style:none}.analytics-activity .act-section>summary h3{display:inline;margin:0}.analytics-activity .act-section h4{margin:16px 0 8px;font-size:14px}
-.analytics-activity .act-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:10px}
-.act-chart,.act-funnel,.act-dist{margin:0;min-width:0;padding:10px;border:1px solid #1d455e;border-radius:12px;background:#0d1c2b}
-.act-chart figcaption,.act-funnel figcaption,.act-dist figcaption{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}.act-chart figcaption small{color:#8aa3b8}
-.act-chart svg{display:block;width:100%;height:120px;overflow:visible}.act-axis{stroke:#2b4a61;stroke-width:1}.act-hit{fill:transparent}.act-bar:focus{outline:none}.act-bar:focus .act-hit,.act-bar:hover .act-hit{fill:rgba(255,255,255,.06)}
-.act-a,.act-legend i.act-a{fill:#3987e5;background:#3987e5}.act-b,.act-legend i.act-b{fill:#d95926;background:#d95926}.act-partial{opacity:.55}.act-unmeasured rect{fill:#4b5d6c}
-.act-legend{display:flex;gap:12px;margin:0 0 4px;font-size:12px;color:#b9cddd}.act-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.act-readout{margin:4px 0 0;padding:4px 8px;border:1px solid #2b4a61;border-radius:8px;background:#0e1d2c;color:#e6f1fb;font-size:12px;font-variant-numeric:tabular-nums}.act-readout[hidden]{display:none}.act-bar.is-selected .act-hit{fill:rgba(127,227,242,.14)}.act-bar{cursor:pointer}
-.act-x{display:flex;justify-content:space-between;margin:2px 0 0;font-size:11px;color:#8aa3b8}.act-table summary{font-size:12px;color:#8aa3b8;cursor:pointer;margin-top:4px}
-.act-funnel ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.act-funnel-row{display:flex;justify-content:space-between;gap:8px;font-size:13px}.act-funnel small{font-size:11px;color:#9fb1c8}
-.act-funnel-track{display:block;height:8px;border-radius:4px;background:#17324a;overflow:hidden;margin:3px 0}.act-funnel-track i{display:block;height:100%;background:#3987e5;border-radius:4px}
-.act-dist-row{display:grid;grid-template-columns:90px 1fr 36px;gap:8px;align-items:center;font-size:13px;margin:4px 0}.act-dist-row strong{text-align:right}
-.act-settings{font-size:13px;color:#d7e6f2;margin:6px 0 10px}.act-current th,.act-current td{background:rgba(57,135,229,.16)}
-/* #1164: blocks and shop openings per player and per day. The nickname column stays
-   in place while the days scroll; a day that is not covered is not a zero. */
-.act-players{margin:14px 0 6px}.act-players h4{margin:0 0 6px}
-.act-players-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 6px;font-size:13px;color:#b9cddd}
-.act-players-views{display:inline-flex;border:1px solid #2b4a61;border-radius:10px;overflow:hidden}
-.act-players-views button{min-height:36px;padding:4px 12px;border:0;background:#0d1c2b;color:#b9cddd;font:inherit;font-weight:700}
-.act-players-views button[aria-pressed="true"]{background:#3987e5;color:#fff}
-.act-players-views button:focus-visible,.act-players-pages button:focus-visible,.act-players-wrap:focus-visible{outline:2px solid #8deafa;outline-offset:-2px}
-/* The scroller starts at its right end (most recent days), also after the section was hidden. */
-.act-players-wrap{direction:rtl}.act-players-table{direction:ltr}
-.act-players-summary{margin:0 0 4px;font-size:12px;color:#9fb1c8}
-.act-players-table .act-sticky{position:sticky;left:0;z-index:1;max-width:38vw;overflow:hidden;text-overflow:ellipsis;background:#0e1d2c;box-shadow:1px 0 0 #2b4a61;text-align:left}
-.act-players-table .act-sticky small{color:#8aa3b8;margin-right:4px}.act-players-table .act-sticky i{color:#9fb1c8}
-.act-players-table .act-total{position:sticky;right:0;z-index:1;background:#0e1d2c;box-shadow:-1px 0 0 #2b4a61;font-weight:700;color:#e6f1fb}.act-players-table .act-zero{color:#5f7688}
-.act-players-table .act-today{background:rgba(57,135,229,.16)}.act-players-table .act-uncovered{color:#6d7f8e;background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(120,140,160,.1) 5px 10px)}
-.act-players-table tfoot th,.act-players-table tfoot td{border-top:2px solid #2b4a61;font-weight:700}
-.act-players-pages{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0;font-size:12px;color:#b9cddd}
-.act-players-pages button{min-height:36px;padding:4px 12px;border:1px solid #2b4a61;border-radius:9px;background:#0d1c2b;color:#e6f1fb;font:inherit}.act-players-pages button:disabled{opacity:.4}
-.act-players-legend,.act-players-status{margin:6px 0 0;font-size:12px;color:#9fb1c8}
-@media (max-width:520px){.analytics-activity .act-filters select{max-width:120px}.act-dist-row{grid-template-columns:70px 1fr 30px}}
-.analytics-activity .admin-kpi small{display:block;margin-top:3px;font-size:11px;color:#9fb1c8}
-#adminCockpit[data-analytics-current="activity"] .admin-cockpit-period{display:none}
+.act-a{fill:#3987e5;background:#3987e5}.act-b{fill:#d95926;background:#d95926}
 /* #1081 LUMEN V2 shell: rendered only under html[data-ux="v2"] (shipped interface). */
 html:not([data-ux="v2"]) .v2-only{display:none!important}
 /* #1115: plain cold start, until the arrival in Mon ciel (account-switch-boot.js). */
@@ -2693,7 +2539,6 @@ html[data-ux="v2"] .v2-play-bar:not([hidden]){padding-top:4px;margin-bottom:4px}
 .v2-detail-step,.v2-detail-badges,.v2-detail-fact):focus-visible {outline:2px solid var(--lumen-cyan);outline-offset:2px}
 /* Small screens or larger text: the list scrolls rather than shrinking targets or the drawing. */
 
-
 /* The existing badge rules panel, as a V2 sheet that fits small screens. */
 html[data-ux="v2"] #badgeRulesModal:not([hidden]){z-index:1480;align-items:flex-end;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
 /* #1115: « Aide et règles » is a modal dialog too: above the V2 top bar, so « Fermer » and
@@ -2701,7 +2546,6 @@ html[data-ux="v2"] #badgeRulesModal:not([hidden]){z-index:1480;align-items:flex-
 html[data-ux="v2"] #rulesModal:not([hidden]){z-index:1480}
 html[data-ux="v2"] #badgeRulesModal .badge-rules-card{max-height:calc(100dvh - 40px - env(safe-area-inset-top));overflow-y:auto;border:1px solid #3e5170;border-radius:22px;background:#17253b}
 /* Mon ciel overview (#1103): breathing room between the adventure arrows and the bar / percentage. */
-
 
 /* #1101 §6: the constellation journey follows DOM/catalogue order in two columns.
    Intrinsic rem rows grow with text; short screens scroll without shrinking targets. */
@@ -2713,7 +2557,6 @@ html[data-ux="v2"] #badgeRulesModal .badge-rules-card{max-height:calc(100dvh - 4
 #v2Sky .v2-quest-held{position:absolute;top:-5px;left:-8px;display:grid;place-items:center;width:20px;height:20px;border:1px solid #f6c56b;border-radius:50%;background:#2a220b;color:#f6c56b;font-size:12px;line-height:1;pointer-events:none}
 #v2Sky .v2-quest-held::before{content:"↻"}
 .v2-empty-check{display:grid;place-items:center;width:40px;height:40px;border:1px solid #79cdb6;border-radius:50%;color:#bfeae1}
-
 
 /* #1081 / #1101 §8 · Compétition: the same podium, cyan position and real pages. */
 html[data-ux="v2"] .v2-competition:not([hidden]){display:flex;align-items:stretch;justify-content:center;padding:0 0 calc(58px + env(safe-area-inset-bottom));background:radial-gradient(1px 1px at 12% 18%,#ffffff88,transparent),radial-gradient(1px 1px at 72% 9%,#ffffff99,transparent),radial-gradient(1.5px 1.5px at 88% 36%,#ffffffaa,transparent),radial-gradient(1px 1px at 30% 62%,#ffffff66,transparent),linear-gradient(#101c2e,#091421);z-index:1440}
@@ -2937,6 +2780,19 @@ html[data-ux="v2"] #skyReveal:not([data-celestial]):is(.quest-review,[data-victo
 html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-card{height:calc(100dvh - 130px - env(safe-area-inset-bottom));overscroll-behavior:contain}
 html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) #skyRevealResults:not([hidden]){display:flex;flex-direction:column;flex:1 0 auto}
 html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-actions{position:sticky;bottom:0;z-index:2;margin-top:auto;padding-top:10px;background:linear-gradient(to bottom,rgba(6,17,30,0),#06111e 10px)}
+/* #1569: the rank tile of a victory opens the full ranking of the quest; the whole tile
+   is the touch target, its link line takes no extra height. */
+.sky-reveal .victory-rank:has(.victory-rank-all){position:relative}
+html[data-ux="v2"] #skyReveal .victory-rank-all{position:static;width:auto;max-width:100%;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#9fdcff;font:inherit;font-size:11px;font-weight:700;line-height:1.25;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+html[data-ux="v2"] #skyReveal .victory-rank-all::after{content:"";position:absolute;inset:0}
+#groupRankingModal .beta-head .tip[hidden]{display:none}
+/* #1531 (owner, 30/12): the trophy of a victory or a review opened its ranking under the
+   result surface (1300), so nothing seemed to happen. The dialog now shows above it, still
+   below the tutorial, social and account overlays (1400+), the V2 header and the player card. */
+#groupRankingModal{z-index:1350}
+/* On a short phone its title and close button stay below the V2 header (1460). */
+html[data-ux="v2"] #groupRankingModal{padding-top:calc(58px + env(safe-area-inset-top,0px))}
+html[data-ux="v2"] #groupRankingModal .group-ranking-card{max-height:min(88vh,640px,100%)}
 /* #1531: the victory screen keeps its actions whole above the navigation (below 620 px
    they would hide the ranking); short phones tighten the podium to avoid scrolling. */
 @media (min-height:620px){html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .sky-reveal-actions{position:sticky;bottom:0;z-index:2;background:#06111e}}
@@ -2963,6 +2819,31 @@ html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-act
  html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) #skyRevealTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .sky-reveal-card:has(.victory-attempt) .sky-reveal-svg{height:48px}
  html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .sky-reveal-results .sky-reveal-actions .sky-reveal-primary{min-height:44px}
+}
+/* #1531 (owner, 30/12): on a ranked victory the trophy sits at the bottom of the summary.
+   Between 620 and 860 px of height the summary was taller than the room above the sticky
+   actions, which covered the trophy and its 44 px target: a tap met « Quête suivante ».
+   The trophy, the times and the actions keep their place and size; the title already given
+   by the header goes (as below 700 px), the kicker too above 780 px, and the drawing gives
+   the rest of the height (as for the attempt line, #1318). The no-attempt summary has 31 px
+   more for its drawing. */
+@media (min-height:701px) and (max-height:860px){
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) #skyRevealTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media (min-height:781px) and (max-height:860px){
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) #skyRevealKicker{display:none}
+ /* As up to 780 px: the personal line and the time tile already give both times. */
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .ranking-personal+.ranking-compare{display:none}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .sky-reveal-card:has(.victory-attempt:not([hidden])) .sky-reveal-svg{height:clamp(48px,min(calc(17dvh - 32px),calc(100dvh - 704px)),118px)}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .sky-reveal-card:not(:has(.victory-attempt:not([hidden]))) .sky-reveal-svg{height:clamp(48px,min(17dvh,calc(100dvh - 673px)),150px)}
+}
+@media (min-height:701px) and (max-height:780px){
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .sky-reveal-card:has(.victory-attempt:not([hidden])) .sky-reveal-svg{height:clamp(48px,min(calc(17dvh - 32px),calc(100dvh - 656px)),118px)}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .sky-reveal-card:not(:has(.victory-attempt:not([hidden]))) .sky-reveal-svg{height:clamp(48px,min(17dvh,calc(100dvh - 625px)),150px)}
+}
+@media (max-height:700px){
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .sky-reveal-card:has(.victory-attempt:not([hidden])) .sky-reveal-svg{height:clamp(32px,calc(100dvh - 620px),48px)}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .sky-reveal-card:not(:has(.victory-attempt:not([hidden]))) .sky-reveal-svg{height:clamp(48px,calc(100dvh - 589px),150px)}
 }
 /* #1034: compact reminder invitation and blocked-notifications help. */
 .daily-push-offer:not([hidden]){display:grid;gap:8px;margin:10px 0;text-align:center}
@@ -3095,8 +2976,6 @@ html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-act
 .play-invitation-install{background:#f9d45a;color:#1a1405;border:0}
 .play-invitation-open{background:transparent;color:#f4f8ff;border:1px solid rgba(244,248,255,.45)}
 .play-invitation-stay{background:transparent;color:#c9d8ee;border:0;text-decoration:underline;font-weight:600}
-.play-invitation-admin p{margin:6px 0}.play-invitation-admin button{margin:4px 0}.play-invitation-admin-history{margin:6px 0;padding-left:18px}
-.play-invitation-admin-follow table{border-collapse:collapse;margin:6px 0}.play-invitation-admin-follow th,.play-invitation-admin-follow td{padding:3px 10px;text-align:right;border-bottom:1px solid rgba(127,127,127,.3)}.play-invitation-admin-follow th:first-child,.play-invitation-admin-follow td:first-child{text-align:left}.play-invitation-admin ul[data-play-invite-funnel]{margin:6px 0;padding-left:18px}
 
 /* Mon ciel V2 (#1224): clickable explanations are siblings of the navigation buttons. */
 #v2Sky[data-band="wide"] .v2-adventure-measure {

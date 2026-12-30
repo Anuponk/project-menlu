@@ -40,7 +40,7 @@ function startServer(){
   const port=Number(process.env.LUMEN_TEST_PORT||8000);
   const server=http.createServer((req,res)=>{
    try{
-    const url=new URL(req.url,"http://127.0.0.1"),raw=decodeURIComponent(url.pathname),relative=(raw==="/"||/^\/admin\/analytics\/?$/.test(raw))?"index.html":raw.replace(/^\/+/, "");
+    const url=new URL(req.url,"http://127.0.0.1"),raw=decodeURIComponent(url.pathname),relative=(raw==="/"||/^\/admin\/analytics\/?$/.test(raw))?"index.html":/^\/admin\/?$/.test(raw)?"src/admin/index.html":raw.replace(/^\/+/, "");
     const file=path.resolve(root,relative),fromRoot=path.relative(root,file);
     if(fromRoot.startsWith("..")||path.isAbsolute(fromRoot)){res.writeHead(403);res.end("Forbidden");return}
     const stat=fs.existsSync(file)?fs.statSync(file):null;

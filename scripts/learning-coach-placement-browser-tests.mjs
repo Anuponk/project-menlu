@@ -23,7 +23,8 @@ const MEASURE = `(()=>{const c=document.getElementById('scriptedLearn'),b=docume
 async function freshGuest(width, height, locale = 'fr') {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
   const isEnglish = locale === 'en';
-  const languages = isEnglish ? ['de-DE', 'en-GB'] : ['fr-FR'];
+  // #1571: Dutch, a language Lumen does not have, before English.
+  const languages = isEnglish ? ['nl-NL', 'en-GB'] : ['fr-FR'];
   const fixture = await send('Page.addScriptToEvaluateOnNewDocument', {
     source: `if(!sessionStorage.getItem('coachTest')){localStorage.clear();sessionStorage.setItem('coachTest','1')}localStorage.setItem('lumenSound','off');
       Object.defineProperty(navigator,'languages',{value:${JSON.stringify(languages)}});

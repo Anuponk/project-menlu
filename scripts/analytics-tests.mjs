@@ -111,7 +111,8 @@ assert.match(adminAccountsMigration,/from auth\.users u/,'admin account director
 assert.match(adminAccountsMigration,/capability='analytics_cockpit'/,'account emails require the analytics cockpit capability');
 assert.match(adminAccountsMigration,/revoke all on function public\.lumen_admin_accounts\(integer\) from public,anon/,'anonymous users must never list account emails');
 assert.doesNotMatch(fs.readFileSync('src/analytics/events.js','utf8'),/\bemail\b/i,'analytics client must not collect email');
-assert.match(gameScreenSource(),/lumen_admin_accounts/,'cockpit must load the protected account directory');
+// #1566: the in-game window that listed the account directory is gone; the RPC stays guarded above.
+assert.doesNotMatch(gameScreenSource(),/lumen_admin_accounts/,'the game no longer reads the account directory');
 
 // Production isolation: localhost automation never sends events to the live RPC.
 {

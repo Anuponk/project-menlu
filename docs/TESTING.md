@@ -13,8 +13,8 @@ review and victory for Petite Ourse, then a revised Lyre or Gémeaux quest.
 
 ## KPI reliability correction — #708
 
-`analytics-dashboard-tests.mjs` reproduces disabled-collection false zeroes and
-split version labels; `analytics-tests.mjs` reproduces an open-page idle session;
+The in-game dashboard and its `analytics-dashboard-tests.mjs` were removed by #1566;
+`analytics-tests.mjs` reproduces an open-page idle session;
 `incident-investigation-tests.mjs` reproduces weekly counts above the daily budget.
 `fixtures/reliable-analytics.sql` runs the real migration twice in disposable
 PostgreSQL: receipts without events, cross-domain deduplication, shared browser
@@ -28,12 +28,11 @@ authenticated live acceptance and physical mobile remain separate checks.
 
 ## Actionable Analytics dashboards — #708
 
-`analytics-dashboard-tests.mjs` joins the Node gate: missing versus measured zero,
-sample-qualified quest signals, independent period populations, catalogue identity,
-stale queue status, bounded daily series, accounts without product events and
-independent technical windows. `admin-recent-players-tests.mjs` reproduces the
-product-service outage hiding valid technical evidence before the correction,
-then verifies the independent response and separation of product/technical alerts.
+Removed by #1566 with the in-game window (`analytics-dashboard-tests.mjs`,
+`admin-recent-players-tests.mjs`). The guards they held for support actions
+(operator, selected player, revocable authorization, technical evidence apart from
+product data) are now checked on `src/admin/support-tools.js` by
+`cockpit-acceptance-tests.mjs` and `incident-investigation-tests.mjs`.
 
 The existing `analytics-admin-browser-tests.mjs` now covers 320/390/1440 px with
 real app/Chrome and synthetic Auth/RPC: journey adventure/exposure filters, quest
@@ -52,18 +51,23 @@ remain separate acceptance; synthetic fixtures do not establish those results.
 
 ## Analytics administration navigation — #708 B1
 
-`analytics-navigation-tests.mjs` joins the Node gate: deferred access, section/
-history/period preservation, capability loss, original game URL and unique reuse
-of cockpit hosts. `cockpit-acceptance-tests.mjs` additionally checks clearing
-feedback/KPI hosts and resetting navigation when the administrator changes.
+In-game Analytics removed — #1566. `analytics-navigation-tests.mjs` left with the
+window. `admin-menu-tests.mjs` checks that `index.html` has no former window nor
+« Ouvrir Analytics », that the Cockpit Central link and the previews start hidden
+and depend on `analytics_cockpit` only, and that `/admin/analytics` is replaced by
+`/admin/?section=…` before the game starts. `cockpit-acceptance-tests.mjs` checks the
+menu per profile (player: nothing; administrator: Cockpit Central and previews;
+QA profile: its own tools only) and the support sessions in Cockpit Central.
 
-`analytics-admin-browser-tests.mjs` joins the full browser gate: real application
-and Chrome at 390/1440 px, synthetic Auth/RPC, direct nested URL, reload, five
-sections, retained search/period, Escape, historical entry and denial before any
-admin read. The independent cockpit/report/support runner retains its existing
-320/360/390/844/1440 checks after selecting the relevant section. These never
-query real users or prove physical-device/live Auth/RLS acceptance. The local
-gate server mirrors only `/admin/analytics`, not arbitrary SPA fallback.
+`analytics-admin-browser-tests.mjs` (full browser gate, real application and Chrome
+at 320/390/1440 px, synthetic Auth/RPC): no « Ouvrir Analytics » and no admin read in
+the game, Cockpit Central from the menu and from `/admin/analytics?section=support`,
+the reports inbox, a report's player tools (sessions, dossier, adventures, Play), and
+a player without the capability or a guest refused by Cockpit Central with no admin
+read. The independent cockpit/report/support runner keeps its fixtures. These never
+query real users or prove physical-device/live Auth/RLS acceptance. The local gate
+server mirrors `/admin/analytics` and `/admin/` (`admin/.htaccess`), not arbitrary SPA
+fallback.
 
 `o2switch-deploy-tests.py` verifies the scoped admin rewrite, preservation of
 the root hosting configuration and rollback on failed Analytics HTTP checks.
@@ -1229,7 +1233,7 @@ et ordinateur (souris et clavier), effectuer les vérifications suivantes.
    Recharger, reprendre et résoudre. Comparer le temps et les badges après
    connexion sur un deuxième appareil. Garder intactes les données du Chrome
    historique de #801 et vérifier les reçus en attente avec le diagnostic.
-2. Glisser à partir d’un rond rouge en traversant d’autres ronds, un Gardien
+2. Glisser à partir d’une case marquée en traversant d’autres marques, un Gardien
    et des cases vides. Seuls les ronds disparaissent. Annuler restaure tout
    le glissé. Retoucher un Gardien le retire. Vérifier aussi le marquage depuis
    une case vide et la leçon de glissé en quête 2.
@@ -2678,6 +2682,10 @@ sound.
   cache, the page and the published build disagree or when a module is
   missing, keeps authentication returns on the network, and drops the pin when
   the worker is reinstalled.
+  #1459: a page under the pin reads from the cache only the files of the pinned
+  release (the completion marker); any other file, such as the cockpit's
+  `src/admin/` modules, stays network-first and is refreshed. A pin trusts a
+  cached file only if it was stored after the document it pins.
 - `node scripts/app-updates-tests.mjs`: the page requests the pin only for the
   build it runs, never while a reload is pending.
 - `node scripts/my-space-browser-tests.mjs`: the V2 opening shows no sign-out
@@ -2829,7 +2837,7 @@ The full quality suite runs on pull requests. After a squash merge, the publishe
 
 - `scripts/adventure-access-tests.mjs` (Node, quality gate): locked rows derived from `CONTENT_PACKS`, server-state mapping, reason bounds, `CONTENT_PACKS` import in `game-screen.js` and the transient `all_adventures_access` override.
 - `scripts/adventure-access-browser.mjs` (in `incident-investigation-browser-tests.mjs`, 4 viewports): native clicks, reason required, grant/revoke, a server failure never shown as success, detached panel refused, no overflow.
-- `scripts/admin-recent-players-tests.mjs`: the panel receives the selected player and a revocable authorization.
+- `scripts/cockpit-acceptance-tests.mjs` (#1566, replaces `admin-recent-players-tests.mjs`): in Cockpit Central › Support the panel receives the operator, the selected player, the catalogue packs and a revocable authorization.
 - SQL (`ledger-sql`): `scripts/fixtures/adventure-access-before.sql` aligns fixture tables with production, the migration is applied twice, then `scripts/fixtures/adventure-access.sql` checks refusals (player, expired capability, account mismatch, invalid Adventure/reason/player), idempotent grant/revoke, audit attribution and the erasure policy.
 
 ## Purchases and mastery unlocks (#728)
@@ -3160,7 +3168,7 @@ Run `python -B scripts/lumen_critical_monitor_tests.py` and `python -B scripts/l
   - `scripts/fixtures/rankings-974.sql`, `scripts/rankings-concurrency.py`;
   - production order: the #974 step runs after the #1015 step, asserts that #974 wraps the #1015 erasure policy and keeps its four rules, then replays `scripts/fixtures/daily-weekly-recaps-1015.sql` with the #974 triggers installed;
   - `node scripts/ranking-groups-fixtures.mjs --check`.
-- Unit suites: `native-version-tests`, `report-snapshot-tests`, `player-health-tests`, `group-ranking-tests`, `beta-feedback-tests`, `cockpit-dates-tests`, `analytics-dashboard-tests`, `admin-recent-players-tests`.
+- Unit suites: `native-version-tests`, `report-snapshot-tests`, `player-health-tests`, `group-ranking-tests`, `beta-feedback-tests`, `cockpit-dates-tests` (`analytics-dashboard-tests` and `admin-recent-players-tests` were removed by #1566).
 - Browser suites:
   - `beta-feedback-browser-tests`: required diagnostic, never pre-ticked copy, offline queue, snapshot;
   - `incident-investigation-browser-tests`, through `cockpit-browser` (dense health table), `support-browser` and `assistance-browser` (reports inbox, « Mes signalements », rankings dialog);
@@ -3222,13 +3230,13 @@ Run node scripts/seasonal-events-tests.mjs, node scripts/organic-acquisition-tes
 - `scripts/signup-funnel-1360-tests.mjs` (#1360, Node): closed lists of steps and categories, nothing without a guest session or after the audience opt-out, at most 3 sends per step and category and 40 per page, a slow session read never blocks nor rejects, result categories from the Auth answers, cockpit model (no percentage under 10 journeys, « non observé » never 0) and a label per result in FR/EN/ES. `scripts/fixtures/signup-funnel-1360.sql` (canonical-ledger CI, hosted-default grants, synthetic identities): anonymous sessions only, accounts ignored, invalid input skipped, hit and row caps, 13-month purge, a converted journey (Google, merge, first run beyond the wall; a discovery replay not counted), capability and parameter refusals, aggregates without identifiers, internal accounts, privacy policy row and erasure with the guest. `guest-ranking-browser.mjs` follows a guest from the quest 6 win to the wall after a slow session restore and checks the opt-out.
 - `scripts/analytics-push-tests.mjs` (#1036, Node): notifications and retention block: a rate names its denominator, nobody due is « Non mesuré » and never 0 %, fewer than ten accounts show counts without a percentage, honest loading/unavailable/no-reminder states, FR/EN/ES, on-demand read, read-only migration. `analytics-admin-browser-tests.mjs` covers the block at 320, 390 and 1440 px (one read with the section, internal accounts on request, cached answer reused). `scripts/fixtures/push-retention-1036.sql` (disposable PostgreSQL, synthetic accounts; not yet a CI step, #1039): access, internal accounts, finished days only, J+30 not reached, reference group, no identifier.
 - `scripts/fixtures/admin-quota-players-1164.sql` (#1164, canonical-ledger CI, hosted-default grants, synthetic accounts): admin-only access and bounded parameters; repeats in a day and over several days; both block kinds; shop openings with and without a block; a real reopening versus a double report; origins including one not reported; midnight in Paris; measured zero versus day not covered; internal accounts; paging without truncated totals; no identifier in the answer; same totals as `lumen_admin_conversion` on the same perimeter.
-- `scripts/analytics-quota-players-tests.mjs` (#1164, Node): closed request values, nickname and counts only, « non mesuré » never 0, current day flagged, pager, honest loading/unavailable/empty states, FR/EN/ES; `analytics-admin-browser-tests.mjs` covers the table at 320, 390 and 1440 px (nickname and total stay in place while the days scroll, one read per view, filter or page, cached answers reused).
+- `scripts/analytics-quota-players-tests.mjs` (#1164, Node, removed by #1566 with the in-game table; the RPC and its fixture stay): closed request values, nickname and counts only, « non mesuré » never 0, current day flagged, pager, honest loading/unavailable/empty states, FR/EN/ES; `analytics-admin-browser-tests.mjs` covers the table at 320, 390 and 1440 px (nickname and total stay in place while the days scroll, one read per view, filter or page, cached answers reused).
 - `scripts/fixtures/ranking-participation-1077.sql` (#1077): legacy resolution without time → participation (20 + durable badge, no place, no invented time) while the timed player is unchanged; opted-out and scoped-reset cases excluded; late resolution through the trigger; a later official time replaces the participation row (no double points); history imported on joining (traced); withdrawal and rejoin; idempotent rebuild; audit at 0 and detecting a resolution without points; cockpit access.
 - `daily-challenge-browser.mjs` (#1076): the launch window shows the single rule line and no bullet list.
 
 - `scripts/fixtures/admin-activity-1044.sql` (canonical-ledger CI, hosted-default grants): permissions and bounds; reset = same attempt; receipts deduplicated; replay after the first win; 10 + 20 + 30 min = 60 min and 20 min per timed player; midnight start day; internal accounts excluded/included; Premium segment from the purchase instant; quota reached from the effective settings history; journal validation, idempotent retries, future/invalid events skipped, daily budget; blocked vs shown; funnels in chronological order; same-day vs 7-day attribution; channel filter; J+1/J+7 retention with complete follow-up only; aggregates only.
 - `scripts/commerce-journal-tests.mjs` (Node): one visit per display, CTA/close attached to the visit, batching (20), retry after a network error, settled on 22023, per-account queues, bounded offline queue, price parsing.
-- `scripts/analytics-activity-tests.mjs` (Node): unmeasured days never 0, incomplete day, measured denominators, funnel rates, simulation highlighting the quota in force, escaping, unavailable sources.
+- `scripts/analytics-activity-tests.mjs` (Node, removed by #1566 with the in-game section; the RPCs and fixtures stay): unmeasured days never 0, incomplete day, measured denominators, funnel rates, simulation highlighting the quota in force, escaping, unavailable sources.
 - `scripts/clear-mind-hint-browser.mjs` (inside `browser-tests.mjs`, #1052): FR/EN/ES message in the feedback line, no attempt start, no grid/layout change, no dialog; normal quest keeps its hints.
 - `sky-navigation-browser-tests.mjs`: two voluntary displays of a locked offer = two visits (`data-offer-visits`).
 
@@ -3424,10 +3432,11 @@ not drawn.
 against another: [PERFORMANCE_1528](PERFORMANCE_1528.md). **Costs (#1529)**: `scripts/cost-model.mjs`,
 checked by `cost-model-tests.mjs`: [COST_MODEL_1529](COST_MODEL_1529.md).
 
-**Languages being prepared (#1530)**: `i18n-prepared-tests.mjs` (Node gate: German, Italian and
-Brazilian Portuguese catalogues, plurals, variables, fallback, never published) and
-`prepared-languages-browser-tests.mjs` (browser gate: 320 and 360 px, compared with FR/EN/ES):
-[LANGUAGES_1530](LANGUAGES_1530.md).
+**German, Italian, Brazilian Portuguese (#1530, #1571)**: `i18n-prepared-tests.mjs` (Node gate:
+catalogues, plurals, variables, formats, English fallback, loading on demand outside the offline
+copy, English towards mails, push, Stripe and links) and `prepared-languages-browser-tests.mjs`
+(browser gate: six languages in the choice, only the chosen catalogue loaded, 320 and 360 px
+compared with FR/EN/ES): [LANGUAGES_1530](LANGUAGES_1530.md).
 
 **Delivered grids (#1524)**: `scripts/catalogue-audit-1524.mjs`, by hand, proves every delivered grid
 again with its own solver and lists copies and difficulty breaks; `catalogue-audit-1524-tests.mjs` is in

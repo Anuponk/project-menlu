@@ -985,3 +985,56 @@ td.wrap {
   min-width: 90px;
   white-space: normal;
 }
+/* #1566: support panels shared with the former in-game window (inbox, dossier,
+   sessions, adventures, Play invitation, sync investigations). */
+.support-workspace,
+.diagnostic-incidents {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.support-workspace details,
+.diagnostic-incidents details {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.support-workspace summary,
+.diagnostic-incidents summary {
+  cursor: pointer;
+  min-height: 32px;
+}
+.support-workspace :is(button, select, input, textarea),
+.diagnostic-incidents :is(button, select, textarea) {
+  max-width: 100%;
+  margin: 4px 6px 4px 0;
+}
+.support-workspace textarea,
+.diagnostic-incidents textarea {
+  width: 100%;
+  min-height: 90px;
+}
+.support-workspace pre {
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.admin-inbox-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.admin-inbox-filters button[aria-pressed='true'] {
+  border-color: var(--cyan);
+  color: var(--ink);
+}
+.admin-session-events,
+.adventure-access-history {
+  padding-left: 20px;
+}
+.adventure-access-list {
+  list-style: none;
+  padding: 0;
+}
+.diagnostic-incidents a[hidden] {
+  display: none;
+}

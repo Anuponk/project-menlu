@@ -684,6 +684,39 @@ test('#1034 blocked: one short sentence and one button; the restart only once An
   }
 });
 
+test('#1544 « Réessayer » answered at once by Chrome: its site setting is named, not only the restart', async () => {
+  const server = fakeServer();
+  const phone = fakePhone(server, { limits: QUICK });
+  assert.equal(await phone.client.enable(await phone.client.read()), true);
+  // Reinstalled: Android allows Lumen, Chrome refuses from its own memory, at once.
+  phone.permission = 'denied';
+  const ui = screenFor(phone, { context: 'android-app', bridge: true });
+  ui.screen.open();
+  await settle(12);
+  ui.daily.returnFromSettings('on');
+  await settle(12);
+  assert.deepEqual([ui.read().status, ui.read().action], ['daily.pushRestartPhone', 'notif.retry']);
+  const asked = phone.prompts;
+  await ui.el('notifPhoneAction').onclick();
+  await settle(12);
+  assert.equal(phone.prompts, asked + 1, 'the tap asked Chrome once');
+  assert.deepEqual(
+    [ui.read().phone, ui.read().status, ui.read().action],
+    ['blocked', 'daily.pushChromeHeld', 'notif.retry'],
+  );
+  // Written once: the notice keeps only the technical line.
+  assert.match(
+    ui.el('notifDailyNotice').textContent,
+    /^\(daily\.pushCode:android=on chrome=denied /,
+  );
+  // Allowed in Chrome's site settings: the next tap enrols this phone.
+  phone.grantOnPrompt = 'granted';
+  await ui.el('notifPhoneAction').onclick();
+  await settle(12);
+  assert.equal(ui.read().phone, 'ready');
+  assert.equal(phone.receives(), true);
+});
+
 test('#1349 loading and network failure show neither a switch, nor an invitation, nor « off »', async () => {
   const { server, phone } = await enrolled();
   let ui = screenFor(phone);

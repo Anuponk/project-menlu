@@ -45,7 +45,7 @@ export default Object.freeze({
   'learning.tipVerify.title': "Comprobar tus elecciones",
   'learning.tipVerify.copy': "Comprobar revisa las casillas que ya has marcado. Cuenta como una ayuda y añade inmediatamente 5 segundos al cronómetro.",
   'learning.tipTools.title': "Borrar las marcas",
-  'learning.tipTools.copy': "Empieza en un círculo rojo y desliza para borrar los círculos que atravieses. Vuelve a tocar un Guardián para quitarlo.",
+  'learning.tipTools.copy': "Empieza en una casilla marcada y desliza para borrar las marcas que atravieses. Vuelve a tocar un Guardián para quitarlo.",
   'learning.tipHint.title': "Aprende con las pistas",
   'learning.tipHint.copy': "Una pista te explica una deducción lógica en lugar de jugar por ti. Cada pista añade 15 segundos al tiempo oficial.",
   'learning.skip': "Saltar el tutorial",

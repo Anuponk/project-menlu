@@ -476,8 +476,8 @@ Failure or a changed session/source leaves the unverified source in place.
 
 This is relocation, not age-based destruction of evidence. IndexedDB originals
 remain exportable and do not expire. Live profiles, attempts, Auth, guest-before-
-account originals, unknown keys, V1 backups, V2 latest pointers and pending
-commands are excluded. No cloud acknowledgement, wallet authority or readiness
+account originals, unknown keys, V1 backups and pending commands are excluded
+(V2 `latest` pointers too, until #1392 below). No cloud acknowledgement, wallet authority or readiness
 is inferred. Existing outbox acknowledgement and 40-entry diagnostic rotation
 remain unchanged. UI-triggered export also includes guest and canonical metadata
 originals that were previously omitted from its local prefix selection.
@@ -508,6 +508,15 @@ neither are the owner checkpoints `lumenUnsyncedCloudBackupV2` (read by the supp
 Guest, wallet, quarantine and capture copies are never touched, and the
 account-switch maintenance keeps its two-per-family scope. The collision form
 `_<time>_<n>` and the `CloudApprovedRecoveryLocal/Remote` copies are now recognised families.
+**Owner checkpoints in the budget (#1392, 22/12).** The next day, the fullest updated
+device was still at 95 %: 7.9 MiB of copies, of which three owner checkpoints weighed
+4.6 MB and a `lumenUnsyncedCloudBackupV2:<owner>:latest` pointer 1.6 MB. That pointer
+was a full duplicate of the newest checkpoint, used only to skip an identical new one.
+`preserveUnsyncedCloudProgress` now compares with the newest checkpoint and no longer
+writes it; the full maintenance archives the remaining pointers (same read-back rule).
+Only the newest checkpoint of the signed-in owner stays outside the budget, so the
+support capture always finds one; older checkpoints and those of other owners count
+like any copy and stay exportable from the archive.
 
 ## Hydration refusal boundaries — #536
 
@@ -751,6 +760,23 @@ no competitive time). Before a ranked attempt, `createGuestRanking().ensure()` a
 (as after a claim) and a new guest, with its own pseudonym and ticket, plays on. A
 guest that withdrew without a merge keeps its choice, and a failed check never blocks
 the attempt (asked again next time). `guest-ranking-tests.mjs` covers the three cases.
+
+Merge after the first check (#1371, owner's test of 30/12/2026). That check ran once per
+page, before the merge: the guest signed up by email from the quest 6 invitation, the
+confirmation opened in another browser merged it there about a minute later, and quests
+7 and 8 still started under the merged guest (production, read-only: the run began after
+the merge, the receipt was recorded, the run holds no ranking result, the account no
+score for them). Now `signupTicket()` marks the ticket (`signupAt`, kept when the ticket
+is renewed and across reloads, for the 30 days the server can bind it), and a ranked
+start (`ensure({ranked:true})`, never the victory path) asks `lumen_guest_identity` again
+at most once a minute while the mark stands; a guest whose ticket never left is still
+asked once per page. Result side: a guest's « withdrawn » board asks once
+(`mergedElsewhere`, through `createRankingView`) whether it is a merge; the result then
+says the guest's results joined an account and offers the sign-in
+(`ranking.mergedElsewhere`) instead of « Participation désactivée », and the next ranked
+start plays under a new guest without asking again. A run begun under the merged guest
+keeps no ranked time (nothing is re-sent or invented); a withdrawal by choice and an
+unreachable answer keep the existing line. Client only, no migration.
 
 Step-by-step activation (#1467), migration `20261229110000_progressive_activation_1467.sql`, additive,
 applied on 2026-12-29 and used by no function yet: [PROGRESSIVE_ACTIVATION_1467](PROGRESSIVE_ACTIVATION_1467.md).
@@ -3230,6 +3256,15 @@ erased and exported with it (`20261229140000_companions_duels_erasure.sql`, regi
 training duel keeps its attempt under `lumenActiveAttemptV1:duel:<owner>:<duel>`, never in the campaign
 slot nor in the cloud profile. Contract: `docs/PLAYER_DUELS_1547.md`.
 
+« Mes défis » history (#1570, `20261230110000_challenge_history_1570.sql`, not yet applied): the read-only
+`lumen_list_played_challenges_v1(p_anonymous_id,p_display_name)` returns the caller's own 50 latest
+participations (link or invitation, never their own challenge), with the sender's reference only once the
+attempt is over, as `lumen_get_social_challenge` does; `lumen_list_social_challenges` keeps its columns
+and limit but selects the 50 most recently active challenges. No table, no write. The client reads it only
+when « Mes défis » opens and falls back on the targeted inbox when the function is absent (PGRST202). The
+manual archive of unanswered invitations stays on the device (`lumenChallengeArchiveV1:<owner>`, at most
+200 ids), never in the cloud profile: it hides nothing that a participation has reached.
+
 Since #1389 (migration `20261222150000_ranking_personal_reason_1389.sql`, an
 in-place patch of `ranking_board` and of the quest kind of `competition_ranking`,
 the read used by the V2 result review, applied once, marker `1389-personal-reason`),
@@ -3623,6 +3658,10 @@ its direction, so one ranking counts for one unread. The server history is uncha
 device state `lumenSocialNotificationsV1:<account>` gains `podium`: per ranking, the last
 move read (`read`) and set aside (`aside`), so a late or partial answer never lights an
 older move again; only a newer move does. There is still no podium push (#1413).
+« Déjà lues » follows the same rule (recette of 30/12): one entry per ranking, its newest
+move, none while that ranking has an active card. Entries stored before the grouping are
+read the same way (their target names the ranking); setting a newer move aside replaces
+the older entries of that ranking. Nothing is sent to the server.
 
 Since migration `20261222120000`, the bell alert is on by default for every Lumen
 account. `adventure_podium_preferences.enabled` is the account's server-owned
