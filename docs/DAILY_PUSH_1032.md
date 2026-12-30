@@ -307,6 +307,34 @@ Reste à faire sur le Pixel 6 (recette physique, seule preuve de résolution) :
 
 Un téléphone affiché « prêt » ne prouve pas la réception : seul le message reçu, Lumen fermé, compte.
 
+### Recette du 30/12 : Chrome décide seul, quelle mémoire ?
+
+Ligne relevée : `android=on chrome=denied query=denied asked=denied/16ms`. Chrome a répondu sans
+interroger Lumen : son réglage de notifications pour le site vaut « bloqué ». Lu dans les sources de
+Chromium (`main`, pas sur l'appareil), ce réglage a deux origines possibles, toutes deux gardées sur
+disque (un arrêt forcé ne les efface pas) :
+
+- **délégation à Lumen** (`twa_permission_registry`, `InstalledWebappPermissionStore`) : prioritaire
+  sur le réglage propre de Chrome, mise à jour seulement au premier lien app-site de chaque processus
+  Chrome (`InstalledWebappRegistrar.registerClient`) ou par une demande transmise à Lumen. Les
+  paramètres du site dans Chrome affichent alors « Géré par Lumen » ;
+- **réglage propre de Chrome pour le site** quand l'app n'est pas reliée : à la désinstallation,
+  `NotificationChannelPreserver` restaure la valeur qu'avait le site avant la première installation,
+  « bloqué » compris, et la réinstallation ne la remplace qu'une fois l'app reliée de nouveau.
+
+Changer l'interrupteur Android de Lumen ne prévient pas Chrome : son récepteur n'écoute que la
+désinstallation et l'effacement des données (`InstalledWebappBroadcastReceiver`). L'app ne peut pas
+forcer le lien : aucun nouvel AAB ne change ce comportement ([Android Browser Helper #647](https://github.com/GoogleChrome/android-browser-helper/pull/647)
+le note aussi). Sources : [délégation](https://source.chromium.org/chromium/chromium/src/+/main:chrome/android/java/src/org/chromium/chrome/browser/browserservices/permissiondelegation/),
+[ordre des réglages](https://source.chromium.org/chromium/chromium/src/+/main:components/content_settings/core/common/content_settings_enums.mojom),
+[aide Chrome](https://support.google.com/chrome/answer/3220216?co=GENIE.Platform%3DAndroid).
+
+Désormais, quand « Réessayer » reçoit `denied` en moins de 100 ms, le message nomme le réglage du
+site dans Chrome (⋮ › Paramètres › Paramètres des sites › Notifications, chemin de l'aide Chrome) :
+s'il bloque `lumen.nopuna.fr`, l'autoriser ; sinon, redémarrer une fois. Ce chemin ne contourne pas
+la délégation : il ne sert que si Chrome n'a pas relié l'app. Que ce soit le cas du Pixel 6 reste à
+constater.
+
 ## Activation suspendue sans fin (#1381, 20 décembre 2026)
 
 Constat dans l'app Android (web 1.11.1+1026), sur l'écran Notifications V2 :
