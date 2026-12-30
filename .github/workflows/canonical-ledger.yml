@@ -1455,6 +1455,15 @@ jobs:
             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
             -f scripts/fixtures/virtual-comeback-1548.sql \
             -f scripts/fixtures/social-push-private-1035.sql
+      - name: Verify that companions only fill a list up to ten (#1564)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261230100000_companions_fill_1564.sql \
+            -f supabase/migrations/20261230100000_companions_fill_1564.sql \
+            -f scripts/fixtures/companions-fill-1564.sql
       - name: Verify that account erasure covers every table (keep after all migrations)
         env:
           PGPASSWORD: isolated-test-only

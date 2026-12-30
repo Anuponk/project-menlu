@@ -44,6 +44,10 @@
     "20261229170000_backup_checks_1459.sql": {
       "older_client": "works",
       "why": "Une table et trois fonctions de supervision, aucun appel du jeu. Un cockpit plus ancien ne lit pas ces dates ; un cockpit plus récent sans la migration dit « source indisponible »."
+    },
+    "20261230100000_companions_fill_1564.sql": {
+      "older_client": "works",
+      "why": "Même lecture, même forme de réponse, moins de compagnons. Un client plus ancien affiche la liste reçue."
     }
   }
 }

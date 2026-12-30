@@ -311,11 +311,12 @@ cloud, sauvegardes en attente depuis plus de 5 minutes. Lecture à l'ouverture d
 
 ### Dates de sauvegarde et de restauration vérifiée (#1459)
 
-**État : préparé et testé, migration `20261229170000_backup_checks_1459.sql` PAS appliquée et fonction
-`lumen-cockpit-readings` PAS redéployée.** Tant que la migration manque, le cockpit affiche
-« Sauvegardes : source indisponible ». Tant que la fonction n'est pas redéployée, le travail quotidien
-`backup-checks` échoue (relevé refusé) sans rien écrire ; les deux autres relevés ne changent pas.
-Ordre d'activation : migration, puis fonction, puis un passage manuel de « Cockpit readings ».
+**État : en service depuis le 30/12/2026**, avec l'accord du propriétaire : migration
+`20261229170000_backup_checks_1459.sql` appliquée, fonction `lumen-cockpit-readings` redéployée
+(version 3, identique à `main`), puis un passage manuel de « Cockpit readings » réussi. Premier relevé :
+trois passages, dernière archive et dernière restauration vérifiée le 27/12/2026. L'écran du cockpit
+lui-même reste à lire par le propriétaire. Sur une autre base, l'ordre est le même : migration, fonction,
+passage manuel ; sans la migration le cockpit affiche « Sauvegardes : source indisponible ».
 
 Le workflow de sauvegarde `lumen-backup.yml` n'est pas modifié et n'écrit rien en base. Une fois par
 jour, `cockpit-readings.yml` lit par l'API GitHub le résultat de ses trois derniers passages terminés
