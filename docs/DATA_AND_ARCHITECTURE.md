@@ -3632,6 +3632,10 @@ its direction, so one ranking counts for one unread. The server history is uncha
 device state `lumenSocialNotificationsV1:<account>` gains `podium`: per ranking, the last
 move read (`read`) and set aside (`aside`), so a late or partial answer never lights an
 older move again; only a newer move does. There is still no podium push (#1413).
+« Déjà lues » follows the same rule (recette of 30/12): one entry per ranking, its newest
+move, none while that ranking has an active card. Entries stored before the grouping are
+read the same way (their target names the ranking); setting a newer move aside replaces
+the older entries of that ranking. Nothing is sent to the server.
 
 Since migration `20261222120000`, the bell alert is on by default for every Lumen
 account. `adventure_podium_preferences.enabled` is the account's server-owned

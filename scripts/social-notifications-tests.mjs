@@ -517,4 +517,30 @@ assert(changes > 0);
   // Leaving the podium replaces the earlier rise of the same ranking.
   assert.deepEqual((await see([move(7, 2, 3), move(8, 3, null)]))[2], ['adventure-podium:m8social.event.podiumExit4']);
 }
+// #1509 (recette du 30/12): « Déjà lues » kept one entry per podium move, including the
+// moves set aside before the grouping was delivered. One entry per ranking, its newest
+// move, none while the ranking has an active card; other kinds untouched; nothing erased.
+{
+  const now = Date.UTC(2026, 11, 30, 6);
+  const podiumEntry = (n, adventureId, read, type = 'adventure-podium') => ({ id: 'adventure-podium:m' + n, kind: 'adventure-podium', text: 'Podium ' + n,
+    at: Date.UTC(2026, 11, 20 + n), read, move: n % 2 ? 'down' : 'up', target: { type, id: adventureId } });
+  const legacy = { ...emptyNotificationState(), history: [
+    podiumEntry(1, 'a', now - 9000), podiumEntry(3, 'a', now - 8000), podiumEntry(2, 'a', now - 7000),
+    podiumEntry(4, 'b', now - 6000), podiumEntry(5, 'ch1', now - 5000, 'chapter-podium'), podiumEntry(6, 'a', now - 4000, 'chapter-podium'),
+    { id: 'friend-accepted:x:1', kind: 'friend-accepted', text: 'Ami', at: 1, read: now - 3000 },
+  ] };
+  const ids = (list) => list.map((h) => h.id).sort();
+  assert.deepEqual(ids(readHistory(legacy, [], now)),
+    ['adventure-podium:m3', 'adventure-podium:m4', 'adventure-podium:m5', 'adventure-podium:m6', 'friend-accepted:x:1'],
+    'one entry per ranking (adventure and chapter apart), the newest move');
+  const active = [{ id: 'adventure-podium:m9', kind: 'adventure-podium', group: 'adventure:a', order: 'x', at: now, text: 'now' }];
+  assert.equal(readHistory(legacy, active, now).some((h) => h.target?.type === 'adventure-podium' && h.target.id === 'a'), false,
+    'the active card of that ranking says it all');
+  assert.equal(readHistory({ ...legacy, dismissed: ['adventure-podium:m9'] }, active, now).some((h) => h.id === 'adventure-podium:m3'), true,
+    'once that card is set aside, its ranking keeps one history entry');
+  const recorded = recordHistory(legacy, { ...active[0], target: { type: 'adventure-podium', id: 'a' }, move: 'up' }, now);
+  assert.deepEqual(recorded.history.filter((h) => h.target?.type === 'adventure-podium' && h.target.id === 'a').map((h) => h.id), ['adventure-podium:m9'],
+    'setting aside a newer move replaces the older entries of that ranking');
+  assert.equal(recorded.history.length, legacy.history.length - 2, 'the others are kept');
+}
 console.log('social notifications tests passed');

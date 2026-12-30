@@ -156,15 +156,28 @@ export function dismissNotification(state,events,id){
 export function recordHistory(state,event,now=Date.now()){
  if(!event?.id)return state;
  const entry={id:event.id,kind:event.kind,text:event.text,at:Number(event.at)||0,read:now,...(event.target?{target:event.target}:{}),...(event.move==='up'||event.move==='down'?{move:event.move}:{})};
- return {...state,history:pruneHistory([entry,...(state.history||[]).filter(h=>h.id!==event.id)],now)};
+ // #1509: a podium entry replaces the older entries of the same ranking.
+ const group=historyGroup(entry);
+ return {...state,history:pruneHistory([entry,...(state.history||[]).filter(h=>h.id!==event.id&&!(group&&historyGroup(h)===group))],now)};
+}
+// #1509: the ranking a podium entry is about (stored entries have no group, their target names it).
+export function historyGroup(entry){
+ const target=entry?.kind==='adventure-podium'?entry.target:null;
+ return target&&typeof target.id==='string'&&target.id?(target.type==='chapter-podium'?'chapter':'adventure')+':'+target.id:null;
 }
 export function pruneHistory(history=[],now=Date.now()){
  return history.filter(h=>now-h.read<HISTORY_TTL_MS).slice(0,HISTORY_MAX);
 }
 // What « Déjà lues » shows: kept entries, minus any that is active again.
+// #1509: one entry per ranking, its newest move, and none while that ranking has an active
+// card, entries stored before the grouping included. Nothing is erased from the state.
 export function readHistory(state,events=[],now=Date.now()){
- const active=new Set(activeNotifications(events,state.dismissed).map(e=>e.id));
- return pruneHistory(state.history,now).filter(h=>!active.has(h.id));
+ const shown=activeNotifications(events,state.dismissed),active=new Set(shown.map(e=>e.id));
+ const ranked=new Set(shown.map(e=>e.kind==='adventure-podium'?e.group:null).filter(Boolean));
+ const kept=pruneHistory(state.history,now).filter(h=>!active.has(h.id)&&!ranked.has(historyGroup(h)));
+ const newest=new Map();
+ for(const h of kept){const g=historyGroup(h);if(g&&(!newest.has(g)||newest.get(g).at<h.at))newest.set(g,h)}
+ return kept.filter(h=>{const g=historyGroup(h);return !g||newest.get(g)===h});
 }
 // #1416: a sign-out forgets the history of that account on this device.
 export function forgetNotificationHistory(storage,owner){
