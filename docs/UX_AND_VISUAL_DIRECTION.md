@@ -1333,6 +1333,20 @@ screen on every device, the winding path, the height tiers and the position memo
   860 px; up to 780 px the kicker goes and the podium tightens; up to 700 px the title
   already given by the header goes too. The trophy opening the Adventure ranking is always
   a 28 px disc beside the times, never over them.
+- **Trophy under the finger (#1531, owner 30/12).** The trophy disc keeps its place and
+  size, and its 44 px target is never under the actions: a ranked victory hides the
+  constellation title (named by the header) up to 860 px, the kicker up to 860 px, and the
+  repeated record line under a personal line up to 860 px; the drawing gives the rest of
+  the height (as for the attempt line, #1318), down to 32 px at 640 px. Its tap opens the
+  Adventure ranking above the result (the dialog sits over the result surface and below
+  the V2 header, also in a quest review). Below 640 px the target can still touch the
+  actions; the verdict line under the trophy can still pass under them by a few pixels.
+- **Full quest ranking from a victory (#1569, owner 30/12).** A guest ranked under its
+  temporary session gets the same rank tile as an account. The whole tile opens « Classement
+  de la quête »: podium, own position, places 4 to 13 then pages of 10, the virtual
+  companions as time marks with their note, general board only (no friends tab, no
+  points scale). Closing it returns to the summary, focus on the tile. Reading writes
+  nothing; a quest review keeps its own list under the podium.
 
 ## Mon ciel V2 · chapter selector, continuous navigation and compact badges (#1255)
 

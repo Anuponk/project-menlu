@@ -69,6 +69,8 @@ export default Object.freeze({
   'ranking.lead': "You’re at the top of the leaderboard!",
   'ranking.podium': "You made the podium!",
   'ranking.podiumPlace': "{place} place!",
+  'ranking.fullList': "Full ranking ›",
+  'ranking.fullListLabel': "See the full ranking of this quest",
   'ranking.place': "Rank: {place} place",
   'results.record': "Record: {time}",
   'results.newRecord': "New record!",

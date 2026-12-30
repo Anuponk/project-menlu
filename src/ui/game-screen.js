@@ -4130,6 +4130,14 @@ let invalidateRevisedQuestStats=()=>{};
 const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(update.state==='ready'&&!questReview&&inheritsQuestRecord(update.quest))invalidateRevisedQuestStats(update.quest.constellationId);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
 // #974: the only general ranking exposed is the adventure ranking.
 let groupRanking=null,premiumStats=null,sevenDays=null;
+// #1569: a guest opens the full ranking of the quest it just won, as an account does.
+function questBoardArgs(quest){return {p_kind:'quest',p_id:quest.id,p_grid_revision:quest.gridRevision??0,p_scope:'general'}}
+function openQuestRanking(quest,origin){
+ const q=canonicalQuestById(quest?.id);if(!q)return;
+ const view=readQuestView(q,lumenProgress,canonicalConstellationQuests(q.constellationId),CONTENT_CONSTELLATIONS);
+ const entry=CONTENT_CONSTELLATIONS.find(c=>c.id===q.constellationId);
+ groupRanking?.open({questId:q.id,gridRevision:quest.gridRevision??q.gridRevision??0,questName:(entry?skyNavigation.displayName(entry):view.constellationName)+' · '+t('v2.compQuest',{number:view.position}),origin});
+}
 function openGroupRanking(quest,origin){
  if(!quest?.packId)return;
  const pack=CONTENT_PACKS.find(p=>p.id===quest.packId);
@@ -5655,7 +5663,10 @@ function setupBetaFeedback(){
   identity:()=>({userId:qaActive?null:lumenUser?.id||null,anonymousId:lumenAnonymousId,client:qaActive?null:lumenSupabase}),
   // #1415: a new summary updates the bell from what is known, without another read.
   onSummary:()=>{try{socialNotifications.recompute()}catch{}}});
- groupRanking=createGroupRanking({document,t,pageOwner:()=>rankingContext().owner,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),onClose:(kind,id)=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector(kind==='constellation'?'.v2-constellation-ranking':kind==='chapter'?`.v2-chapter-row[data-chapter="${CSS.escape(String(id))}"] .v2-chapter-ranking`:'.v2-adventure-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!rankingContext().owner&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
+ groupRanking=createGroupRanking({document,t,pageOwner:()=>rankingContext().owner,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),
+  // #1569: the full general ranking of one quest, the same read as its review list.
+  questReader:quest=>(offset,limit)=>readCompetitionPage({...questBoardArgs(quest),p_offset:offset,p_limit:limit}),questCompanions:quest=>readRankingCompanions(questBoardArgs(quest)),duration:formatDuration,
+  onClose:(kind,id)=>{if(kind!=='quest'&&v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector(kind==='constellation'?'.v2-constellation-ranking':kind==='chapter'?`.v2-chapter-row[data-chapter="${CSS.escape(String(id))}"] .v2-chapter-ranking`:'.v2-adventure-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!rankingContext().owner&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
   rpc:(name,args)=>{const c=rankingContext().client;return c?c.rpc(name,args):Promise.resolve({error:{offline:true}})}});
 
  // #1030 lot 2: advanced statistics (Premium, or offered once the feature is met).
@@ -7020,6 +7031,8 @@ function renderVictoryRank(update){
  tile.replaceChildren();
  const strong=document.createElement('strong');strong.textContent=summary.label||t('ranking.notRanked');tile.append(strong);
  if(summary.lead){const lead=document.createElement('small');lead.textContent=summary.lead;tile.append(lead)}
+ // #1569: the summary shows the podium; the whole tile opens the full ranking of the quest.
+ if(!victoryFacts.review&&update.quest?.id&&(data.top??data.rows??[]).length){const all=document.createElement('button'),q=update.quest;all.type='button';all.className='victory-rank-all';all.textContent=t('ranking.fullList');all.setAttribute('aria-label',t('ranking.fullListLabel'));all.onclick=()=>openQuestRanking(q,all);tile.append(all)}
  if(summary.rank&&!victoryFacts.review)victoryCelebration.amplify(celebrationLevel({...victoryFacts,rank:summary.rank}).level);
 }
 let celestialPending=null;
@@ -8117,7 +8130,8 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
      shareResult.onclick=()=>lumenShare.result({...sharedVictory,milestone:achievement,constellations:pack?.constellationIds?.length||0,quests:canonicalScopeProgress(lumenProgress,{packId:playedQuest.packId}).total},shareResult);
     }
    }
-   const rankingExpected=!(socialChallenge||learningReplayActive()||qaActive||!lumenUser);
+   // #1569: a guest ranked under its temporary session reserves the same podium and rank as an account.
+   const rankingExpected=!(socialChallenge||learningReplayActive()||qaActive||!rankingContext().owner);
    document.getElementById('skyRevealPerformance')?.classList.toggle('victory-performance-ranked',rankingExpected);
    const rankTile=document.getElementById('skyRevealRank');if(rankTile){rankTile.hidden=!rankingExpected;rankTile.className='victory-rank victory-rank-pending';rankTile.textContent=rankingExpected?(t(syncPending?'ranking.afterConfirmation':'ranking.shortLoading')):''}
    // No rank, podium or rank reward before the server confirms the victory.

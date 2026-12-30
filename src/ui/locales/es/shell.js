@@ -243,6 +243,7 @@ export default Object.freeze({
   'groupRanking.less': "Plegar",
   'groupRanking.cap': "{quests} misiones · {max} puntos como máximo",
   'groupRanking.title': "Clasificación de la aventura",
+  'groupRanking.questTitle': "Clasificación de la misión",
   'groupRanking.constellationTitle': "Clasificación de la constelación",
   'groupRanking.chapterTitle': "Clasificación del capítulo",
   'groupRanking.chapter': "Capítulo",
