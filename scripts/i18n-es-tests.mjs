@@ -22,6 +22,8 @@ const SAME_AS_FRENCH = new Set([
   'v2.questRank',
   // #1324: a bare count and time « 6/7 · 9:30 » reads the same in every language.
   'v2.compWeekValue',
+  // #1570: « {date}, {time} », a date and an hour joined the same way.
+  'history.dateTime',
   // #1329: « Term. 50 % », the same short form of « Terminé » and « Terminado ».
   'v2.progressDoneShort',
   // #1504: channel, tab and provider names identical in Spanish.

@@ -140,6 +140,15 @@ export function createChallengeClient(supabase,{getUserId=()=>null,getAnonymousI
   return value;
  }
  const forgetting=fn=>async(...args)=>{sentMemo=null;try{return await fn(...args)}finally{sentMemo=null}};
+ // #1570: the challenges I took up (link or invitation), newest result first. A server
+ // without this reader answers null, and « Mes défis » keeps the targeted inbox only.
+ async function played(){
+  if(!supabase)throw Error('cloud_unavailable');
+  const result=await supabase.rpc('lumen_list_played_challenges_v1',identity());
+  if(result.error?.code==='PGRST202'&&result.status===404)return null;
+  if(result.error)throw result.error;
+  return Array.isArray(result.data)?result.data:[];
+ }
  async function compatibleRead(primary,legacy,args,oldest=null){
   if(!supabase)throw Error('cloud_unavailable');
   const result=await supabase.rpc(primary,args);
@@ -150,5 +159,5 @@ export function createChallengeClient(supabase,{getUserId=()=>null,getAnonymousI
  async function markRead(challengeId){
   return await rpc("lumen_mark_social_challenge_read",{p_challenge_id:challengeId,...identity()});
  }
- return {create:forgetting(create),get,start:forgetting(start),finish:forgetting(finish),sent,markRead:forgetting(markRead)};
+ return {create:forgetting(create),get,start:forgetting(start),finish:forgetting(finish),sent,played,markRead:forgetting(markRead)};
 }

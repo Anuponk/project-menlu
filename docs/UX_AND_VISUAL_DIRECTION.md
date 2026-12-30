@@ -556,13 +556,13 @@ replaces « Mes défis par lien ». Notes stay honest: qualifying-replay referen
 Copy: `duel.*` (FR/EN). Captures: `docs/validation/duel-*.png` (before:
 `duel-before-*`).
 
-**Compact « Mes défis » (#896, recette 21/11/2026).** The list is for scanning; the detail card (unchanged) is for reading.
-- The quest is named once per challenge. Each player gets one compact line: verdict icon and sentence, with « Voir le duel » as the only main action (44 px).
-- Below it, for a finished comparable duel, « Toi 1:24 · Loutre 1:38 · 14 s d’avance ». For an unfinished one, only my own time, never a `0:00`.
-- No reference line, participant count or context notes in the list (still in the card).
-- Sharing (« Copier le lien », « Envoyer à un ami ») sits behind a discreet « Partager ▾ » menu in the card head, available even for a pending challenge.
-- Implemented in `renderMyChallenges` only (`.challenge-compact` styles). `renderDuelRow` (shared with « Amis et défis ») and `renderDuelCard` are untouched.
-- Captures: `duel-list-{320,360,390,1440}`, `duel-list-multi-360`, `duel-list-share-360` (before: `duel-before-compact-list-*`).
+**« Mes défis » in sections (#1570, owner-validated 30/12/2026; successor of the #896 compact list).** The list is for finding the latest duel; the detail card (unchanged) is for reading.
+- Sections in this order: « À jouer », « Résultats » (newest result first, sent and received together, 10 then « Afficher plus »), « En attente », « Archivés (n) » folded.
+- One compact card per duel: the opponent's nickname first, « ↗ Envoyé » / « ↙ Reçu », quest and date (hour up to six days), then « Gagné », « Perdu » or « Égalité » with both times side by side. For an unfinished duel, the honest #896 state and only my own time, never a `0:00`.
+- A finished card is one button that opens the detail card; nothing in the list starts an attempt except « Relever le défi » / « Reprendre » under « À jouer ».
+- State by label and icon; the colour (left edge) only underlines it. No reference line, participant count or technical wording.
+- « Partager ▾ » (copy, send to a friend) stays folded on waiting and archived invitations; « Archiver » and « Tout archiver » only on invitations nobody has played; « Remettre dans la liste » under « Archivés ». Rules: `docs/PLAYER_DUELS_1547.md`, section « Mes défis » (#1570).
+- Implemented in `renderChallengeHistory` (`src/campaign/duel-view.js`, `.history-*` styles) over `buildChallengeHistory` (`src/campaign/challenge-history.js`). `renderDuelRow` (« Amis et défis ») and `renderDuelCard` are untouched.
 
 « Amis et défis » (#35, row « Mes amis » of the panel) stays an optional screen,
 never on the game screen and never inside a grid. Guests see why friends need an account and

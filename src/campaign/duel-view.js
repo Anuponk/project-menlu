@@ -136,11 +136,6 @@ export function renderDuelCard(duel,{t,formatDuration,questLabel=()=>'',currentR
 
 const actionButton=(attr,value,label,extra='')=>'<button type="button" '+attr+'="'+esc(value)+'"'+extra+'>'+esc(label)+'</button>';
 
-// #896 (recette 21/11): « Mes défis » is a scannable list. Per challenge: the
-// quest once, then one compact line per player (verdict, both times and gap
-// when the duel is over), « Voir le duel » as the only main action, sharing
-// tucked behind a discreet « Partager ». Context notes stay in the detail card.
-const DUEL_DETAIL_STATES=['won','lost','tied','abandoned-them','unavailable'];
 // Short gap for one-line reading in the list; the detail card keeps the sentence.
 function shortGap(outcome,name,{t,formatDuration}){
  if(outcome.state==='tied'||outcome.reason==='assistance')return gapText(outcome,name,{t,formatDuration});
@@ -148,38 +143,81 @@ function shortGap(outcome,name,{t,formatDuration}){
  const time=outcome.gap>=60?formatDuration(outcome.gap):t('duel.secondsShort',{count:outcome.gap});
  return t(outcome.state==='won'?'duel.aheadTime':'duel.behindTime',{time});
 }
-function compactDuel(duel,{t,formatDuration,openId}){
- const outcome=duelOutcome(duel),name=duel.theirs.name||t('duel.friend');
- const comparable=['won','lost','tied'].includes(outcome.state);
- const gap=comparable?shortGap(outcome,name,{t,formatDuration}):'';
- const mine=duel.mine.status==='completed'&&duel.mine.duration!==null?formatDuration(duel.mine.duration):null;
- const theirs=comparable?timeOf(duel.theirs,formatDuration):null;
- // Times: both only when comparable; otherwise my own time alone, never a 0:00.
- const times=[mine!==null?'<span class="challenge-duel-time"><small>'+esc(t('duel.you'))+'</small> <b>'+esc(mine)+'</b></span>':'',
-  theirs!==null?'<span class="challenge-duel-time"><small>'+esc(name)+'</small> <b>'+esc(theirs)+'</b></span>':'',
-  gap?'<span class="challenge-duel-gap">'+esc(gap)+'</span>':''].filter(Boolean).join('<span class="challenge-duel-sep" aria-hidden="true">·</span>');
- const view=openId!==null&&DUEL_DETAIL_STATES.includes(outcome.state)?actionButton('data-duel-open',openId,t('duel.view'),' class="challenge-duel-open"'):'';
- return '<li class="challenge-duel duel-'+outcome.state+'" data-duel-state="'+outcome.state+'">'
-  +'<div class="challenge-duel-main"><span class="challenge-duel-icon" aria-hidden="true">'+VERDICT_ICON[outcome.state]+'</span>'
-  +'<strong class="challenge-duel-verdict">'+esc(duelVerdictText(outcome,name,t))+'</strong>'+view+'</div>'
-  +(times?'<p class="challenge-duel-times">'+times+'</p>':'')
-  +'</li>';
-}
 
-// « Mes défis »: one card per challenge I created, one compact line per player.
-export function renderMyChallenges(rows=[],{t,formatDuration,questLabel=()=>'',canSendFriend=false,currentRevision=null}){
- if(!rows.length)return '<p class="social-note">'+esc(t('duel.noChallenges'))+'</p>';
- return rows.map(row=>{
-  const parts=Array.isArray(row.participants)?row.participants:[],quest=questLabel(row);
-  const duels=parts.map((p,index)=>compactDuel(duelFromSentRow(row,p),{t,formatDuration,openId:row.challenge_id+'|'+index})).join('');
-  const share='<details class="challenge-share"><summary aria-label="'+esc(t('duel.shareChallenge',{quest}))+'">'+esc(t('duel.share'))+'</summary>'
-   +'<div class="challenge-share-actions">'+actionButton('data-copy-link',row.challenge_id,t('duel.copyLink'))
-   +(canSendFriend?actionButton('data-send-friend',row.challenge_id,t('duel.sendFriend'),' class="challenge-send-friend"'):'')+'</div></details>';
-  return '<div class="challenge-list-item challenge-compact" data-challenge-id="'+esc(row.challenge_id)+'">'
-   +'<div class="challenge-compact-head"><strong class="challenge-compact-quest">'+esc(quest)+'</strong>'+share+'</div>'
-   +(duels?'<ul class="challenge-duels">'+duels+'</ul>':'<p class="challenge-duel-empty">'+esc(t('duel.noParticipant'))+'</p>')
-   +'</div>';
- }).join('');
+// #1570 « Mes défis » : à jouer, résultats (le plus récent d'abord), en attente, archivés.
+// Une carte compacte par duel : l'adversaire, envoyé ou reçu, la quête et la date, puis le
+// verdict et les deux temps. Un appui sur un duel terminé ouvre son détail ; jouer ne part
+// que du bouton « Relever le défi ». L'état se lit au libellé et à l'icône, pas à la couleur.
+const HISTORY_ICON={...VERDICT_ICON,loading:'·',error:'·'};
+function historyVerdict(entry,{t}){
+ const name=entry.name||t('duel.friend');
+ switch(entry.state){
+  case 'won':return t('history.won');
+  case 'lost':return t('history.lost');
+  case 'tied':return t('history.tied');
+  case 'loading':return t('duel.loading');
+  case 'error':return t('duel.loadError');
+  case 'pending':return entry.name?t('duel.waiting',{name}):t('duel.noParticipant');
+  default:return duelVerdictText({state:entry.state},name,t);
+ }
+}
+function historyTimes(entry,{t,formatDuration}){
+ if(!entry.duel)return '';
+ const outcome=duelOutcome(entry.duel),name=entry.name||t('duel.friend'),comparable=['won','lost','tied'].includes(outcome.state);
+ const mine=entry.duel.mine.status==='completed'&&entry.duel.mine.duration!==null?formatDuration(entry.duel.mine.duration):null;
+ const theirs=comparable?timeOf(entry.duel.theirs,formatDuration):null;
+ if(mine===null&&theirs===null)return '';
+ const gap=comparable?shortGap(outcome,name,{t,formatDuration}):'';
+ return '<span class="history-times">'+(mine!==null?'<span class="history-time"><small>'+esc(t('duel.you'))+'</small><b>'+esc(mine)+'</b></span>':'')
+  +(theirs!==null?'<span class="history-time"><small>'+esc(name)+'</small><b>'+esc(theirs)+'</b></span>':'')
+  +(gap?'<span class="history-gap">'+esc(gap)+'</span>':'')+'</span>';
+}
+function historyCard(entry,ctx,actions=''){
+ const {t,questLabel=()=>'',when=()=>''}=ctx,state=entry.state;
+ const title=entry.name||(entry.direction==='sent'?t('history.noOpponent'):t('duel.friend'));
+ const direction=entry.direction==='sent'?'<span class="history-direction"><span aria-hidden="true">↗</span> '+esc(t('history.sent'))+'</span>'
+  :'<span class="history-direction"><span aria-hidden="true">↙</span> '+esc(t('history.received'))+'</span>';
+ const date=when(entry.at);
+ const body='<span class="history-line"><strong class="history-name">'+esc(title)+'</strong>'+direction+'</span>'
+  +'<span class="history-line history-meta"><span class="history-quest">'+esc(questLabel(entry.quest))+'</span>'+(date?'<span class="history-when">'+esc(date)+'</span>':'')+'</span>'
+  +'<span class="history-line history-result"><span class="history-verdict"><span class="history-icon" aria-hidden="true">'+(HISTORY_ICON[state]||'·')+'</span><strong>'+esc(historyVerdict(entry,ctx))+'</strong></span>'
+  +historyTimes(entry,ctx)+'</span>';
+ const card=entry.openable
+  ?'<button type="button" class="history-card" data-history-open="'+esc(entry.key)+'">'+body+'<span class="visually-hidden"> · '+esc(t('duel.view'))+'</span><span class="history-chevron" aria-hidden="true">›</span></button>'
+  :'<div class="history-card history-static">'+body+'</div>';
+ return '<li class="history-item duel-'+esc(state)+'" data-challenge-id="'+esc(entry.challengeId)+'" data-duel-state="'+esc(state)+'">'+card
+  +(actions?'<div class="history-actions">'+actions+'</div>':'')+'</li>';
+}
+function shareMenu(entry,{t,questLabel=()=>'',canSendFriend=false}){
+ return '<details class="challenge-share"><summary aria-label="'+esc(t('duel.shareChallenge',{quest:questLabel(entry.quest)}))+'">'+esc(t('duel.share'))+'</summary>'
+  +'<div class="challenge-share-actions">'+actionButton('data-copy-link',entry.challengeId,t('duel.copyLink'))
+  +(canSendFriend?actionButton('data-send-friend',entry.challengeId,t('duel.sendFriend'),' class="challenge-send-friend"'):'')+'</div></details>';
+}
+const section=(kind,title,count,body,extra='')=>'<section class="history-section history-'+kind+'" data-history-section="'+kind+'">'
+ +'<h3 class="history-title">'+title+' <span class="history-count">'+count+'</span></h3>'+extra+'<ul class="history-list">'+body+'</ul></section>';
+
+export function renderChallengeHistory(history,ctx){
+ const {t,finishedLimit=10}=ctx,h=history||{};
+ const play=h.play||[],finished=h.finished||[],waiting=h.waiting||[],archived=h.archived||[],unanswered=h.unanswered||[];
+ if(!play.length&&!finished.length&&!waiting.length&&!archived.length)return '<p class="social-note">'+esc(t('history.empty'))+'</p>';
+ const out=[];
+ if(play.length)out.push(section('play',esc(t('history.play')),play.length,play.map(e=>historyCard(e,ctx,
+  actionButton('data-history-play',e.challengeId,e.playStatus==='started'?t('duel.resume'):t('duel.take'),' class="history-primary"'))).join('')));
+ if(finished.length){
+  const shown=finished.slice(0,Math.max(1,finishedLimit)),rest=finished.length-shown.length;
+  out.push(section('finished',esc(t('history.finished')),finished.length,shown.map(e=>historyCard(e,ctx)).join(''))
+   +(rest>0?'<button type="button" class="history-more" data-history-more="1">'+esc(t('history.more',{count:rest}))+'</button>':''));
+ }
+ if(waiting.length){
+  const cleanup=unanswered.length>1?'<p class="history-cleanup"><span>'+esc(t('history.unanswered',{count:unanswered.length}))+'</span>'
+   +actionButton('data-history-archive-all','1',t('history.archiveAll'))+'</p>':'';
+  out.push(section('waiting',esc(t('history.waiting')),waiting.length,waiting.map(e=>historyCard(e,ctx,
+   (e.direction==='sent'?shareMenu(e,ctx):'')+(e.unanswered?actionButton('data-history-archive',e.challengeId,t('history.archive')):''))).join(''),cleanup));
+ }
+ if(archived.length)out.push('<details class="history-archived" data-history-section="archived"><summary>'+esc(t('history.archived',{count:archived.length}))+'</summary>'
+  +'<p class="history-note">'+esc(t('history.archivedNote'))+'</p><ul class="history-list">'
+  +archived.map(e=>historyCard(e,ctx,shareMenu(e,ctx)+actionButton('data-history-restore',e.challengeId,t('history.restore')))).join('')+'</ul></details>');
+ return out.join('');
 }
 
 // « Amis et défis » · received: play/resume, or the duel once it is over.
