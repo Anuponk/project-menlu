@@ -22,7 +22,7 @@ The optional introduction, installed-app welcome and coach for the first two que
 
 To prepare an additional locale, use the French domain catalogue as a template, keep the same semantic keys and placeholder names, then register the canonical BCP 47 code, native name, availability, fallback and statically imported messages in `src/ui/i18n.js`. Use `t(key, params)` for complete messages and plural forms keyed by `Intl.PluralRules` categories with an `other` form. Use the translator’s number and date formatters for display. The French catalogue provides missing copy. Diagnostics report the key and locale. Player names and other user-provided values remain intact when inserted as parameters.
 
-German, Italian and Brazilian Portuguese are being prepared outside the published site (#1530): [LANGUAGES_1530](LANGUAGES_1530.md) holds the glossary, the local test mode and what remains before a publication.
+German, Italian and Brazilian Portuguese are published in the game (#1530, #1571) and loaded on demand: [LANGUAGES_1530](LANGUAGES_1530.md) holds the glossary, the loading, and what stays in English (mails, notifications, payment, legal and public pages, Google Play).
 
 The service worker follows the static imports to cache the French and English catalogues. The French introduction keeps its existing timing, entry choices and accessibility. Guarded teaching steps begin in the game after the introduction.
 

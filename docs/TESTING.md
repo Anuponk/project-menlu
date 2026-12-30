@@ -3432,10 +3432,11 @@ not drawn.
 against another: [PERFORMANCE_1528](PERFORMANCE_1528.md). **Costs (#1529)**: `scripts/cost-model.mjs`,
 checked by `cost-model-tests.mjs`: [COST_MODEL_1529](COST_MODEL_1529.md).
 
-**Languages being prepared (#1530)**: `i18n-prepared-tests.mjs` (Node gate: German, Italian and
-Brazilian Portuguese catalogues, plurals, variables, fallback, never published) and
-`prepared-languages-browser-tests.mjs` (browser gate: 320 and 360 px, compared with FR/EN/ES):
-[LANGUAGES_1530](LANGUAGES_1530.md).
+**German, Italian, Brazilian Portuguese (#1530, #1571)**: `i18n-prepared-tests.mjs` (Node gate:
+catalogues, plurals, variables, formats, English fallback, loading on demand outside the offline
+copy, English towards mails, push, Stripe and links) and `prepared-languages-browser-tests.mjs`
+(browser gate: six languages in the choice, only the chosen catalogue loaded, 320 and 360 px
+compared with FR/EN/ES): [LANGUAGES_1530](LANGUAGES_1530.md).
 
 **Delivered grids (#1524)**: `scripts/catalogue-audit-1524.mjs`, by hand, proves every delivered grid
 again with its own solver and lists copies and difficulty breaks; `catalogue-audit-1524-tests.mjs` is in

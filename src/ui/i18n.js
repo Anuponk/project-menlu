@@ -68,6 +68,7 @@ import esAdminActivity from './locales/es/admin-activity.js';
 import esCircles from './locales/es/circles.js';
 import esPlay from './locales/es/play.js';
 import esConstellations from './locales/es/constellations.js';
+import onDemandNames from './locales/on-demand.js';
 
 import expansionPublication from '../../content/catalogue/expansion-publication.json' with { type: 'json' };
 import { expansionContent, expansionMessages } from '../campaign/expansion-content.js';
@@ -85,36 +86,49 @@ export const locales = Object.freeze({
   es: Object.freeze({ nativeName: 'Español', enabled: true, fallback: 'fr', messages: Object.freeze({ ...esPrivacy, ...esDaily, ...esResults, ...esBoard, ...esLogicLanding, ...esWelcome, ...esLearning, ...esPwaWelcome, ...esSocial, ...esDuel, ...esAdmin, ...esAdminActivity, ...esCircles, ...esPlay, ...esHints, ...esConstellations, ...esMap, ...esStore, ...esStatus, ...esAccountFlow, ...esSky, ...esShell, ...expansionMessages(expansion, 'es', esSky) }) }),
 });
 
-// #1530: languages being prepared. The published site never registers one: only a local
-// test server loads them (src/main.js, recette/langues). They fall back to English.
-const prepared = new Map();
-export function registerPreparedLocale(code, { nativeName, messages, fallback = 'en' }) {
-  if (Object.hasOwn(locales, code) || !Object.hasOwn(locales, fallback)) throw Error('prepared-locale');
-  prepared.set(code, Object.freeze({
-    nativeName, fallback, enabled: true,
-    messages: Object.freeze({ ...messages, ...expansionMessages(expansion, fallback, messages) }),
+// #1571: German, Italian and Brazilian Portuguese (#1530) are published and loaded on demand:
+// a player reading French, English or Spanish downloads nothing more. A text they lack reads
+// in English. The import path is not a quoted string, so sw.js does not put the three
+// catalogues in every player's offline copy; the worker keeps the one a player has read.
+export const ON_DEMAND_LOCALES = onDemandNames;
+const ON_DEMAND_FALLBACK = 'en';
+const PENDING = Object.freeze(Object.fromEntries(Object.entries(ON_DEMAND_LOCALES).map(([code, nativeName]) =>
+  [code, Object.freeze({ nativeName, fallback: ON_DEMAND_FALLBACK, enabled: true, messages: null })])));
+const onDemand = new Map(), loading = new Map(), unreachable = new Set();
+const importCatalogue = code => import(`./locales/${code}.js`);
+
+export function installLocale(code, messages) {
+  if (!Object.hasOwn(ON_DEMAND_LOCALES, code)) throw Error('on-demand-locale');
+  onDemand.set(code, Object.freeze({
+    ...PENDING[code],
+    messages: Object.freeze({ ...messages, ...expansionMessages(expansion, ON_DEMAND_FALLBACK, messages) }),
   }));
 }
-// The language of what exists only in the published languages (legal pages, share links,
-// manifests, server messages) for a player reading `locale`.
-export const publishedLocale = locale =>
-  Object.hasOwn(locales, locale) ? locale : prepared.get(locale)?.fallback ?? DEFAULT_LOCALE;
 
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
-export function preparedLanguagesRequested({ location, sessionStorage }) {
-  if (!LOCAL_HOSTS.has(location.hostname)) return false;
-  try {
-    const asked = new URLSearchParams(location.search).get('langues');
-    if (asked) sessionStorage?.setItem('lumenPreparedLanguages', asked);
-    return (asked ?? sessionStorage?.getItem('lumenPreparedLanguages')) === 'recette';
-  } catch {
-    return false;
+// A promise settled once the catalogue of `locale` can be read, or undefined when there is
+// nothing to fetch: a language of the first catalogue, one already loaded, or one whose file
+// could not be reached in this session (offline before its first use: it reads in English).
+export function loadLocale(locale, load = importCatalogue) {
+  if (!Object.hasOwn(ON_DEMAND_LOCALES, locale) || onDemand.has(locale) || unreachable.has(locale)) return undefined;
+  if (!loading.has(locale)) {
+    loading.set(locale, Promise.resolve().then(() => load(locale)).then(
+      module => { installLocale(locale, module.default); return true; },
+      () => { unreachable.add(locale); return false; },
+    ).finally(() => loading.delete(locale)));
   }
+  return loading.get(locale);
 }
+
+// The language of what exists only in French, English and Spanish (legal pages, share links,
+// manifests, account mails, notifications, payment) for a player reading `locale`. Never send
+// the server, Stripe or an edge function anything else.
+export const publishedLocale = locale =>
+  Object.hasOwn(locales, locale) ? locale : Object.hasOwn(ON_DEMAND_LOCALES, locale) ? ON_DEMAND_FALLBACK : DEFAULT_LOCALE;
 
 function lookup(registry, locale) {
   if (Object.hasOwn(registry, locale)) return registry[locale];
-  return registry === locales ? prepared.get(locale) : undefined;
+  if (registry !== locales || !Object.hasOwn(ON_DEMAND_LOCALES, locale)) return undefined;
+  return onDemand.get(locale) ?? PENDING[locale];
 }
 
 function matchLanguage(registry, language) {
@@ -203,9 +217,12 @@ export function createLocalePreference({
     },
     get locale() { return currentLocale(); },
     get options() {
-      return [...Object.entries(registry), ...(registry === locales ? prepared : [])].filter(([, entry]) => entry.enabled)
-        .map(([code, { nativeName }]) => ({ code, nativeName }));
+      const onDemandCodes = registry === locales ? Object.keys(ON_DEMAND_LOCALES) : [];
+      return [...Object.keys(registry), ...onDemandCodes].map(code => [code, lookup(registry, code)])
+        .filter(([, entry]) => entry.enabled).map(([code, { nativeName }]) => ({ code, nativeName }));
     },
+    // #1571: what to wait for before showing the current language (see loadLocale).
+    loading: () => (registry === locales ? loadLocale(currentLocale()) : undefined),
     translator: () => createTranslator({ registry, locale: currentLocale() }),
     setMode(next) {
       if (!validMode(next)) return false;
@@ -265,6 +282,8 @@ export function createTranslator({
     fallbackChain.add(code);
   }
   fallbackChain.add(DEFAULT_LOCALE);
+  // A catalogue not loaded yet (or unreachable offline) reads in English without a warning per text.
+  const loaded = !!lookup(registry, selected)?.messages;
 
   function t(key, params = {}, { type = "cardinal" } = {}) {
     for (const code of fallbackChain) {
@@ -274,7 +293,7 @@ export function createTranslator({
       const pattern = typeof entry === 'string' ? entry :
         (entry[new Intl.PluralRules(code, { type }).select(params.count)] ?? entry.other);
       if (!pattern) continue;
-      if (code !== selected) onMissing(selected, key);
+      if (code !== selected && loaded) onMissing(selected, key);
       return pattern.replace(/\{(\w+)\}/g, (_, name) => {
         if (!Object.hasOwn(params, name)) return '';
         const value = params[name];

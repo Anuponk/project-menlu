@@ -1,15 +1,21 @@
-// #1530 · Contrôle des langues préparées (recette/langues) face au catalogue anglais.
-// Une erreur casse l'affichage et échoue. Un texte absent, périmé ou obsolète se replie
-// sur l'anglais : il est seulement listé, mais il interdit de publier la langue.
+// #1530, #1571 · Contrôle de l'allemand, de l'italien et du portugais (src/ui/locales/de.js…)
+// face au catalogue anglais. Une erreur casse l'affichage et échoue. Un texte absent, périmé
+// ou obsolète se lit en anglais : il est seulement listé, à retraduire (--complete).
 //   node scripts/i18n-prepared.mjs                 rapport ; code 1 si erreur
-//   node scripts/i18n-prepared.mjs --complete de   code 1 si « de » n'est pas publiable
+//   node scripts/i18n-prepared.mjs --complete de   code 1 si « de » n'est pas à jour
 //   node scripts/i18n-prepared.mjs --sheet de      feuille de relecture (clé, anglais, traduction)
 //   node scripts/i18n-prepared.mjs --review CLÉ…   enregistre des textes retraduits
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { locales } from '../src/ui/i18n.js';
-import { PREPARED } from '../recette/langues/index.js';
+import { ON_DEMAND_LOCALES, locales } from '../src/ui/i18n.js';
+import de from '../src/ui/locales/de.js';
+import it from '../src/ui/locales/it.js';
+import pt from '../src/ui/locales/pt.js';
+
+// The three catalogues loaded on demand by the game (« pt » is Brazilian Portuguese).
+export const PREPARED = Object.freeze(Object.fromEntries(Object.entries({ de, it, pt })
+  .map(([code, messages]) => [code, Object.freeze({ nativeName: ON_DEMAND_LOCALES[code], messages })])));
 
 const reviewPath = 'scripts/i18n-prepared-review.json';
 // Internal screens and long editorial texts stay in English until a separate decision.
