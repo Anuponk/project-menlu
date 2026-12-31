@@ -24,39 +24,50 @@ JOB = '.github/workflows/canonical-ledger.yml'
 
 def clean_environment(port):
     env = {k: v for k, v in os.environ.items() if not k.startswith(('PG', 'SUPABASE', 'DATABASE_URL', 'POSTGRES'))}
-    env.update(PGPORT=str(port), PGPASSWORD=PASSWORD, LUMEN_SQL_FIXTURE='1')
+    env.update(PGHOST='127.0.0.1', PGPORT=str(port), PGPASSWORD=PASSWORD, LUMEN_SQL_FIXTURE='1')
     return env
 
 
-# The only addresses a step may name: this machine, by name, by loopback address, or a socket folder.
+# Only loopback addresses on the private server port selected by this recipe.
 LOCAL_HOSTS = {'localhost', '127.0.0.1', '::1', '[::1]'}
 HOST_FORMS = re.compile(
-    r"(?:(?<!\S)-h\s*|--host[= ]\s*|\bhost\s*=\s*|\bPGHOST=|postgres(?:ql)?://(?:[^\s/@'\"]*@)?)"
-    r"(\"[^\"]*\"|'[^']*'|\[[^\]\s]*\]|[^\s'\";&|)/]*(?:/[^\s'\";&|)]*)?)")
+    r"(?:(?<!\S)-h\s*|--host[= ]\s*|\bhost(?:addr)?\s*=\s*|\bPGHOST(?:ADDR)?=)"
+    r"(\"[^\"]*\"|'[^']*'|\[[^\]\s]*\]|[^\s'\";&|)]*)")
+# The reference ledger uses neither connection URIs, service definitions nor port
+# overrides. Refuse them entirely, even when they appear to point to localhost:
+# a query parameter or alternate port/socket can name a different server.
+CONNECTION_OVERRIDE = re.compile(
+    r"postgres(?:ql)?://|\b(?:PGPORT|PGSERVICE(?:FILE)?|PGSYSCONFDIR|port|service|servicefile)\s*="
+    r"|(?<!\S)--port(?:[=\s]|$)", re.IGNORECASE)
+SQL_COMMAND = re.compile(r"(?<![\w.-])(?:psql|createdb|dropdb|pg_dump|pg_restore|pg_isready)\b")
+SQL_PORT_FLAG = re.compile(r"(?<!\S)-p(?:\s*[^\s;&|]+|$)")
 
 
 def foreign_host(text):
-    """The first address in this text that is not this machine, or None."""
+    """The first unsafe connection selector, or None."""
+    override = CONNECTION_OVERRIDE.search(text)
+    if override:
+        return 'connection override'
+    # Scope the short port option to PostgreSQL commands so node -p remains valid.
+    normalized = text.replace('\\\n', ' ')
+    for line in normalized.splitlines():
+        if SQL_COMMAND.search(line) and SQL_PORT_FLAG.search(line):
+            return 'port override'
     for match in HOST_FORMS.finditer(text):
         host = match.group(1).strip('"\'')
-        if match.group(0).startswith('postgres'):
-            host = host.split('/')[0]
-            host = host if host.startswith('[') else host.rsplit(':', 1)[0]
-        if host in LOCAL_HOSTS or host.startswith('/'):
-            continue
-        return host or '(empty)'
+        if host not in LOCAL_HOSTS:
+            return host or '(empty)'
     return None
 
 
 def refuse_foreign_targets(steps):
-    """Every address named by a step, in its command or its environment, must be this machine.
-    A closed list: an unknown short name (remote-db), a variable ($TARGET) or a URL elsewhere is refused."""
+    """Reject alternate servers, ports, services and sockets before replay."""
     for step in steps:
         texts = [step.get('run', '')] + [f'{k}={v}' for k, v in (step.get('env') or {}).items()]
         for text in texts:
             host = foreign_host(text)
             if host:
-                raise SystemExit(f'refused: step "{step.get("name")}" aims at {host}')
+                raise SystemExit(f'refused: step "{step.get("name")}" contains an unsafe PostgreSQL target')
 
 
 class Server:
@@ -80,7 +91,7 @@ class Server:
             shutil.chown(self.folder / 'pw', 'postgres')
         self._as_postgres(self.bin / 'initdb', '-D', self.folder / 'data', '-U', 'postgres', '--auth=scram-sha-256', f'--pwfile={self.folder}/pw', '-E', 'UTF8', '--locale=C.UTF-8')
         self._as_postgres(self.bin / 'pg_ctl', '-D', self.folder / 'data', '-w', '-l', self.folder / 'log',
-                          '-o', f'-p {self.port} -c listen_addresses=localhost -k {self.folder} -c fsync=off -c synchronous_commit=off', 'start')
+                          '-o', f'-p {self.port} -c listen_addresses=localhost -c unix_socket_directories= -c fsync=off -c synchronous_commit=off', 'start')
 
     def destroy(self):
         try:
@@ -123,6 +134,7 @@ def main():
     options = parser.parse_args()
     if options.base and not re.fullmatch(r'[0-9a-f]{7,40}|origin/main|HEAD~?\d*', options.base):
         raise SystemExit('refused: a commit is expected')
+    refuse_foreign_targets(yaml.safe_load((ROOT / JOB).read_text())['jobs']['ledger-sql']['steps'])
     server, worktree, started, code = Server(), None, time.time(), 0
     try:
         server.start()
