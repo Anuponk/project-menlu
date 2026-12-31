@@ -52,7 +52,7 @@ test('HTTP errors never overwrite a good asset; a host refusal is answered by th
 });
 test('provider APIs, private routes and non-GET requests are not intercepted or cached',async()=>{
  const f=fixture();
- for(const path of ['https://project.supabase.co/rest/v1/profile','/api/profile','/lumen-release/','/build-info.json'])assert.equal(await f.fetchAsset(path),null);
+ for(const path of ['https://project.supabase.co/rest/v1/profile','/api/profile','/lumen-release/'])assert.equal(await f.fetchAsset(path),null);
  assert.equal(await f.fetchAsset('/src/main.js',{method:'POST'}),null);assert.equal(f.calls.length,0);assert.equal(f.stores.size,0);
 });
 test('an unavailable asset cache cannot hide a successful network response',async()=>{
@@ -284,17 +284,18 @@ const pinMarker='https://lumen.test'+source.match(/const RELEASE_PIN="([^"]+)"/)
 function pinFixture(){
  const f=fixture(),state={sha:PIN_SHA,build:PIN_BUILD,body:'release-1',online:true};
  const pathOf=target=>typeof target==='string'?target:new URL(target.url).pathname+new URL(target.url).search;
- f.setNetwork(target=>{
+ const network=target=>{
   if(!state.online)throw Error('offline');
   const path=pathOf(target);
   if(path==='/build-info.json')return state.sha?new Response(JSON.stringify({version:'1.2.3+4',sha:state.sha})):new Response('missing',{status:404});
   if(path==='/'||path.startsWith('/?'))return new Response('<meta name="lumen-build" content="'+state.build+'">');
   return new Response(state.body);
- });
+ };
+ f.setNetwork(network);
  async function open(path,{mode='cors',client}={}){
   let response;const jobs=[];
   f.handlers.fetch({request:{url:new URL(path,'https://lumen.test').href,mode,method:'GET'},...(mode==='navigate'?{resultingClientId:client}:{clientId:client}),respondWith:value=>response=value,waitUntil:job=>jobs.push(job)});
-  const result=await response;await Promise.all(jobs);return result;
+  const result=await (response??network({url:new URL(path,'https://lumen.test').href}));await Promise.all(jobs);return result;
  }
  async function pin(build=state.build){let job;f.handlers.message({data:{type:'PIN_RELEASE',build},waitUntil:p=>job=p});await job}
  const pinned=()=>f.stores.get(currentCache)?.has(pinMarker)??false;
@@ -425,4 +426,25 @@ test('a pin never takes a file cached by an earlier release',async()=>{
  await f.open('/',{mode:'navigate',client:'next'});
  for(const path of ['/src/main.js','/src/ui/styles.css','/src/ui/game-screen.js'])
   assert.equal(await (await f.open(path,{client:'next'})).text(),'release-2',path);
+});
+
+// #1577: the foreground metadata response is the reload trigger. It must not
+// become visible to the page while an older release pin can still serve it.
+test('foreground metadata invalidates a stale pin before allowing reload, without caching metadata',async()=>{
+ const f=pinFixture();await f.open('/',{mode:'navigate',client:'a'});await f.pin();
+ Object.assign(f.state,{sha:NEXT_SHA,build:NEXT_BUILD,body:'release-2'});
+ const metadata=await f.open('/build-info.json',{client:'a'});
+ assert.equal((await metadata.json()).sha,NEXT_SHA);
+ assert.equal(f.pinned(),false,'the page may reload immediately after this response');
+ assert.equal(f.stores.get(currentCache).has('https://lumen.test/build-info.json'),false);
+ assert.match(await (await f.open('/',{mode:'navigate',client:'b'})).text(),/1234567/);
+ assert.equal(await (await f.open('/src/main.js',{client:'b'})).text(),'release-2');
+});
+test('failed or malformed foreground metadata retains the offline pin and is not cached',async()=>{
+ const f=pinFixture();await f.open('/',{mode:'navigate',client:'a'});await f.pin();
+ f.state.sha=null;assert.equal((await f.open('/build-info.json',{client:'a'})).status,404);
+ assert.equal(f.pinned(),true);
+ f.state.online=false;await assert.rejects(f.open('/build-info.json',{client:'a'}),/offline/);
+ assert.equal(f.pinned(),true);
+ assert.equal(f.stores.get(currentCache).has('https://lumen.test/build-info.json'),false);
 });

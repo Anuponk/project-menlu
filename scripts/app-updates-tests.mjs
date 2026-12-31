@@ -22,6 +22,7 @@ function fixture({
   registerFails = false,
   build = null,
   canReload = () => true,
+  sessionStorage = new Map(),
 } = {}) {
   const events = {},
     workerEvents = {},
@@ -74,6 +75,11 @@ function fixture({
     navigator: { serviceWorker: worker },
     window: {
       caches,
+      sessionStorage: {
+        getItem: (key) => sessionStorage.get(key) ?? null,
+        setItem: (key, value) => sessionStorage.set(key, value),
+        removeItem: (key) => sessionStorage.delete(key),
+      },
       async fetch(url, options) {
         assert.equal(url, '/build-info.json');
         assert.equal(options.cache, 'no-store');
@@ -258,6 +264,32 @@ for (const build of [
   await replaced.events.load();
   assert.equal(replaced.location.reloads, 1);
   assert.equal(pins.length, 1, 'A page being reloaded for a newer release does not pin');
+}
+
+// #1577: when the host still serves the old shell after a reload, a new page
+// must not keep reloading immediately. A different published build is not blocked.
+{
+  const sessionStorage = new Map();
+  const build = { version: '1.11.1+791', sha: '2'.repeat(40) };
+  const first = fixture({ controller: {}, build, sessionStorage });
+  await first.events.load();
+  assert.equal(first.location.reloads, 1);
+  const oldShell = fixture({ controller: {}, build, sessionStorage });
+  await oldShell.events.load();
+  assert.equal(oldShell.location.reloads, 0, 'No immediate reload loop on fallback');
+  const saved = JSON.parse(sessionStorage.get('lumenPublicUpdateAttemptV1'));
+  saved.at -= 301000;
+  sessionStorage.set('lumenPublicUpdateAttemptV1', JSON.stringify(saved));
+  const retry = fixture({ controller: {}, build, sessionStorage });
+  await retry.events.load();
+  assert.equal(retry.location.reloads, 1, 'Same target retries after cooldown');
+  const next = fixture({
+    controller: {},
+    build: { version: '1.11.1+792', sha: '3'.repeat(40) },
+    sessionStorage,
+  });
+  await next.events.load();
+  assert.equal(next.location.reloads, 1, 'A different published release may be applied');
 }
 
 // No service-worker support must leave the page usable without binding controls.

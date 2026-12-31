@@ -10,7 +10,7 @@ const activeCache=worker.match(/const CACHE="([^"]+)"/)?.[1];
 assert(activeCache?.startsWith('lumen-assets-'),'Worker cache name missing');
 const updates=fs.readFileSync(new URL('../src/ui/app-updates.js',import.meta.url),'utf8');
 const {send,evaluate}=await connectBrowser();
-let revision=1,upgrade=false,offline=false;const requests=[];
+let revision=1,upgrade=false,offline=false,refuseShell=false;const requests=[];
 const server=http.createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  requests.push({path,revision});
@@ -37,9 +37,10 @@ const server=http.createServer((req,res)=>{
   `:`window.codeRevision=${revision};`);return;
  }
  if(path==='/'){
+  if(refuseShell){res.writeHead(503);res.end('Temporary host refusal');return}
   if(offline){req.socket.destroy();return}
   res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});
-  res.end(`<meta name="lumen-build" content="1.11.1+${revision} &#183; ${String(revision).repeat(7)}"><script type="module" src="/src/main.js"></script>`);return;
+  res.end(`<meta name="lumen-build" content="1.11.1+${revision} · ${String(revision).repeat(7)}"><script type="module" src="/src/main.js"></script>`);return;
  }
  res.writeHead(200,{'Content-Type':'application/json'});res.end('{}');
 });
@@ -95,15 +96,32 @@ try{
  // the document/modules. A retained intent must survive this cold navigation.
  await send('Page.navigate',{url:origin+'/'});await until(`document.querySelector('meta')?.content.startsWith('1.11.1+3 ')&&window.codeRevision===3`);
  await until(`(async()=>{const c=await caches.open('${activeCache}');const r=await c.match('/');return r&&(await r.text()).includes('content="1.11.1+3 ')})()`);
+ // #1577: the metadata is reachable while the hosting filter refuses the
+ // document. The previous shell can still open, but must not reload in a loop.
+ await until(`(async()=>{const c=await caches.open('${activeCache}');return (await c.keys()).some(r=>r.url.includes('__lumen_release_pin_'))})()`);
+ const beforeRefusal=await evaluate('performance.timeOrigin');
+ revision=4;refuseShell=true;
+ await evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+ await until(`performance.timeOrigin!==${beforeRefusal}&&window.codeRevision===3`);
+ const fallbackEpoch=await evaluate('performance.timeOrigin');
+ await until("performance.getEntriesByName(location.origin+'/build-info.json').length>0");
+ await evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+ await sleep(1000);
+ assert.equal(await evaluate('performance.timeOrigin'),fallbackEpoch,'Temporary host refusal cannot cause a reload loop');
+ refuseShell=false;
+ // Advance the stored retry timestamp instead of waiting five real minutes.
+ await evaluate(`(()=>{const key='lumenPublicUpdateAttemptV1';const r=JSON.parse(sessionStorage.getItem(key));r.at-=301000;sessionStorage.setItem(key,JSON.stringify(r));document.dispatchEvent(new Event('visibilitychange'))})()`);
+ await until(`performance.timeOrigin!==${fallbackEpoch}&&document.querySelector('meta')?.content.startsWith('1.11.1+4 ')&&window.codeRevision===4`);
+ await until(`(async()=>{const c=await caches.open('${activeCache}');const r=await c.match('/');return r&&(await r.text()).includes('content="1.11.1+4 ')})()`);
  const epoch=await evaluate('performance.timeOrigin');
- offline=true;await send('Page.reload');await until(`performance.timeOrigin!==${epoch}&&window.codeRevision===3`);
+ offline=true;await send('Page.reload');await until(`performance.timeOrigin!==${epoch}&&window.codeRevision===4`);
  const after=await evaluate(`(async()=>{
   const db=await new Promise(resolve=>{const r=indexedDB.open('lumen-canonical-outbox',1);r.onsuccess=()=>resolve(r.result)});
   const intent=await new Promise(resolve=>{const r=db.transaction('intents').objectStore('intents').get('pending');r.onsuccess=()=>resolve(r.result)});db.close();
   return {progress:localStorage.getItem('lumenProgressV1'),attempt:localStorage.getItem('lumenActiveAttemptV1'),intent};
  })()`,true);
  assert.deepEqual(after,{progress,attempt,intent});
- const report={realServiceWorker:true,simulatedApp:true,liveCloudWrites:false,staleImportsReproduced:true,warmUpgrade:true,backgroundRelease:true,nextRelease:true,offlineAssets:true,offlineNavigation:true,playerStoragePreserved:true};
+ const report={realServiceWorker:true,simulatedApp:true,liveCloudWrites:false,staleImportsReproduced:true,warmUpgrade:true,backgroundRelease:true,nextRelease:true,offlineAssets:true,offlineNavigation:true,hostRefusalNoReloadLoop:true,playerStoragePreserved:true};
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(report,null,2)+'\n');
  console.log(JSON.stringify(report));
 }catch(error){console.error(JSON.stringify({requests,controller:await evaluate(`navigator.serviceWorker.controller?.scriptURL`)}));throw error}
