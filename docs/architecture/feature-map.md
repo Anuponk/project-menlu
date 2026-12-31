@@ -380,6 +380,8 @@ existing HTML. See [sources and editorial review](../ASTRONOMY_DATA_ATTRIBUTION.
 
 Acquisition (#708): `analytics/acquisition.js` validates the same-origin discovery referrer and the fixed UTM pairs. `analytics/events.js` uses the existing optional event transport for invite intent and attributed quest 1. The read-only aggregate is documented in PRODUCT_ANALYTICS.
 
+Partner directories (#1575): `partenaires/index.html` serves the official PlaySora badge in static HTML. The o2switch publishers verify the public route against the staged HTML. Keep the badge available through PlaySora approval.
+
 Public invitation and confirmed result sharing (#779/#759): `ui/lumen-share.js` owns the public payload, image and native/copy dialog. `game-screen.js` binds the account menu and confirmed victory. The social challenge keeps its own action and opaque link.
 
 Native seasonal events and organic acquisition (#1056/#1057/#1064): campaign/seasonal-events.js supplies game labels, private push titles, Studio and posts. acquisition/daily-link.js routes dated and legacy links to the real daily with honest date states. studio/ uses the native screen on an isolated initiation grid. marketing/private-daily-plan.mjs stages the private date-to-board assignment used for the full initial JPEGs. marketing/social-posts.mjs produces captions and CSV; Meta publication remains disabled. acquisition/daily-guest.js holds the temporary receipt for optional claim into the existing rankings. The seasonal presentation itself requires no Supabase queries. See [seasonal events](../marketing/EVENEMENTS_SAISONNIERS.md).
