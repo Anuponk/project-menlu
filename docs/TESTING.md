@@ -894,6 +894,11 @@ code. Offline module fallback and unchanged local profile, attempt and IndexedDB
 intention are checked. The test fails before the worker fix; no production
 account or RPC is involved. This does not establish real-phone recovery or a
 fully atomic offline application release. Existing eight browser suites remain.
+#1577 adds foreground metadata/pin invalidation before reload, failed metadata
+retention, and throttled retry of the same target after an old shell fallback.
+The real-worker fixture also serves fresh metadata alongside HTTP 503 for the
+shell, checks that the tab does not loop, then restores the host and verifies
+convergence and preservation of the synthetic local save and pending intent.
 
 ## Local affected tests (phase 2)
 

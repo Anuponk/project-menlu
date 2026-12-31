@@ -85,6 +85,12 @@ behavior after they load a version containing it.
 A start served from the pinned release (#1187) runs the previous commit until
 this same check sees the new one, then reloads once under the rule above; the
 worker drops the pin as soon as it reads a different published commit.
+Since #1577, the metadata response itself waits for obsolete-pin invalidation
+before the page can reload. Metadata is never cached. A failed metadata request
+retains the offline shell. If the host still serves the old shell after a reload,
+the same target is retried at most once per five minutes in that tab
+(ephemeral session storage, public build label only); a different published
+target is not blocked. No player storage, command or Auth data is changed.
 
 ## Vercel
 The repository is connected to Vercel and deploys **only `main`**, as confirmed by the owner on 2026-10-04. Feature branches and pull requests do not produce Vercel previews; an ignored deployment on those branches is expected. Validate development changes locally and in GitHub CI. Deployment follows merging the reviewed change to `main`, then verify the deployment for that exact merge commit.

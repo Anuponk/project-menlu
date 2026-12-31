@@ -1,6 +1,8 @@
 // Browser updates own only public asset caches, never player storage or Auth.
 const CHECK_INTERVAL_MS = 5 * 60_000;
 const RELOAD_RETRY_MS = 5_000;
+// Only an ephemeral, public build label and timestamp; no player data.
+const RELOAD_ATTEMPT_KEY = 'lumenPublicUpdateAttemptV1';
 const BUILD_LABEL = /^\d+\.\d+\.\d+\+\d+ \u00b7 [a-f0-9]{7}$/;
 export function setupAppUpdates({
   window,
@@ -15,6 +17,7 @@ export function setupAppUpdates({
   if ('serviceWorker' in navigator) {
     let reloading = false;
     let reloadPending = false;
+    let reloadTarget = null;
     let reloadTimer = null;
     let workerCheck = null;
     let buildCheck = null;
@@ -45,6 +48,28 @@ export function setupAppUpdates({
     };
     const isForegroundOnline = () =>
       document.visibilityState === 'visible' && navigator.onLine !== false;
+    const recentAttempt = (target) => {
+      try {
+        const previous = JSON.parse(window.sessionStorage?.getItem(RELOAD_ATTEMPT_KEY) ?? 'null');
+        const age = Date.now() - previous?.at;
+        return previous?.target === target && age >= 0 && age < CHECK_INTERVAL_MS;
+      } catch {
+        return false;
+      }
+    };
+    const rememberAttempt = (target) => {
+      try {
+        if (!window.sessionStorage) return false;
+        window.sessionStorage.setItem(
+          RELOAD_ATTEMPT_KEY,
+          JSON.stringify({ target, at: Date.now() }),
+        );
+        return true;
+      } catch {
+        // Without a cross-reload guard, prefer a manual update to a loop.
+        return false;
+      }
+    };
     const applyPendingUpdate = () => {
       window.clearTimeout(reloadTimer);
       reloadTimer = null;
@@ -57,10 +82,24 @@ export function setupAppUpdates({
         reloadTimer = window.setTimeout(applyPendingUpdate, RELOAD_RETRY_MS);
         return;
       }
+      if (reloadTarget) {
+        if (recentAttempt(reloadTarget)) {
+          reloadPending = false;
+          console.info?.('LUMEN update deferred: recent reload', reloadTarget);
+          return;
+        }
+        if (!rememberAttempt(reloadTarget)) {
+          reloadPending = false;
+          console.info?.('LUMEN update deferred: reload guard unavailable', reloadTarget);
+          return;
+        }
+        console.info?.('LUMEN update reload', appVersion(), reloadTarget);
+      }
       reloading = true;
       location.reload();
     };
-    const queueReload = () => {
+    const queueReload = (target = null) => {
+      if (target) reloadTarget = target;
       reloadPending = true;
       applyPendingUpdate();
     };
@@ -78,7 +117,23 @@ export function setupAppUpdates({
         if (typeof version !== 'string' || typeof sha !== 'string' || !/^[a-f0-9]{40}$/.test(sha))
           return;
         const published = version + ' \u00b7 ' + sha.slice(0, 7);
-        if (BUILD_LABEL.test(published) && published !== loaded) queueReload();
+        if (BUILD_LABEL.test(published) && published !== loaded) {
+          queueReload(published);
+        } else if (published === loaded) {
+          if (reloadTarget) {
+            reloadTarget = null;
+            reloadPending = false;
+          }
+          // A successful update clears its cooldown; a later explicit rollback
+          // to a published commit can proceed normally.
+          try {
+            if (
+              JSON.parse(window.sessionStorage?.getItem(RELOAD_ATTEMPT_KEY) ?? 'null')?.target ===
+              loaded
+            )
+              window.sessionStorage?.removeItem(RELOAD_ATTEMPT_KEY);
+          } catch {}
+        }
       } catch {
         // Offline, interrupted or non-JSON deployment response. Retry on the next check.
       }
@@ -87,7 +142,7 @@ export function setupAppUpdates({
     // worker keep its assets for the next starts. The worker verifies it alone.
     const pinLoadedRelease = () => {
       const loaded = appVersion();
-      if (reloadPending || reloading || !BUILD_LABEL.test(loaded)) return;
+      if (reloadTarget || reloadPending || reloading || !BUILD_LABEL.test(loaded)) return;
       navigator.serviceWorker.controller?.postMessage?.({ type: 'PIN_RELEASE', build: loaded });
     };
     const checkInBackground = () => {

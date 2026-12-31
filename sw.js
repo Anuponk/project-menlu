@@ -86,9 +86,15 @@ async function dropPin(){
 }
 // A newer published release ends the pin for later documents. A document
 // already opened keeps reading the snapshot it started with.
-async function revalidatePin(pin){
- const sha=await publishedRelease();
- if(sha&&sha!==pin.sha)await dropPin();
+async function invalidateObsoletePin(sha){
+ if(typeof sha!=='string'||!/^[a-f0-9]{40}$/.test(sha))return;
+ // A pin being completed must not be written back after the reload decision.
+ await pinning;
+ const current=await readPin();
+ if(current&&current.sha!==sha)await dropPin();
+}
+async function revalidatePin(){
+ await invalidateObsoletePin(await publishedRelease());
 }
 // Completes the cache for the release the page was loaded from, reusing what the
 // network-first load just stored, then pins it. Any doubt leaves the cache unpinned.
@@ -179,6 +185,21 @@ self.addEventListener("fetch",e=>{
  if(e.request.method!=="GET")return;
  const url=new URL(e.request.url);
  if(url.origin!==self.location.origin)return;
+ // #1577: the page reloads as soon as it receives published metadata. Make
+ // that same response the synchronization barrier for the old release pin.
+ // Metadata is always network-only; no stale metadata or player data is cached.
+ if(url.pathname==='/build-info.json'&&url.search===''){
+  e.respondWith((async()=>{
+   const response=await fetch(e.request,{cache:'no-store'});
+   if(response.ok){
+    let sha;
+    try{({sha}=await response.clone().json())}catch{}
+    await invalidateObsoletePin(sha);
+   }
+   return withoutHttpCache(response);
+  })());
+  return;
+ }
  const isNavigation=e.request.mode==="navigate"||url.pathname==="/"||url.pathname.endsWith("/index.html");
 
  if(isNavigation){
@@ -200,14 +221,14 @@ self.addEventListener("fetch",e=>{
     const cached=await caches.open(CACHE).then(cache=>cache.match(new URL('/',self.location.origin).href)).catch(()=>undefined);
     if(cached){
      if(e.resultingClientId)pinnedClients.add(e.resultingClientId);
-     e.waitUntil(revalidatePin(pin));
+     e.waitUntil(revalidatePin());
      return withoutHttpCache(cached);
     }
    }
    try{
     // Any other document (auth return, invitation) is fetched fresh; its modules
     // may come from the pin only once the published release is confirmed unchanged.
-    const [response]=await Promise.all([fetch(e.request,{cache:'no-store'}),pin?revalidatePin(pin):null]);
+    const [response]=await Promise.all([fetch(e.request,{cache:'no-store'}),pin?revalidatePin():null]);
     if(pin&&e.resultingClientId&&response.ok&&await readPin())pinnedClients.add(e.resultingClientId);
     if(publicShell&&response.ok&&!response.redirected){
      const copy=response.clone();
