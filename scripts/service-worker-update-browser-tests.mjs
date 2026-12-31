@@ -39,7 +39,7 @@ const server=http.createServer((req,res)=>{
  if(path==='/'){
   if(refuseShell){res.writeHead(503);res.end('Temporary host refusal');return}
   if(offline){req.socket.destroy();return}
-  res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
   res.end(`<meta name="lumen-build" content="1.11.1+${revision} · ${String(revision).repeat(7)}"><script type="module" src="/src/main.js"></script>`);return;
  }
  res.writeHead(200,{'Content-Type':'application/json'});res.end('{}');
@@ -78,6 +78,7 @@ try{
  await until(`performance.timeOrigin!==${beforeWorkerUpdate}&&window.codeRevision===2`);
  await until(`(async()=>{const c=await caches.open('${activeCache}');return !!(await c.match('/src/persistence/cloud-profile.js'))})()`);
  assert(requests.some(r=>r.path==='/src/persistence/cloud-profile.js'&&r.revision===2));
+ assert.equal(await evaluate("document.querySelector('meta').content"),'1.11.1+2 · 2222222','Fixture must decode the exact published build label');
  // A release with an identical worker is discovered on a foreground return.
  // The same tab upgrades as soon as the app allows it, without manual reload.
  await until("performance.getEntriesByName(location.origin+'/build-info.json').length>0");
