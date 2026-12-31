@@ -17,7 +17,7 @@ ci = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ci)
 SHA = "a" * 40
 REPOSITORY_ID = 1401296378
-PUBLIC_PAGES = ("mentions-legales.html", "confidentialite.html", "cgv.html", "supprimer-compte.html", "legal-notice.html", "privacy-policy.html", "terms-of-sale.html", "delete-account.html", "decouvrir.html", "jeu-de-logique/index.html", "logic-puzzle.html", "juego-de-logica.html", "discover.html", "descubrir.html", "comment-jouer.html", "how-to-play.html", "como-jugar.html", "apprendre-constellations.html", "learn-constellations.html", "constellations/index.html", "constellations/en.html", "aviso-legal.html", "politica-privacidad.html", "condiciones-venta.html", "eliminar-cuenta.html", "aprender-constelaciones.html", "constellations/es.html", "manifest-en.webmanifest", "manifest-es.webmanifest", "robots.txt", "sitemap.xml")
+PUBLIC_PAGES = ("mentions-legales.html", "confidentialite.html", "cgv.html", "supprimer-compte.html", "legal-notice.html", "privacy-policy.html", "terms-of-sale.html", "delete-account.html", "decouvrir.html", "jeu-de-logique/index.html", "partenaires/index.html", "logic-puzzle.html", "juego-de-logica.html", "discover.html", "descubrir.html", "comment-jouer.html", "how-to-play.html", "como-jugar.html", "apprendre-constellations.html", "learn-constellations.html", "constellations/index.html", "constellations/en.html", "aviso-legal.html", "politica-privacidad.html", "condiciones-venta.html", "eliminar-cuenta.html", "aprender-constelaciones.html", "constellations/es.html", "manifest-en.webmanifest", "manifest-es.webmanifest", "robots.txt", "sitemap.xml")
 
 
 def runs():
@@ -330,6 +330,7 @@ class Publisher(unittest.TestCase):
             page = self.source / name
             page.parent.mkdir(parents=True, exist_ok=True)
             page.write_text("Reviewed page: " + name)
+        (self.source / "partenaires/index.html").write_bytes((ROOT / "partenaires/index.html").read_bytes())
         (self.source / ".well-known").mkdir()
         self.debug_dal = [{"relation": ["delegate_permission/common.handle_all_urls"],
                            "target": {"namespace": "android_app", "package_name": "fr.nopuna.lumen.debug",
@@ -368,6 +369,9 @@ elif [[ "$endpoint" == *'/constellations?'* ]]; then
 elif [[ "$endpoint" == *'/go/?'* ]]; then
  [[ "${TEST_GO_FORBIDDEN:-0}" != 1 ]] || exit 22
  cat "$HOME/lumen.nopuna.fr/go/index.html"
+elif [[ "$endpoint" == *'/partenaires?'* ]]; then
+ [[ "${TEST_PARTNERS_FORBIDDEN:-0}" != 1 ]] || exit 22
+ cat "$HOME/lumen.nopuna.fr/partenaires/index.html"
 elif [[ "$endpoint" == *'/jeu-de-logique?'* ]]; then
  [[ "${TEST_LOGIC_LANDING_FORBIDDEN:-0}" != 1 ]] || exit 22
  cat "$HOME/lumen.nopuna.fr/jeu-de-logique/index.html"
@@ -433,6 +437,12 @@ fi
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual((self.target / "index.html").read_text(), "original site")
         self.assertFalse((self.target / "constellations").exists())
+
+    def test_partners_unavailable_at_public_route_rolls_back(self):
+        self.env["TEST_PARTNERS_FORBIDDEN"] = "1"
+        self.assertNotEqual(self.publish(self.sha).returncode, 0)
+        self.assertEqual((self.target / "index.html").read_text(), "original site")
+        self.assertFalse((self.target / "partenaires").exists())
 
     def test_logic_landing_unavailable_at_public_route_rolls_back(self):
         self.env["TEST_LOGIC_LANDING_FORBIDDEN"] = "1"
