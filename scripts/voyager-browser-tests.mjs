@@ -1,0 +1,223 @@
+// #1585 « Voyageur céleste » on the real page with a synthetic server: nothing for an account
+// that is not eligible, the screens for the pilot, no write before « Enregistrer », names and
+// ranks untouched, the new grade on the result screen, offline, closing, six languages, phones.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
+
+const { send, evaluate, errors } = await connectBrowser();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const BASE = process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/';
+const SHOTS = process.env.LUMEN_VOYAGER_CAPTURES;
+const OWNER = '00000000-0000-4000-8000-000000158591';
+const solved = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i, 1]));
+const profile = {
+  solved, historyBackup: solved, badges: {}, stars: {}, performances: {}, noHint: {}, canonicalQuestState: {}, xp: 130, shards: 10, skyScore: 10,
+  skyHistoryVersion: 4, walletRevision: 1, daily: { dates: {}, rewards: {} }, challenges: {},
+};
+const at = '2026-12-30T10:00:00Z';
+const voyage = {
+  v: 1, active: true, xp: 130,
+  metrics: { quests: 6, masteredQuests: 2, constellations: 1, adventures: 0, masteredAdventures: 0, masteredChapters: 0, podiums: 2, firstPlaces: 0, duelWins: 2, duelsLaunched: 1, dailyStreak: 7, referrals: 0 },
+  streak: { current: 4 },
+  steps: ['scout-1', 'scout-2', 'scout-3', 'guardian-1', 'guardian-2', 'first_light-1', 'podium-1', 'duelist-1', 'challenger-1', 'daily_watch-1', 'explorer-1'].map((id) => ({ id, at })),
+  fresh: [], look: { guardian: 'fox', frame: 'celestial', halo: 'none', title: null },
+};
+const fixture = (locale, mode, keep) => `
+  if(!${keep})localStorage.clear();localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
+  localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(profile))});localStorage.setItem('lumenCloudOwnerId','${OWNER}');
+  for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
+  Object.defineProperty(navigator,'webdriver',{get:()=>false});
+  window.voyage=${JSON.stringify(voyage)};window.voyageMode=${JSON.stringify(mode)};window.calls=[];
+  const closed={v:1,active:false};
+  const client=()=>({auth:{getSession:async()=>({data:{session:{user:{id:'${OWNER}'}}}}),getUser:async()=>({data:{user:{id:'${OWNER}'}}}),
+    signInAnonymously:async()=>({data:{},error:{message:'off'}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+   rpc:async(name,args)=>{if(name.includes('voyager'))window.calls.push({name,args});
+    if(name==='lumen_voyager'){if(window.voyageMode==='absent')return {error:{code:'PGRST202',message:'none'},status:404};
+     if(window.voyageMode!=='pilot')return {data:closed};const answer=structuredClone(window.voyage);window.voyage.fresh=[];return {data:answer}}
+    if(name==='lumen_voyager_equip'){if(window.equipFails)return {error:{code:'XX000',message:'down'}};
+     window.voyage.look={guardian:args.p_guardian,frame:args.p_frame,halo:args.p_halo,title:args.p_title};return {data:window.voyage.look}}
+    if(name==='lumen_voyager_looks')return {data:args.p_nicknames.includes('alice')?[{nickname:'Alice',guardian:'owl',frame:'podium',halo:'soft',grade:'astronomer-1',title:null}]:[]};
+    if(name==='lumen_voyager_invite')return {data:'abcdef012345'};
+    if(name==='lumen_get_profile')return {data:[{nickname:'Pilote <b>'}]};
+    if(name==='lumen_ranking_account')return {data:{nickname:'Pilote <b>',nicknameRequired:false,withdrawn:false,participating:true}};
+    if(name==='lumen_get_commerce_config')return {data:{}};if(name==='lumen_get_commerce_state')return {data:{premium:{active:false}}};
+    if(name==='lumen_get_internal_capabilities')return {data:[]};if(name==='lumen_ux_v2_public')return {data:true};if(name==='lumen_ux_v2_access')return {data:true};
+    if(name==='lumen_restore_profile')return {data:JSON.parse(localStorage.getItem('lumenProgressV1'))};if(name==='lumen_get_progress')return {data:Array.from({length:12},(_,i)=>({puzzle_id:i+1}))};
+    if(name==='lumen_get_engagement')return {data:[{rewarded_days:{}}]};if(name==='lumen_cas_profile')return {data:true};
+    if(/command_version$/.test(name))return {error:{code:'PGRST202'},status:404};return {data:[]}}});
+  Object.defineProperty(window,'supabase',{configurable:true,get:()=>({createClient:client}),set:()=>{}});`;
+async function wait(expression, what = expression) {
+  for (let i = 0; i < 120; i++) {
+    if (await evaluate(expression).catch(() => false)) return;
+    await sleep(50);
+  }
+  throw Error('Timed out: ' + what + ' ' + JSON.stringify(errors));
+}
+async function open({ width = 390, height = 844, locale = 'fr', mode = 'pilot', keep = false } = {}) {
+  await send('Emulation.setDeviceMetricsOverride', { width, height, mobile: width < 700, deviceScaleFactor: 1 });
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: fixture(locale, mode, keep) });
+  await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  await wait("window.calls.some(c=>c.name==='lumen_voyager')", 'eligibility asked');
+  await sleep(500);
+  await acknowledgeLearningMilestones(evaluate).catch(() => {});
+}
+const click = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+const act = (what) => click(`#voyagerModal [data-voyager-do="${what}"]`);
+const has = (selector) => evaluate(`!!document.querySelector(${JSON.stringify(selector)})`);
+const textOf = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent??''`);
+const count = (name) => evaluate(`window.calls.filter(c=>c.name===${JSON.stringify(name)}).length`);
+const menu = () => click('#mobileAccount');
+const results = [];
+async function shot(name) {
+  if (!SHOTS) return;
+  await sleep(250);
+  const { data } = await send('Page.captureScreenshot', { format: 'png' });
+  fs.mkdirSync(SHOTS, { recursive: true });
+  fs.writeFileSync(SHOTS + '/' + name + '.png', Buffer.from(data, 'base64'));
+}
+// Nothing wider than the screen, every button reachable by a finger and named.
+const layout = (root) => evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(root)}),w=innerWidth;
+  const shown=[...r.querySelectorAll('button')].filter(b=>b.getClientRects().length);
+  return {page:document.documentElement.scrollWidth<=w,wide:[...r.querySelectorAll('*')].filter(n=>{const b=n.getBoundingClientRect();return b.width&&(b.right>w+1||b.left<-1)}).length,
+   small:shown.filter(b=>b.getBoundingClientRect().height<39.5).map(b=>b.textContent),unnamed:shown.filter(b=>!(b.textContent.trim()||b.getAttribute('aria-label'))).length,
+   raw:/voyager\\.|\\{[a-z]+\\}|undefined|NaN/.test(r.textContent)}})()`);
+const fine = { page: true, wide: 0, small: [], unnamed: 0, raw: false };
+
+try {
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', { urls: ['*supabase*'] });
+
+  // Another account, and a server without the migration: no element, no file, no other call.
+  for (const mode of ['off', 'absent']) {
+    await open({ mode });
+    await menu();
+    await sleep(300);
+    const state = await evaluate(`({nodes:document.querySelectorAll('[id^=voyager],[class*=voyager],[data-voyager]').length,
+      files:performance.getEntriesByType('resource').filter(r=>/voyager-view|voyager-avatar|voyager\\.css/.test(r.name)).length,names:[...new Set(window.calls.map(c=>c.name))],reads:window.calls.length})`);
+    assert.deepEqual(state, { nodes: 0, files: 0, names: ['lumen_voyager'], reads: 1 }, mode);
+  }
+  results.push('closed');
+
+  for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1440, 900]]) {
+    await open({ width, height });
+    await wait("!!document.querySelector('#voyagerCard .voyager-avatar')", 'card');
+    await menu();
+    await shot('space-' + width);
+    assert.deepEqual(await layout('#voyagerCard'), fine, 'card ' + width);
+    await click('#voyagerCard [data-voyager-do=grades]');
+    for (const what of ['grades', 'titles', 'title:duelist', 'avatar']) {
+      if (what !== 'grades') {
+        if (what === 'title:duelist') await act(what);
+        else {
+          await act('close');
+          await menu();
+          await click(`#voyagerCard [data-voyager-do="${what}"]`);
+        }
+      }
+      await shot(what.replace(':', '-') + '-' + width);
+      assert.deepEqual(await layout('#voyagerModal'), fine, what + ' ' + width);
+    }
+    await act('close');
+  }
+  results.push('layout');
+
+  await open();
+  await wait("!!document.querySelector('#voyagerCard')");
+  await menu();
+  assert.match(await textOf('#voyagerCard'), /Pilote <b>.*Gardien II.*130 XP.*Prochain niveau : Gardien III.*6 \/ 7 quêtes réussies.*4 jours · meilleure : 7/s);
+  await click('#voyagerCard [data-voyager-do=grades]');
+  assert.equal(await evaluate("document.getElementById('mobileAuthPopover').hidden&&document.activeElement.id==='voyagerTitle'"), true, 'focus enters');
+  assert.match(await textOf('#voyagerModal [aria-current=step]'), /Gardien.*Actuel/);
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  assert.equal(await evaluate("document.getElementById('voyagerModal').hidden&&document.activeElement.id==='mobileAccount'"), true, 'Escape gives the focus back');
+
+  // Avatar: a locked item cannot be chosen, nothing is sent before saving, a failure keeps the last one.
+  await menu();
+  await click('#voyagerCard [data-voyager-do=avatar]');
+  assert.equal(await evaluate(`document.querySelector('[data-voyager-do="item:owl"]').disabled`), true, 'locked');
+  await act('item:glow');
+  await act('slot:frame');
+  await act('item:podium');
+  assert.equal(await count('lumen_voyager_equip'), 0, 'a preview is not sent');
+  await evaluate('window.equipFails=true');
+  await act('save');
+  await wait("/n’a pas pu/.test(document.querySelector('.voyager-status').textContent)", 'failure said');
+  assert.equal(await evaluate(`JSON.parse(localStorage.getItem('lumenVoyagerV1')).data.look.guardian`), 'fox', 'last saved kept');
+  await evaluate('window.equipFails=false');
+  await act('save');
+  await wait("/Enregistré/.test(document.querySelector('.voyager-status').textContent)", 'saved');
+  assert.deepEqual(await evaluate('window.voyage.look'), { guardian: 'glow', frame: 'podium', halo: 'none', title: null });
+  await act('close');
+  await menu();
+  await click('#voyagerCard [data-voyager-do=titles]');
+  await act('title:duelist');
+  await act('wear:duelist');
+  await wait("window.voyage.look.title==='duelist'&&/Retirer/.test(document.querySelector('#voyagerModal').textContent)", 'title worn');
+  // Offline: read only, and said.
+  await evaluate("Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false});dispatchEvent(new Event('offline'))");
+  assert.match(await textOf('.voyager-status'), /Hors ligne/);
+  assert.equal(await evaluate(`document.querySelector('[data-voyager-do="wear:duelist"]').disabled`), true, 'no change offline');
+  await evaluate("delete navigator.onLine;dispatchEvent(new Event('online'))");
+  await act('close');
+  results.push('avatar');
+
+  // Rankings: same rows, ranks, values and order; my avatar and the one the server gave.
+  await evaluate(`(async()=>{const {createPodium,createRankRow}=await import('/src/ui/podium.js');
+    const rows=[{position:1,place:1,nickname:'Alice',value:'0:41'},{position:2,place:2,nickname:'Pilote',value:'0:52',mine:true},{position:3,place:3,nickname:'Zoé',value:'1:03'}];
+    const host=document.createElement('div');host.id='probe';host.style.cssText='position:fixed;inset:60px 8px auto;z-index:3000;background:#0b1730;padding:60px 6px 6px';
+    const list=document.createElement('ol');list.append(...[...rows,{place:4,nickname:'Un très très long pseudo qui déborde',value:'1:10'}].map(r=>createRankRow(document,r)));host.append(createPodium(document,rows),list);
+    const facts=()=>[...host.querySelectorAll('li')].map(li=>[li.querySelector('.lumen-medal-rank,.lumen-rank').textContent,li.querySelector('.lumen-value,.lumen-rank-value').textContent]);
+    const before=JSON.stringify(facts());document.body.append(host);await new Promise(r=>setTimeout(r,900));
+    const inside=[...host.querySelectorAll('.lumen-rank-value,.lumen-value')].every(n=>{const b=n.getBoundingClientRect();return b.right<=innerWidth&&b.width>10});
+    return {same:before===JSON.stringify(facts()),inside,avatars:host.querySelectorAll('.voyager-avatar').length,grades:[...host.querySelectorAll('.voyager-rank-grade')].map(n=>n.textContent)};})().then(r=>{window.ranking=r})`);
+  await wait('!!window.ranking');
+  const ranking = await evaluate('window.ranking');
+  assert.deepEqual(ranking, { same: true, inside: true, avatars: 4, grades: ['Gardien II', 'Astronome I', 'Astronome I', 'Gardien II'] });
+  await shot('ranking-390');
+  const asked = await count('lumen_voyager_looks');
+  await evaluate("document.getElementById('probe').append(document.createElement('p'))");
+  await sleep(500);
+  assert.equal(await count('lumen_voyager_looks'), asked, 'one grouped read, then the memory');
+  await evaluate("document.getElementById('probe').remove()");
+  results.push('ranking');
+
+  // A win: one line in the result, once, then never again.
+  await evaluate(`(()=>{window.voyage.steps.push({id:'guardian-3',at:'${at}'});window.voyage.fresh=['guardian-3'];window.voyage.metrics.quests=7;
+    const r=document.getElementById('skyReveal');r.hidden=false;document.getElementById('skyRevealResults').hidden=false;r.dispatchEvent(new CustomEvent('lumen:celebration-end'))})()`);
+  await wait("!!document.getElementById('voyagerNews')", 'new grade');
+  assert.match(await textOf('#voyagerNews'), /Nouveau grade.*Tu deviens Gardien III !.*Cadre étoilé/);
+  await shot('news-390');
+  assert.equal(await has('#voyagerModal:not([hidden])'), false, 'no dialog opens by itself');
+  await evaluate("document.getElementById('skyReveal').hidden=true");
+  await wait("!document.getElementById('voyagerNews')");
+  await evaluate(`(()=>{const r=document.getElementById('skyReveal');r.hidden=false;r.dispatchEvent(new CustomEvent('lumen:celebration-end'))})()`);
+  await sleep(400);
+  assert.equal(await has('#voyagerNews'), false, 'announced once');
+  // The cockpit closes the pilot: everything leaves at the next answer.
+  await evaluate(`window.voyageMode='off';document.getElementById('skyReveal').dispatchEvent(new CustomEvent('lumen:celebration-end'))`);
+  await wait("!document.querySelector('#voyagerCard,#voyagerModal,.voyager-avatar,link[data-voyager]')", 'closed');
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('#mobileAccount>svg')).display!=='none'"), true, 'the former icon is back');
+  results.push('win');
+
+  for (const locale of ['en', 'es', 'de', 'it', 'pt']) {
+    await open({ width: 320, height: 568, locale });
+    await wait("!!document.querySelector('#voyagerCard')");
+    await menu();
+    assert.deepEqual(await layout('#voyagerCard'), fine, locale);
+    await shot('space-' + locale);
+    await click('#voyagerCard [data-voyager-do=grades]');
+    assert.deepEqual(await layout('#voyagerModal'), fine, 'grades ' + locale);
+    await shot('grades-' + locale);
+  }
+  results.push('languages');
+  assert.deepEqual(errors, []);
+  const output = process.argv[2];
+  if (output) fs.writeFileSync(output, JSON.stringify({ results }, null, 2) + '\n');
+  console.log('voyager browser: ' + results.join(', '));
+} finally {
+  await send('Browser.close').catch(() => {});
+}

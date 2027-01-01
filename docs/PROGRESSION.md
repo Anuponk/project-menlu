@@ -480,3 +480,9 @@ vaut une unité, comme un badge éligible obtenu. Le pourcentage est la part
 obtenue sur l'ensemble des quêtes et badges possibles ; il est arrondi à
 l'entier inférieur et 100 % exige l'ensemble. Le compteur de quêtes reste
 distinct : toutes les quêtes peuvent être terminées sans maîtrise complète.
+
+## Voyage céleste : grades et distinctions (#1585)
+
+Les grades (Éclaireur à Maître du ciel) et les distinctions se lisent dans les preuves ci-dessus :
+ils n'ajoutent ni XP, ni badge, ni monnaie, et un niveau obtenu reste acquis même si un chapitre
+s'allonge. Livrés éteints. Paliers, règles et arbitrages : [CELESTIAL_VOYAGER_1585](CELESTIAL_VOYAGER_1585.md).

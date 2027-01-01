@@ -61,7 +61,7 @@ menuHeader.insertBefore=function(node,before){assert.equal(before,authNodes.get(
 sessionAction.parentElement=menuHeader;
 const menuContext=vm.createContext({t:createTranslator().t,v2Shell:{active:()=>true},document:{getElementById:id=>authNodes.get(id),querySelector:selector=>{assert.equal(selector,'#mySpaceAccount .my-space-body');return accountBody}},sessionStorage:{getItem:k=>recoveryState.get(k)??null,removeItem:k=>recoveryState.delete(k)},
  gameplayDomainState,qaActive:false,cloudHydrationGeneration:0,canonicalRecoveryContext:null,
- syncAdministrationMenu(){},lumenUser:null,lumenSupabase:{},authSessionPending:true,canonicalOutboxNotice:null,cloudProfileReady:false,cloudProfileFailure:null,lumenNickname:'',cloudProfileBusy:false,cloudProfileDirty:false,navigator:{onLine:true}});
+ syncAdministrationMenu(){},voyager:null,lumenUser:null,lumenSupabase:{},authSessionPending:true,canonicalOutboxNotice:null,cloudProfileReady:false,cloudProfileFailure:null,lumenNickname:'',cloudProfileBusy:false,cloudProfileDirty:false,navigator:{onLine:true}});
 vm.runInContext(functionSource(ui,'cloudReconciliationMessage'),menuContext);
 vm.runInContext(functionSource(ui,'gameplaySyncState'),menuContext);
 menuContext.updateAccountSwitchHold=()=>{};

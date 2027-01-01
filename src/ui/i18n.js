@@ -38,8 +38,10 @@ import frAdminActivity from './locales/fr/admin-activity.js';
 import enAdmin from './locales/en/admin.js';
 import enAdminActivity from './locales/en/admin-activity.js';
 import frCircles from './locales/fr/circles.js';
+import frVoyager from './locales/fr/voyager.js';
 import frPlay from './locales/fr/play.js';
 import enCircles from './locales/en/circles.js';
+import enVoyager from './locales/en/voyager.js';
 import enPlay from './locales/en/play.js';
 
 import frConstellations from './locales/fr/constellations.js';
@@ -66,6 +68,7 @@ import esDuel from './locales/es/duel.js';
 import esAdmin from './locales/es/admin.js';
 import esAdminActivity from './locales/es/admin-activity.js';
 import esCircles from './locales/es/circles.js';
+import esVoyager from './locales/es/voyager.js';
 import esPlay from './locales/es/play.js';
 import esConstellations from './locales/es/constellations.js';
 import onDemandNames from './locales/on-demand.js';
@@ -81,9 +84,9 @@ const PREFERENCE_KEY = 'lumen.locale';
 export const ACCOUNT_LOCALE_FIELD = 'lumen_locale';
 
 export const locales = Object.freeze({
-  fr: Object.freeze({ nativeName: 'Français', enabled: true, fallback: null, messages: Object.freeze({ ...frPrivacy, ...frDaily, ...frResults, ...frBoard, ...frLogicLanding, ...frWelcome, ...frLearning, ...frPwaWelcome, ...frSocial, ...frDuel, ...frAdmin, ...frAdminActivity, ...frCircles, ...frPlay, ...frHints, ...frConstellations, ...frMap, ...frStore, ...frStatus, ...frAccountFlow, ...frSky, ...frShell, ...expansionMessages(expansion, 'fr', frSky) }) }),
-  en: Object.freeze({ nativeName: 'English', enabled: true, fallback: 'fr', messages: Object.freeze({ ...enPrivacy, ...enDaily, ...enResults, ...enBoard, ...enLogicLanding, ...enWelcome, ...enLearning, ...enPwaWelcome, ...enSocial, ...enDuel, ...enAdmin, ...enAdminActivity, ...enCircles, ...enPlay, ...enHints, ...enConstellations, ...enMap, ...enStore, ...enStatus, ...enAccountFlow, ...enSky, ...enShell, ...expansionMessages(expansion, 'en', enSky) }) }),
-  es: Object.freeze({ nativeName: 'Español', enabled: true, fallback: 'fr', messages: Object.freeze({ ...esPrivacy, ...esDaily, ...esResults, ...esBoard, ...esLogicLanding, ...esWelcome, ...esLearning, ...esPwaWelcome, ...esSocial, ...esDuel, ...esAdmin, ...esAdminActivity, ...esCircles, ...esPlay, ...esHints, ...esConstellations, ...esMap, ...esStore, ...esStatus, ...esAccountFlow, ...esSky, ...esShell, ...expansionMessages(expansion, 'es', esSky) }) }),
+  fr: Object.freeze({ nativeName: 'Français', enabled: true, fallback: null, messages: Object.freeze({ ...frPrivacy, ...frDaily, ...frResults, ...frBoard, ...frLogicLanding, ...frWelcome, ...frLearning, ...frPwaWelcome, ...frSocial, ...frDuel, ...frAdmin, ...frAdminActivity, ...frCircles, ...frVoyager, ...frPlay, ...frHints, ...frConstellations, ...frMap, ...frStore, ...frStatus, ...frAccountFlow, ...frSky, ...frShell, ...expansionMessages(expansion, 'fr', frSky) }) }),
+  en: Object.freeze({ nativeName: 'English', enabled: true, fallback: 'fr', messages: Object.freeze({ ...enPrivacy, ...enDaily, ...enResults, ...enBoard, ...enLogicLanding, ...enWelcome, ...enLearning, ...enPwaWelcome, ...enSocial, ...enDuel, ...enAdmin, ...enAdminActivity, ...enCircles, ...enVoyager, ...enPlay, ...enHints, ...enConstellations, ...enMap, ...enStore, ...enStatus, ...enAccountFlow, ...enSky, ...enShell, ...expansionMessages(expansion, 'en', enSky) }) }),
+  es: Object.freeze({ nativeName: 'Español', enabled: true, fallback: 'fr', messages: Object.freeze({ ...esPrivacy, ...esDaily, ...esResults, ...esBoard, ...esLogicLanding, ...esWelcome, ...esLearning, ...esPwaWelcome, ...esSocial, ...esDuel, ...esAdmin, ...esAdminActivity, ...esCircles, ...esVoyager, ...esPlay, ...esHints, ...esConstellations, ...esMap, ...esStore, ...esStatus, ...esAccountFlow, ...esSky, ...esShell, ...expansionMessages(expansion, 'es', esSky) }) }),
 });
 
 // #1571: German, Italian and Brazilian Portuguese (#1530) are published and loaded on demand:

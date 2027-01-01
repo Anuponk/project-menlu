@@ -410,6 +410,8 @@ Rollback control (#1462, [contract](../DAILY_RELEASE_1498.md)): `scripts/release
 
 Emergency pauses (#1458, [contract](../MODULE_PAUSES_1458.md)): `src/persistence/module-pauses.js` answers the calls of a paused module without network (both Supabase clients of `game-screen.js` are guarded); `src/admin/operations.js` shows and commands them; migration `20261229090000_module_pauses_1458.sql`.
 
+« Voyageur céleste » (#1585 to #1590, [contract](../CELESTIAL_VOYAGER_1585.md)): `src/ui/voyager-entry.js` is the only part every player downloads; `src/persistence/voyager.js` (eligibility, memory, equipped look, appearances of names), `src/campaign/voyager-catalogue.js` (levels, titles, items; same rows as the migration), then for an eligible account `src/ui/voyager-view.js`, `voyager-avatar.js` and `voyager.css`. `src/acquisition/invite-code.js` keeps a personal invitation on the `/go/` page. Cockpit: `src/admin/voyager.js` (« Versions & exploitation »). Migration `20270101100000_celestial_voyager_1585.sql`.
+
 State of the service (#1461, #1463, [contract](../SERVICE_LOAD_1463.md)): `src/persistence/service-load.js` observes the essential calls and bounds the secondary reads of both Supabase clients.
 
 Step-by-step activation of a risky function (#1467, [contract](../PROGRESSIVE_ACTIVATION_1467.md)): `lumen_commands.feature_active()`, `set_feature_stage()`, `feature_report()`. No caller yet.

@@ -11,7 +11,7 @@ import {createSocialPushClient,setupSocialPushSettings,createInboxSeenMarker} fr
 import {setupNotificationSettings} from './notification-settings.js';
 import {createAdventurePodiumClient} from './adventure-podium-notifications.js';
 import {setupAppUpdates} from './app-updates.js';
-import {createShareDialog,discoveryUrl,friendsShareUrlFor,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
+import {createShareDialog,discoveryUrl,friendsShareUrlFor,inviteShareUrlFor,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
 import {createCircleClient,setupCircles,readCircleToken,privateCirclesEnabled} from './circles.js';
 import {createQuotaLedger,constellationOrdinals,activationReached,attemptQuotaKind,quotaDecision,quotasApply} from '../campaign/premium-quota.js';
 import {createCommerceClient,premiumSurfaceVisible} from '../persistence/commerce.js';
@@ -27,6 +27,7 @@ import {createChallengeInvite,createChallengeInviteMemory,challengeInviteMoment,
 import {commitQuestCommand as commitGuestQuestCommand} from '../persistence/quest-command.js';
 import {createPremiumStats} from './premium-stats.js';
 import {createSevenDays} from './seven-days.js';
+import {createVoyagerEntry} from './voyager-entry.js';
 import {consumeInstallRequest,installationChannel,PLAY_STORE_URL,requestedInstallCopy,installGuestWarning} from './install-request.js';
 import {pwaFirstOpenEligible,createPwaFirstOpen} from './pwa-first-open.js';
 import {readNativeAuthLinkResult,scrubNativeAuthLinkError,authLinkMessage} from '../persistence/auth-link-result.js';
@@ -1640,6 +1641,7 @@ const acquisition=createAttributionSender({storage:localStorage,optedOut:()=>aud
 async function sendAcquisition(){
  if(qaActive||authSessionPending||!lumenSupabase)return;
  await acquisition.send(lumenUser?lumenSupabase:(await guestMeasureSession())?.client);
+ if(voyager?.invited())await voyager.sendInvite(lumenUser?lumenSupabase:(await guestMeasureSession())?.client);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')void sendAcquisition().catch(()=>{})});
 const signupFunnel=createSignupFunnel({optedOut:()=>audienceOptedOut(),session:guestMeasureSession,
@@ -2075,7 +2077,7 @@ function renderMobileAuthCopy(){
  return pendingNotice;
 }
 function syncMobileAuthUI(){
- syncAdministrationMenu();
+ syncAdministrationMenu();voyager?.sync();
  const status=document.getElementById("mobileAuthStatus"),action=document.getElementById("mobileAuthAction"),icon=document.getElementById("mobileAccount");
  if(!status||!action||!icon)return;
  // The SDK may still be restoring or refreshing the saved session on launch.
@@ -2631,7 +2633,7 @@ function setupMobileAuth(){
  for(const id of ['accountSwitchHold','skyReveal','successOverlay','endgameOverlay','accountOptin','abandonConfirm']){
   const overlay=document.getElementById(id);if(overlay)uxOverlays.observe(overlay,{attributes:true,attributeFilter:['hidden','class']});
  }
- account.onclick=(e)=>{e.stopPropagation();const d=document.getElementById("dailyInfoPopover");if(d)d.hidden=true;menu.hidden=!menu.hidden;account.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden){void nativeUpdate?.refresh();if(v2Shell.active())for(const section of menu.querySelectorAll("details.my-space-section[open]"))section.open=false;dailyPushSettings?.accountOpened();socialPushSettings?.accountOpened();void myReports?.check()}};
+ account.onclick=(e)=>{e.stopPropagation();const d=document.getElementById("dailyInfoPopover");if(d)d.hidden=true;menu.hidden=!menu.hidden;account.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden){void nativeUpdate?.refresh();if(v2Shell.active())for(const section of menu.querySelectorAll("details.my-space-section[open]"))section.open=false;dailyPushSettings?.accountOpened();socialPushSettings?.accountOpened();void myReports?.check();void voyager?.opened()}};
  menu.onclick=(e)=>{if(e.target.closest("[data-closes-menu]")){menu.hidden=true;account.setAttribute("aria-expanded","false")}e.stopPropagation()};
  // #959: Escape closes Mon espace (after any open tip) and returns focus to its button.
  menu.addEventListener("keydown",e=>{if(e.key!=="Escape"||menu.hidden)return;menu.hidden=true;account.setAttribute("aria-expanded","false");account.focus()});
@@ -2827,7 +2829,8 @@ async function maybeOfferInstall(){
 
 async function installLumen(){const box=document.getElementById("installOptin"),ios=safariInstall;if(ios&&!lumenInstallPrompt){box.hidden=true;localStorage.setItem(qaKey("lumenInstallLater"),String(Date.now()));return}if(!lumenInstallPrompt){box.hidden=true;return}const p=lumenInstallPrompt;lumenInstallPrompt=null;await p.prompt();const choice=await p.userChoice;trackLumenEvent("pwa_install_choice",null,{outcome:choice.outcome,qa:qaActive});box.hidden=true;if(choice.outcome==="dismissed")localStorage.setItem(qaKey("lumenInstallLater"),String(Date.now()))}
 const lumenShare=createShareDialog(document,navigator,t,{locale:contentLocale,hold:()=>menuPause.hold()});
-function shareLumen(origin){void trackInviteClick();void lumenShare.invite(origin)}
+// #1589: an eligible account shares its personal link; everybody else the same link as before.
+async function shareLumen(origin){void trackInviteClick();const link=await voyager?.link(inviteShareUrlFor);void lumenShare.invite(origin,link?{link}:{})}
 // Bound once for every mode (guest, signed in, QA); the social entry reuses it.
 // #1115: the V2 Mon espace row closes its menu on tap; its fallback dialog is anchored
 // to the still visible Mon espace button, which also gets the focus back.
@@ -4152,7 +4155,7 @@ const rankingView=createRankingView({client:rankingClient,getContext:rankingCont
  // #1371: a guest's « withdrawn » board may be a merge into an account in another browser.
  mergedElsewhere:owner=>rankingContext().guest&&guestRanking?guestRanking.mergedElsewhere(owner):false});
 // #974: the only general ranking exposed is the adventure ranking.
-let groupRanking=null,premiumStats=null,sevenDays=null;
+let groupRanking=null,premiumStats=null,sevenDays=null,voyager=null;
 // #1569: a guest opens the full ranking of the quest it just won, as an account does.
 function questBoardArgs(quest){return {p_kind:'quest',p_id:quest.id,p_grid_revision:quest.gridRevision??0,p_scope:'general'}}
 function openQuestRanking(quest,origin){
@@ -4413,7 +4416,7 @@ function renderAudienceChoice(){
 }
 {const input=document.getElementById('audienceMeasure');if(input)input.onchange=()=>{
  setAudienceOptOut(!input.checked);
- if(!input.checked){screenJournal.forget();guestJourney.forget();acquisition.forget()}
+ if(!input.checked){screenJournal.forget();guestJourney.forget();acquisition.forget();voyager?.forgetInvite()}
  renderAudienceChoice();
 };renderAudienceChoice()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){void journal().flush();void screenJournal.flush()}});
@@ -8395,7 +8398,11 @@ async function bootGame(){
 v2Shell.apply(true);setupV2MySpace(document,t);
 sevenDays=createSevenDays({document,section:document.getElementById('mySpaceSevenDays'),t,owner:()=>lumenUser?.id,
  rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:new Error('cloud_unavailable')})});
-document.addEventListener('lumen:profile-ready',()=>sevenDays.account(lumenUser?.id||null));v2Play?.apply(true);
+// #1585: « Voyageur céleste », closed unless the server says this account is eligible.
+voyager=createVoyagerEntry({document,storage:qaActive||previewDay?null:localStorage,owner:()=>lumenUser?.id||null,
+ rpc:(name,args)=>lumenSupabase.rpc(name,args),t,locale:contentLocale,nickname:()=>lumenNickname,hold:()=>menuPause.hold(),
+ invite:shareLumen,optedOut:()=>audienceOptedOut(),allowed:()=>!!lumenUser&&!!lumenSupabase&&!qaActive&&!previewDay&&!automatedBrowser()});
+document.addEventListener('lumen:profile-ready',()=>{sevenDays.account(lumenUser?.id||null);void voyager.account()});v2Play?.apply(true);
 const gameBoot=bootGame();
 // Never delay dated links, offline play or teaching on the interface choice.
 void gameBoot.then(()=>{uxEntryReady=true;queueUxVariant()});
