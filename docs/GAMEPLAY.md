@@ -1,5 +1,13 @@
 # Gameplay and UX specification
 
+
+## Flash challenge time (#1584)
+
+A Flash challenge (« Défi Éclair ») allows half of the grid's reference time, rounded to 5 s, between 60 and
+120 s (55 s for quests 6 and 34, the time the server stores). Finishing exactly on the limit wins. Each new
+attempt carries `flashRule: 1`; an attempt begun before this rule has none and keeps the time it announced.
+See [PROGRESSION](PROGRESSION.md) for the server side.
+
 ## Official attempt time and victory (#638, #652)
 
 The visible campaign clock is real elapsed time plus 5 seconds per Verify,

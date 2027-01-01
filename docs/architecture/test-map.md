@@ -93,6 +93,8 @@ hidden players not counted, target setting, stop, day never above ten lines, pod
 #1580: `fixtures/companions-podium-1580.sql` (0 to 11 players, ties, slow third, withdrawal, official board
 unchanged) and `companions-tests.mjs` (same row as a player, ten lines, line numbers over the pages).
 Test guests #1582: `fixtures/guest-test-journeys-1582.sql` (both markers, signed up or not, five readings).
+Flash challenges #1584: `flash-challenge-tests.mjs` (whole catalogue, exact limit, attempt begun before the rule).
+Save notice: `sync-notice-tests.mjs` (never on the game screen unless the win is unprotected).
 
 Reinstalled app #1544: `daily-push-ui-tests.mjs` (Android on / browser denied, late answer, retry,
 request finished once) and `social-push-tests.mjs` (lost friends' registration restored once, never

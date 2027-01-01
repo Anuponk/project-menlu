@@ -1,5 +1,6 @@
 export const ATTEMPT_STATES=Object.freeze({READY:"READY",RUNNING:"RUNNING",PAUSED:"PAUSED",COMPLETED:"COMPLETED",ABANDONED:"ABANDONED"});
 import {rankedTime} from '../campaign/ranking.js';
+import {FLASH_RULE} from '../campaign/flash-challenge.js';
 const STORAGE_KEY="lumenActiveAttemptV1";
 
 function newId(){
@@ -45,7 +46,7 @@ export function createAttemptEngine({storage=globalThis.localStorage,now=()=>Dat
    displaced=open(previous)?previous:null;}
   persistReady=persistBeforeStart;
   // #851: one run identity per attempt; a grid reset never opens a new run.
-  attempt={attemptId:(questResetRevision?'qr'+questResetRevision+'.':'')+(gridRevision>1?'gv'+gridRevision+'.':'')+newId(),questId,mode,rankingVersion:1,...(gridRevision?{gridRevision}:{}),...(questResetRevision?{questResetRevision}:{}),...(mode==='challenge'?{}:{runSegment:0}),state:ATTEMPT_STATES.READY,startedAt:null,activeDuration:mode==='challenge'?Math.max(0,Number(activeDuration)||0):0,lastActiveAt:null,assistanceUsed:false,mistakeCommitted:false,wrongGuardianPending:null,resetCount:0,qualifying:!!qualifying,challengeId,board:cloneBoard(board),createdAt:now(),updatedAt:now()};activeSince=null;emit();return snapshot()
+  attempt={attemptId:(questResetRevision?'qr'+questResetRevision+'.':'')+(gridRevision>1?'gv'+gridRevision+'.':'')+newId(),questId,mode,rankingVersion:1,...(mode==='challenge'?{}:{flashRule:FLASH_RULE}),...(gridRevision?{gridRevision}:{}),...(questResetRevision?{questResetRevision}:{}),...(mode==='challenge'?{}:{runSegment:0}),state:ATTEMPT_STATES.READY,startedAt:null,activeDuration:mode==='challenge'?Math.max(0,Number(activeDuration)||0):0,lastActiveAt:null,assistanceUsed:false,mistakeCommitted:false,wrongGuardianPending:null,resetCount:0,qualifying:!!qualifying,challengeId,board:cloneBoard(board),createdAt:now(),updatedAt:now()};activeSince=null;emit();return snapshot()
  }
  // #888: a challenge attempt belongs to exactly one challenge; another one on the
  // same quest never inherits its board or clock.

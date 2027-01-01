@@ -36,6 +36,7 @@ import {DIFFICULTY_LABELS,qualifyDifficulty} from "../campaign/difficulty.js";
 import {readQuestView} from "../campaign/quest-view.js";
 import {QUEST_MILESTONES,questLearningRules,questPerformanceRecord,questBadgeQualification} from "../campaign/quest-rules.js";
 import {questRewardDefinition} from "../campaign/quest-rewards.js";
+import {playedBonus} from "../campaign/flash-challenge.js";
 import {applyQuestVictory} from "../campaign/quest-victory.js";
 import {inheritsQuestRecord,questRecordLabel,questRecordTime,renderRecordResult} from './personal-records.js';
 import {questReviewModel} from './quest-review.js';
@@ -493,17 +494,21 @@ const syncPresentation=createSyncPresentation({onChange:view=>{
 }});
 function renderSyncStatus(view,{announce=true}={}){
  let status=document.getElementById('cloudSyncStatus');
- if(!status){status=document.createElement('div');status.id='cloudSyncStatus';status.className='cloud-sync-status';(document.getElementById('authSessionControls')?.parentElement||document.body).append(status)}
- status.hidden=view.status==='confirmed';
+ if(!status){status=document.createElement('div');status.id='cloudSyncStatus';status.className='cloud-sync-status'}
+ // A win kept on the device is not the player's problem while playing: « Mon espace » says it
+ // (its button shows a dot) and the app retries alone. Only an unprotected win stays on screen.
+ const critical=view.status==='critical',space=document.getElementById('mobileAuthPopover');
+ const host=!critical&&space||document.getElementById('authSessionControls')?.parentElement||document.body;
+ if(status.parentElement!==host){if(host===space)host.insertBefore(status,document.getElementById('retryAccountSync')?.nextSibling??null);else host.append(status)}
+ status.hidden=view.status==='confirmed'||view.status==='pending';
  if(status.hidden){status.replaceChildren();delete status.dataset.message;return}
  status.setAttribute('role',view.alert?'alert':'status');
- const copy=view.status==='critical'?t('sync.unprotected'):view.status==='persistent'?t('sync.checkSave'):t('sync.pending');
+ const copy=critical?t('sync.unprotected'):t('sync.checkSave');
  if(status.dataset.message===copy)return;status.dataset.message=copy;status.replaceChildren(document.createTextNode(copy));
- if(view.status==='critical'||view.status==='persistent'){
-  const retry=document.createElement('button');retry.textContent=t('app.retry');retry.onclick=()=>retryAccountCloudSync();status.append(' ',retry);
-  const exportButton=document.createElement('button');exportButton.textContent=t('sync.exportSave');exportButton.onclick=()=>exportLumenRecoveryBundle().catch(()=>{});status.append(' ',exportButton);
-  status.append(' ',reportProblemButton('sync_'+view.status,'sync'));
- }
+ // « Mon espace » already has its own retry button next to this message.
+ if(critical){const retry=document.createElement('button');retry.textContent=t('app.retry');retry.onclick=()=>retryAccountCloudSync();status.append(' ',retry)}
+ const exportButton=document.createElement('button');exportButton.textContent=t('sync.exportSave');exportButton.onclick=()=>exportLumenRecoveryBundle().catch(()=>{});status.append(' ',exportButton);
+ status.append(' ',reportProblemButton('sync_'+view.status,'sync'));
  if(announce&&view.alert&&view.status==='persistent')queueMicrotask(()=>syncPresentation.announced());
 }
 function presentPendingVictory(questId,operationId){
@@ -4284,7 +4289,14 @@ new MutationObserver(()=>rankingView.mount()).observe(document.getElementById('s
 function attemptMode(){return socialChallenge?"challenge":replayMode?"replay":"campaign"}
 function activeQuest(){return canonicalActiveQuest??canonicalQuestForLegacy(levelIndex)}
 function activeQuestOrdinal(){return activeQuest().ordinal}
-function activeBonusChallenge(){return socialChallenge?null:questRewardDefinition(activeQuest()).bonus}
+function activeBonusChallenge(){
+ if(socialChallenge)return null;
+ const quest=activeQuest(),bonus=questRewardDefinition(quest).bonus;
+ if(bonus?.type!==1)return bonus;
+ // #1584: the time really allowed; an attempt of another quest says nothing about this one.
+ const attempt=attemptEngine.snapshot();
+ return playedBonus(quest,bonus,attempt&&attempt.questId===(canonicalActiveQuest?.id??levelIndex+1)?attempt:null);
+}
 function hintUsedInAttempt(){const a=attemptEngine.snapshot();return a?.rankingVersion===1?(a.helpUses?.hint||0)>0:!!usedHintThisGame||(a?.helpUses?.hint||0)>0}
 function campaignAccessAttempt(){
  const live=attemptEngine.snapshot();if(live)return live;

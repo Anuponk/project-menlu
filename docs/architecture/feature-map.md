@@ -481,6 +481,7 @@ offer's URL. Adventure focus/scroll lives in `sky-navigation.js` (`revealAdventu
 
 Quest convergence (#522): `quest-rules.js` owns visible teaching/access milestones
 and shared qualification; `quest-rewards.js` owns compatibility reward definitions;
+`flash-challenge.js` owns the time really allowed by a Flash challenge (#1584);
 `quest-victory.js` is the pure QA/fixture projection. `quest-command.js` validates
 V2 receipt/current-profile authority. See the cloud candidate contract in
 `DATA_AND_ARCHITECTURE.md`; the three pending 20261022 quest migrations require
