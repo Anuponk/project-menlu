@@ -55,7 +55,6 @@ export default Object.freeze({
   'duel.differentBoard': "Grille différente : pas de comparaison",
   'duel.noteDifferentBoard': "Ce résultat a été joué sur une autre version de la grille que celle du défi. Les deux temps restent enregistrés, sans vainqueur.",
   'playerCard.open': "Voir la fiche de {name}",
-  'playerCard.openCompanion': "Voir le compagnon virtuel {name}",
   'playerCard.companion': "Compagnon virtuel",
   'playerCard.companionTime': "Temps à battre : {time}",
   'playerCard.companionCopy': "Duel d’entraînement : il ne change ni ton classement, ni tes badges.",

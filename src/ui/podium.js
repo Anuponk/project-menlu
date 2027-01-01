@@ -3,7 +3,8 @@
 // seasonal days) and private circles. One builder for DOM and for HTML strings
 // (htmlDocument), one class contract and one stylesheet section (styles.css « #974
 // LUMEN podium »). Pure presentation: ranks, ties and values always come from the
-// server. Virtual companions (#1545) have their own row, never a rank nor a podium step.
+// server. Virtual companions (#1545) are never in the official ranking; the comparison list of a
+// quest shows them like any row, under one general notice (#1580, companions.js).
 //
 // Class contract (kept from the quest podium so victory layouts stay stable):
 //   ol.lumen-podium.ranking-podium > li.lumen-step.ranking-row.ranking-step-N
@@ -62,7 +63,9 @@ function playerName(doc, className, row, t) {
   const link = node(doc, 'button', 'player-link', row.nickname);
   link.setAttribute('type', 'button');
   link.setAttribute('aria-label', t('playerCard.open', {name: row.nickname}));
-  link.dataset.player = String(row.nickname);
+  // A companion is never a player to befriend: its card says what it is.
+  if (row.companion) Object.assign(link.dataset, {companionId: String(row.id), companionName: String(row.nickname), companionScore: String(row.score)});
+  else link.dataset.player = String(row.nickname);
   name.append(link);
   return name;
 }
@@ -71,7 +74,7 @@ export function createPodium(doc, top, {value = (r) => r.value, t = (k) => k, yo
   const list = node(doc, 'ol', cls('lumen-podium', 'ranking-podium'));
   list.setAttribute('aria-label', label || t('ranking.top'));
   for (const row of podiumSteps(top)) {
-    const li = node(doc, 'li', cls('lumen-step', 'ranking-row', 'ranking-step-' + row.position, row.mine && 'ranking-mine', row.mine && 'is-mine'));
+    const li = node(doc, 'li', cls('lumen-step', 'ranking-row', 'ranking-step-' + row.position, row.mine && 'ranking-mine', row.mine && 'is-mine', row.companion && 'is-companion'));
     li.dataset.position = String(row.position);
     li.setAttribute('title', String(row.nickname ?? ''));
     const medal = node(doc, 'span', 'lumen-medal');
@@ -93,22 +96,16 @@ export function createPodium(doc, top, {value = (r) => r.value, t = (k) => k, yo
 export function createRankRow(doc, row, {value = (r) => r.value, t = (k) => k} = {}) {
   const li = node(doc, 'li', cls('lumen-rank-row', row.mine && 'is-mine'));
   li.dataset.place = String(row.place);
-  li.append(node(doc, 'span', 'lumen-rank', row.place), withPreviousGrid(doc, playerName(doc, 'lumen-rank-name', row, t), row, t), node(doc, 'span', 'lumen-rank-value', value(row)));
+  li.append(node(doc, 'span', 'lumen-rank', row.line ?? row.place), withPreviousGrid(doc, playerName(doc, 'lumen-rank-name', row, t), row, t), node(doc, 'span', 'lumen-rank-value', value(row)));
   if (row.mine) li.append(node(doc, 'span', 'lumen-sr', t('ranking.you')));
   return li;
 }
 
-// #1545: a virtual companion is a time mark in the list: no rank, and its nature is written.
+// #1580: a simulated time has the same row as a player. Its number is the line of the
+// comparison list (comparisonLines), never an official place: no `data-place`.
 export function createCompanionRow(doc, row, {value = (r) => r.value, t = (k) => k} = {}) {
   const li = node(doc, 'li', cls('lumen-rank-row', 'is-companion'));
-  const mark = node(doc, 'span', 'lumen-rank', '✧'), name = node(doc, 'span', 'lumen-rank-name'), link = node(doc, 'button', 'player-link', row.nickname);
-  link.setAttribute('type', 'button');
-  link.setAttribute('aria-label', t('playerCard.openCompanion', {name: row.nickname}));
-  Object.assign(link.dataset, {companionId: String(row.id), companionName: String(row.nickname), companionScore: String(row.score)});
-  name.append(link);
-  mark.setAttribute('aria-hidden', 'true');
-  name.append(node(doc, 'small', 'lumen-companion-tag', t('ranking.virtual')));
-  li.append(mark, name, node(doc, 'span', 'lumen-rank-value', value(row)));
+  li.append(node(doc, 'span', 'lumen-rank', row.line), playerName(doc, 'lumen-rank-name', {...row, companion: true}, t), node(doc, 'span', 'lumen-rank-value', value(row)));
   return li;
 }
 

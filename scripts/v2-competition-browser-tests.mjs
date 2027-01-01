@@ -319,7 +319,7 @@ try {
   assert.equal(await questLabel(), 'Quête 1');
   await capture('07-quest-390');
   // #1545: thirty virtual companions join the list of a quest: all reachable over the
-  // pages, written « Virtuel », without a rank; podium and headcount stay human.
+  // pages, as plain rows under one notice (#1580); the podium of three players stays human.
   await evaluate(
     'window.__companions=Array.from({length:30},(_,i)=>({id:i,nickname:"Compagnon"+i,score:52+i*4}))',
   );
@@ -340,10 +340,10 @@ try {
     );
     const page = await evaluate(`(()=>{const root=document.querySelector('.v2-competition-board'),
       list=[...root.querySelectorAll('.is-companion')],next=root.querySelector('.v2-competition-pages button:last-child');
-      return {ids:list.map(e=>Number(e.dataset.companion)),tags:list.every(e=>e.textContent.includes('Virtuel')),
+      return {ids:list.map(e=>Number(e.dataset.companion)),tags:list.some(e=>/Virtuel|✧/.test(e.textContent)),notice:root.textContent.includes('temps simulés'),
        ranked:list.some(e=>e.dataset.place),humans:root.querySelectorAll('.lumen-rank-row:not(.is-companion)').length,
        podium:root.querySelector('.lumen-podium').textContent,wide:root.scrollWidth>root.clientWidth,next:!!next&&!next.disabled}})()`);
-    assert.deepEqual([page.tags, page.ranked, page.wide], [true, false, false]);
+    assert.deepEqual([page.tags, page.notice, page.ranked, page.wide], [false, true, false, false]);
     assert(!page.podium.includes('Compagnon'), 'human podium');
     if (!companions.length) await capture('07-quest-companions-390');
     companions.push(...page.ids);

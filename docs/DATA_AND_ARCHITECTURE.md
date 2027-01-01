@@ -3240,9 +3240,11 @@ humans only. The thirty virtual companions are computed on read by `lumen_compan
 ranking: no account, attempt, score or player row is written, and nothing about them enters a player's
 save. Stored: `companions` (names), `companion_calibration` (one aggregated line per calibrated grid,
 written only by the operator's `companion_calibrate`) and `companion_control` (stop switch).
-Since #1564 (migration `20261230100000_companions_fill_1564.sql`, not applied), `companion_control.fill_to`
+Since #1564 (migration `20261230100000_companions_fill_1564.sql`), `companion_control.fill_to`
 (10) caps a list: a quest shows `fill_to` minus its ranked players, a day never more than that, and none
 from `fill_to` players on. Read-time only, as before; the only new read is the count of ranked players.
+#1580 (`20270101111000_companions_podium_1580.sql`, not applied) keeps the simulated times of a quest behind
+its third player (or behind the one or two there are), still at read time.
 Rules: `docs/VIRTUAL_COMPANIONS_1545.md`.
 
 Companions' invitations (#1548, `20261229150000_virtual_comeback_1548.sql`, shipped closed): one line per invitation

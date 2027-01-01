@@ -5,7 +5,7 @@ import {
   createMyPosition,
   createEmptyRanking,
 } from './podium.js';
-import { mergeCompanions } from './companions.js';
+import { comparisonLines, comparisonPodium, mergeCompanions } from './companions.js';
 
 // A page is an authoritative server window, never an inferred list of opponents.
 // The position (not a tied rank) separates the three podium entries from the list.
@@ -95,21 +95,43 @@ export function createCompetitionRanking({
       cache.set(next, data);
       last = data;
       root.replaceChildren();
+      // Simulated times listed before me shift my line: my official place is written apart.
+      const shifted =
+        data.personal?.position > 3 && marks.some((c) => c.score < data.personal.score);
+      const podium = listOnly ? { top: data.top, rest: marks } : comparisonPodium(data.top, marks);
       if (!listOnly) {
-        if (!data.top.length) root.append(createEmptyRanking(document, t('groupRanking.empty')));
-        else root.append(createPodium(document, data.top, { value, t }));
-        if (data.personal && !data.top.some((r) => r.mine) && !data.rows.some((r) => r.mine))
+        // #1580: with fewer than three players, simulated times complete the podium.
+        if (!podium.top.length) root.append(createEmptyRanking(document, t('groupRanking.empty')));
+        else root.append(createPodium(document, podium.top, { value, t }));
+        if (
+          data.personal &&
+          !shifted &&
+          !data.top.some((r) => r.mine) &&
+          !data.rows.some((r) => r.mine)
+        )
           root.append(createMyPosition(document, data.personal, { value, t }));
         // #1101: « 12 joueurs classés · cumul des chronos officiels ».
         const line = caption?.(data);
         if (line) root.append(el('p', 'v2-competition-caption', line));
       }
+      if (shifted)
+        root.append(
+          createMyPosition(document, data.personal, {
+            value,
+            t,
+            label: t('ranking.officialPlace'),
+          }),
+        );
       const previousPage = starts.length > 1 ? cache.get(starts.at(-2)) : null;
       const rows = marks.length
-        ? mergeCompanions(data.rows, marks, {
-            after: previousPage?.rows.filter((r) => r.position > 3).at(-1)?.score ?? null,
-            more: data.more,
-          })
+        ? comparisonLines(
+            mergeCompanions(data.rows, podium.rest, {
+              after: previousPage?.rows.filter((r) => r.position > 3).at(-1)?.score ?? null,
+              more: data.more,
+            }),
+            marks,
+            data.participants,
+          )
         : data.rows.filter((r) => r.position > 3);
       if (rows.length) {
         const list = el('ol', 'lumen-rank-list v2-competition-list');
@@ -126,9 +148,9 @@ export function createCompetitionRanking({
           list.append(item);
         }
         root.append(list);
-        if (rows.some((r) => r.companion))
-          root.append(el('p', 'v2-competition-caption', t('ranking.virtualNote')));
       }
+      // One notice for the whole list (#1580): no row is singled out.
+      if (marks.length) root.append(el('p', 'v2-competition-caption', t('ranking.virtualNote')));
       if (starts.length > 1 || data.more) {
         const nav = el('div', 'v2-competition-pages');
         const previous = el('button', '', t('v2.compPreviousPage')),

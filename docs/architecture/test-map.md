@@ -89,7 +89,10 @@ Virtual companions #1545: `companions-tests.mjs` (each one reachable once over t
 `fixtures/virtual-companions-1545.sql` (calibration rule, whole catalogue, human podium, day arrivals) and
 `v2-competition-browser-tests.mjs` (quest list with thirty companions). Fill to ten #1564:
 `fixtures/companions-fill-1564.sql` (ten spread marks, one leaves per ranked player, names and times kept,
-hidden players not counted, target setting, stop, day never above ten lines, podium human).
+hidden players not counted, target setting, stop, day never above ten lines, podium human). Comparison list
+#1580: `fixtures/companions-podium-1580.sql` (0 to 11 players, ties, slow third, withdrawal, official board
+unchanged) and `companions-tests.mjs` (same row as a player, ten lines, line numbers over the pages).
+Test guests #1582: `fixtures/guest-test-journeys-1582.sql` (both markers, signed up or not, five readings).
 
 Reinstalled app #1544: `daily-push-ui-tests.mjs` (Android on / browser denied, late answer, retry,
 request finished once) and `social-push-tests.mjs` (lost friends' registration restored once, never

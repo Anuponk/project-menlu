@@ -5,12 +5,14 @@ import { test } from 'node:test';
 import {
   companionList,
   companionScope,
+  comparisonLines,
+  comparisonPodium,
   mergeCompanions,
   readCompanions,
 } from '../src/ui/companions.js';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
 import { companionCsv } from './companion-export.mjs';
-import { createCompanionRow, htmlDocument } from '../src/ui/podium.js';
+import { createCompanionRow, createRankRow, htmlDocument } from '../src/ui/podium.js';
 
 const thirty = companionList({
   version: 1,
@@ -90,15 +92,41 @@ test('only the general list of a quest or of a day is read; a refusal leaves the
   );
 });
 
-test('the row says « Virtuel » in full and carries no rank', () => {
-  const row = createCompanionRow(htmlDocument(), { ...thirty[0], nickname: '<b>' }, {
-    value: (r) => r.score + ' s',
-    t: (k) => k,
-  });
-  assert.match(row.outerHTML, /ranking\.virtual/);
-  assert.match(row.outerHTML, /&lt;b&gt;/);
-  assert.match(row.outerHTML, /<span class="lumen-rank" aria-hidden="true">✧/);
-  assert(!/data-place|is-mine/.test(row.outerHTML));
+test('#1580: a simulated time has the row of a player, without a badge nor an official place', () => {
+  const options = { value: (r) => r.score + ' s', t: (k) => k };
+  const html = createCompanionRow(htmlDocument(), { ...thirty[0], nickname: '<b>', line: 4 }, options).outerHTML;
+  const player = createRankRow(htmlDocument(), { place: 4, nickname: '<b>', score: 60 }, options).outerHTML;
+  assert.match(html, /<span class="lumen-rank">4<\/span>/);
+  assert(!/data-place|data-player=|is-mine|virtual|✧|<small/i.test(html), html);
+  // Same structure and same texts: only the data behind the tap differs.
+  const shape = (row) => row.replace(/ data-[a-z-]+="[^"]*"/g, '').replace(' is-companion', '');
+  assert.equal(shape(html), shape(player));
+});
+
+test('#1580: the comparison has ten lines; the podium is completed only when players are missing', () => {
+  for (const n of [0, 1, 2, 3, 4, 9, 10, 11]) {
+    const players = humans(n);
+    const marks = thirty
+      .slice(0, Math.max(0, 10 - n))
+      .map((c, i) => ({ ...c, score: (players[Math.min(n, 3) - 1]?.score ?? 0) + 4 + i * 6 }));
+    const { top, rest } = comparisonPodium(players.slice(0, 3), marks);
+    assert.equal(top.length, 3, n + ' players');
+    assert.deepEqual(top.slice(0, n).map((r) => r.nickname), players.slice(0, 3).map((r) => r.nickname), 'players first');
+    assert.deepEqual(top.map((r) => r.position), [1, 2, 3]);
+    const list = comparisonLines(mergeCompanions(players, rest), marks, n);
+    assert.equal(top.length + list.length, Math.max(10, n), n + ' players');
+    assert.deepEqual(list.map((r) => r.line), list.map((_, i) => i + 4), n + ' players: lines in order');
+    // The official data of a player is never rewritten.
+    assert.deepEqual(list.filter((r) => !r.companion).map((r) => r.place), players.slice(3).map((r) => r.place));
+  }
+});
+
+test('#1580: lines follow shared places and continue on the next page', () => {
+  const rows = [4, 5, 6, 7].map((p) => ({ position: p, place: p === 5 ? 4 : p, nickname: 'H' + p, score: p === 5 ? 80 : p * 20 }));
+  const marks = [{ id: 1, score: 90, companion: true }, { id: 2, score: 130, companion: true }];
+  const lines = (page, after, more) => comparisonLines(mergeCompanions(page, marks, { after, more }), marks, 7).map((r) => r.line);
+  assert.deepEqual(lines(rows, null, false), [4, 4, 6, 7, 8, 9]);
+  assert.deepEqual([...lines(rows.slice(0, 2), null, true), ...lines(rows.slice(2), 80, false)], [4, 4, 6, 7, 8, 9]);
 });
 
 test('the export has one line per published grid and refuses an incomplete one', () => {

@@ -3,11 +3,28 @@
 Trente compagnons donnent des repères de temps dans les listes : sur **chaque quête publiée**, et
 dans le **Défi du jour**. Ils remplacent les « Échos » de #638.
 
+## Liste de comparaison uniforme (#1580, 1er janvier 2027)
+
+**État : migration `20270101111000_companions_podium_1580.sql` écrite et testée, PAS appliquée. Compagnons
+toujours masqués ; leur réouverture demande l'accord du propriétaire.** Cette section remplace « Affichage » et
+la règle du podium ci-dessous, pour la liste d'une quête.
+
+- **Temps** : dès 3 joueurs affichés, un temps simulé est strictement au-delà du 3e, pénalités comprises ;
+  avec 1 ou 2 joueurs, au-delà du dernier. Un temps de #1545 qui respecte déjà le seuil ne change pas. Sinon :
+  seuil + 6 à 10 % de la référence par repère, un écart propre à la grille et au compagnon. Même valeur à
+  chaque lecture, ordre gardé, jamais deux temps égaux. Le seuil suit les scores, les retraits et la révision.
+- **Podium de comparaison** : les joueurs d'abord ; les temps simulés prennent seulement les places vides.
+- **Lignes** : même pseudo, chrono et style pour tous, sans étiquette ni signe. Une phrase sous la liste dit
+  que des temps simulés la complètent. La fiche ouverte au toucher dit toujours « Compagnon virtuel ».
+- **Numéros** : ce sont les lignes de la liste. Si des temps simulés précèdent le joueur, son rang officiel
+  est écrit à part, « Ton rang officiel ».
+- **Officiel, inchangé** : classement, podium de l'écran de victoire, effectif, points, récompenses,
+  notifications et statistiques restent humains. Défi du jour : règle de #1564.
+
 ## Complément jusqu'à 10 (#1564, 30 décembre 2026)
 
 **État : compagnons masqués en production depuis le 30/12/2026 06h13 (demande du propriétaire). Migration
-`20261230100000_companions_fill_1564.sql` préparée et testée, PAS appliquée.** Une fois appliquée, puis les
-interrupteurs rouverts, la règle ci-dessous remplace « 30 compagnons partout » et les paliers du Défi.
+`20261230100000_companions_fill_1564.sql` appliquée le 31/12/2026.** Une fois les interrupteurs rouverts, la règle ci-dessous remplace « 30 compagnons partout » et les paliers du Défi.
 
 - **Quête** : `10 − joueurs classés` compagnons, aucun à partir de 10 joueurs. Les joueurs comptés sont
   ceux de la liste affichée (inscrits, pseudo prêt, non retirés). Dix repères sont retenus aux places 2,
