@@ -184,3 +184,20 @@ débuts de partie. Un essai de la grille sur la page n'est pas compté.
 **Ouvrir une langue aux moteurs de recherche**, après relecture : l'ajouter à `REVIEWED` dans
 `scripts/logic-pages.mjs`, lancer `node scripts/logic-pages.mjs`. Le script retire le `noindex`, ajoute la
 ligne du sitemap et les liens de langue réciproques. Textes : même fichier. Aucun gain de trafic n'est promis.
+
+### #1526 — Mesure des pages de logique
+Deux booléens optionnels dans la première arrivée existante : première modification
+effective de la grille de démonstration et premier clic vers le jeu web/Google Play.
+Une arrivée mesurée sans interaction vaut false ; une ancienne arrivée ou une absence
+de mesure vaut null. Aucun envoi depuis la démo, aucune nouvelle identité serveur,
+aucune sauvegarde, achat, score ni événement de partie. Opposition/GPC et refus du
+stockage respectés ; pas de rattachement à une arrivée antérieure d'un autre type.
+Les deux booléens suivent la fusion et l'effacement #1507. Le cockpit compte, dans
+la même période et les mêmes filtres, les arrivées attribuées, celles mesurées, les
+débuts de démo, les clics et séparément les débuts de Q1 confirmés par ranking_runs.
+Limite : uniquement les nouvelles arrivées dont la première attribution a été envoyée
+au jeu ; aucun chiffre sur les visiteurs qui quittent la démo, ni les clics Play Store
+dont l'attribution n'est pas récupérée dans le même stockage. Ne pas interpréter comme
+une audience exhaustive ou un taux d'installation. Pour ces autres visites, une mesure
+anonyme agrégée nécessiterait une décision distincte sur la collecte et son anti-abus.
+EN/ES restent noindex jusqu'à validation éditoriale ; pas de promesse de trafic.

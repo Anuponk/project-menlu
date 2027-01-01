@@ -23,7 +23,7 @@ const fixture = `(() => {
     days: [0,0,0,0,0,4,0].map((minutes,i)=>({day:'d'+i,minutes})),
     daily: { started: 1, abandoned: 0 },
     commerce: { shop_open: 2, limit_block_new: 1, limit_block_replay: 0, checkout_start: 0 },
-    android: '1.11.1+921' };
+    android: '1.11.1+921', device: {computer:true, mobile:true, computerAt:asOf, mobileAt:asOf, at:asOf, last:'mobile'} };
   const sources = { campaign: '2025-01-01', commerce: '2025-01-01', daily: '2025-01-01', native: '2025-01-01' };
   let revoked = false;
   const respond = (data) => Promise.resolve({ data });
@@ -402,6 +402,9 @@ try {
   assert.ok(await evaluate("[...document.querySelector('[data-field=segment]').options].some((o)=>o.value==='temporary'&&o.textContent==='Temporaires')"));
   await choose('segment', 'temporary');
   await wait(lastPlayers + "?.p_plan==='temporary'");
+  await choose('segment', 'computer');
+  await wait(lastPlayers + "?.p_plan==='computer'");
+  await wait("document.querySelector('#results').textContent.includes('Ordinateur')");
   await choose('segment', 'all');
   await wait("document.querySelector('[data-field=segment]').value==='all'");
   assert.ok(await evaluate("document.querySelector('[data-field=active]').checked"));
@@ -434,7 +437,7 @@ try {
   );
   assert.ok(
     await evaluate(
-      "document.querySelector('#drawer').textContent.includes('Sans résolution enregistrée')",
+      "document.querySelector('#drawer').textContent.includes('Sans résolution enregistrée') && document.querySelector('#drawer').textContent.includes('Ordinateur') && document.querySelector('#drawer').textContent.includes('Mobile/tablette')",
     ),
   );
   // #1566: the player's support tools (sessions, dossier, adventures, Play) open in Support.

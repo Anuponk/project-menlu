@@ -8,6 +8,7 @@ import {
   acquisitionSource,
   campaignCode,
   captureFirstTouch,
+  markLogicInteraction,
   createAttributionSender,
   fromPlayReferrer,
   fromReferrer,
@@ -318,4 +319,31 @@ for (const file of ['go/index.html', 'go/en/index.html', 'go/es/index.html']) {
   renderAcquisitionSources(host, { failed: true });
   assert.match(host.innerHTML, /data-aq-days="7"/, 'the choices stay reachable after a failure');
 }
-console.log('acquisition #1507: ok');
+// #1526: one bounded first-touch record, no guest/network action.
+{
+  const win = browser('/jeu-de-logique/');
+  markLogicInteraction(win);
+  assert.equal(touchOf(win).logic_demo_started, false);
+  assert.equal(touchOf(win).logic_cta_clicked, false);
+  markLogicInteraction(win, 'started');
+  markLogicInteraction(win, 'started');
+  markLogicInteraction(win, 'cta');
+  const held = touchOf(win);
+  assert.equal(held.logic_demo_started, true);
+  assert.equal(held.logic_cta_clicked, true);
+  let payload;
+  await createAttributionSender({storage: win.localStorage}).send({rpc: async (_,p) => {payload=p;return {error:null};}});
+  assert.equal(payload.p_touch.logic_demo_started,true);
+  assert.equal(payload.p_touch.logic_cta_clicked,true);
+  const old = browser('/');
+  touchOf(old);
+  markLogicInteraction(old,'started');
+  assert.equal(touchOf(old).logic_demo_started,undefined,'never reassign first arrival');
+  const privacy = browser('/jeu-de-logique/');
+  privacy.navigator.globalPrivacyControl=true;
+  markLogicInteraction(privacy,'cta');
+  assert.equal(privacy.localStorage.getItem(FIRST_TOUCH_KEY),null);
+  const model=buildAcquisitionModel({groups:{},logicPage:{arrivals:3,observed:2,demoStarted:1,ctaClicked:1,gameStarted:2}});
+  assert.deepEqual(model.logicPage,{arrivals:3,observed:2,demoStarted:1,ctaClicked:1,gameStarted:2});
+}
+console.log('acquisition #1507/#1526: ok');

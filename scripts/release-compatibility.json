@@ -56,6 +56,18 @@
     "20261230120000_quest5_grid_continuity_1568.sql": {
       "older_client": "works",
       "why": "Un client plus ancien joue encore l'ancienne grille de la quête 5 : ses victoires sont acceptées et gardent leur temps de révision 1 ; un nouveau départ classé sur cette grille n'est plus classé, sans boucle d'envoi. Il ignore la marque « ancienne grille ». Appliquer avant de publier le client de #1568."
+    },
+    "20270101090000_cockpit_devices_1574.sql": {
+      "older_client": "works",
+      "why": "Nouveau RPC facultatif, retour au RPC historique sur PGRST202. Colonnes nullables; les preuves historiques ne sont pas déduites."
+    },
+    "20270101091000_logic_page_measurement_1526.sql": {
+      "older_client": "works",
+      "why": "Deux booléens facultatifs dans le JSON d’attribution existant; anciens clients et lignes historiques non mesurés. Lecture agrégée additive."
+    },
+    "20270101090500_cockpit_device_read_1574.sql": {
+      "older_client": "works",
+      "why": "Lecture administrative additive; anciennes valeurs de filtre, réponses et permissions conservées."
     }
   }
 }

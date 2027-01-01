@@ -451,13 +451,13 @@ function tableControls() {
     '"></label><button class="btn" type="submit">Rechercher</button>' +
     choose(
       'segment',
-      'Droit',
+      premium ? 'Droit' : 'Filtrer les joueurs',
       [
         ['all', 'Tous'],
         ['free', 'Gratuit'],
         ['premium', 'Premium'],
         // #1378: temporary accounts are players, never Premium accounts.
-        ...(premium ? [['grant', 'Octroi actif']] : [['temporary', 'Temporaires']]),
+        ...(premium ? [['grant', 'Octroi actif']] : [['temporary', 'Temporaires'], ['computer', 'Ordinateur observé (30 j)']]),
       ],
       current.segment,
     ) +

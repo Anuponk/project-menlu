@@ -137,6 +137,7 @@ import {rememberVerifiedOfflineOwner,clearVerifiedOfflineOwner,isVerifiedOffline
 import {gridCellsAlongSegment} from './drag-grid-path.js';
 import {replayWalletCommand} from '../persistence/coordinated-command-adapters.js';
 import {gameplayDomainState} from '../persistence/gameplay-sync.js';
+import {observedDeviceKind} from "../persistence/device-kind.js";
 import {createOutboxHealthReporter,LOCAL_STORAGE_LIMIT_BYTES} from "../persistence/outbox-health.js";
 import {buildReportSnapshot} from './report-snapshot.js';
 import {createMyReports} from './my-reports.js';
@@ -465,7 +466,7 @@ function navigationProgress(){return pendingNavigationProfile(lumenProgress,pend
 // quota/storage category only). A local write failure re-sends the last observation.
 let localStorageError=null,lastOutboxObservation=null;
 function outboxDeviceHealth(){const m=measureLocalStorage(localStorage);return {bytes:m.available?m.bytes:undefined,categories:m.categories,families:m.families,error:localStorageError}}
-function reportOutboxHealth(observation){lastOutboxObservation=observation;return outboxHealthReporter.report({...observation,device:outboxDeviceHealth(),nativeVersion:LUMEN_NATIVE_VERSION})}
+function reportOutboxHealth(observation){lastOutboxObservation=observation;return outboxHealthReporter.report({...observation,device:outboxDeviceHealth(),nativeVersion:LUMEN_NATIVE_VERSION,deviceKind:audienceOptedOut()?'off':observedDeviceKind(navigator,!!LUMEN_NATIVE_VERSION)})}
 function noteLocalStorageError(kind){
  if(kind!=='quota'&&kind!=='storage')return;
  localStorageError=kind;
@@ -473,8 +474,11 @@ function noteLocalStorageError(kind){
 }
 window.addEventListener('error',event=>{try{noteLocalStorageError(diagnosticErrorKind(event.error))}catch{}},true);
 window.addEventListener('unhandledrejection',event=>{try{noteLocalStorageError(diagnosticErrorKind(event.reason))}catch{}});
+let outboxDeviceRpcAvailable=true;
 const outboxHealthReporter=createOutboxHealthReporter({storage:localStorage,send:async(client,payload)=>{
- let result=await client.rpc('lumen_record_outbox_health',payload);
+ if(!outboxDeviceRpcAvailable&&'p_device_kind' in payload){const {p_device_kind,...rest}=payload;payload=rest}
+ let result=await client.rpc('p_device_kind' in payload?'lumen_record_outbox_health_device':'lumen_record_outbox_health',payload);
+ if(result.error?.code==='PGRST202'&&'p_device_kind' in payload){outboxDeviceRpcAvailable=false;const {p_device_kind,...rest}=payload;payload=rest;result=await client.rpc('lumen_record_outbox_health',payload)}
  // #1392: a server without the storage-detail overload keeps the observation without it.
  if(result.error?.code==='PGRST202'&&'p_storage_detail' in payload){const {p_storage_detail,...rest}=payload;payload=rest;result=await client.rpc('lumen_record_outbox_health',payload)}
  // #848: a server without the native-version overload keeps the 14-argument observation.

@@ -121,6 +121,21 @@ try{
   }
  }
  await send('Emulation.setTouchEmulationEnabled',{enabled:false});
+ // #1526: an isolated new arrival changes only the optional attribution pair.
+ await send('Storage.clearDataForOrigin',{origin:url.origin,storageTypes:'local_storage'});
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(navigator,'webdriver',{get:()=>false})"});
+ const previous=await evaluate('performance.timeOrigin');
+ await send('Page.navigate',{url:new URL('/jeu-de-logique/',url).href});await waitForDiscovery('/jeu-de-logique/',previous);
+ const proof=await evaluate(`(()=>{
+  const key='lumenAcquisitionV1',record=()=>JSON.parse(localStorage.getItem(key)),other=()=>JSON.stringify([Object.entries(localStorage).filter(([k])=>k!==key),Object.entries(sessionStorage)]);
+  const before=record()?.touch,stored=other();
+  document.querySelector('.quest-cell').click();
+  document.querySelector('#quest-reset').click();
+  const link=document.querySelector('a.primary');link.addEventListener('click',e=>e.preventDefault(),{once:true});link.click();
+  const after=record()?.touch;
+  return {first:before?.logic_demo_started===false&&before?.logic_cta_clicked===false,started:after?.logic_demo_started,clicked:after?.logic_cta_clicked,unchanged:stored===other()};
+ })()`);
+ assert.deepEqual(proof,{first:true,started:true,clicked:true,unchanged:true});
  assert.deepEqual(errors,[]);
  const report={results,channel:channels['/decouvrir.html'],channels,uncaughtErrors:errors};
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(report,null,2));
