@@ -16,7 +16,7 @@ async function fixture(domain='Canonical'){
  const client={},pending={userId:'owner',client,questId:'quest',operationId:entry.operationId,attemptId:'attempt',resetCount:0};
  let retry,timerId=0;const timers=new Map(),calls=[];
  const c=vm.createContext({console,structuredClone,lumenUser:{id:'owner'},lumenSupabase:client,qaActive:false,
-  authSessionPending:false,cloudProfileReady:true,cloudProfileBusy:false,cloudProfileDirty:false,
+  authSessionPending:false,cloudProfileReady:true,cloudProfileBusy:false,cloudProfileDirty:false,cloudProfileTimer:null,cloudProfileFailure:null,
   canonicalActiveQuest:domain==='Canonical'?{id:'quest'}:null,legacyVictoryBusy:false,legacyCommandInFlight:false,
   canonicalVictoryInFlight:null,canonicalOutboxRetryInFlight:false,pendingVictoryRetryInFlight:false,
   pendingVictoryView:pending,celebrated:false,attemptEngine:{snapshot:()=>({attemptId:'attempt',resetCount:0})},
@@ -39,7 +39,7 @@ async function fixture(domain='Canonical'){
    await box.acknowledge('owner','quest',entry.reward,entry.operationId);c.celebrated=true;
   }
  });
- for(const name of ['canReplayCanonicalOutbox','canRetryPresentedVictory','retryPresentedVictory']){
+ for(const name of ['confirmedQuestSettled','nothingUnsaved','canReplayCanonicalOutbox','canRetryPresentedVictory','retryPresentedVictory']){
   if(source.includes('function '+name+'('))vm.runInContext(functionSource(source,name),c);
  }
  const start=source.indexOf('const canonicalRecovery=createCloudRetryScheduler('),end=source.indexOf('\n// Reuse the existing bounded-backoff scheduler',start);

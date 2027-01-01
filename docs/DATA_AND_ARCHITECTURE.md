@@ -518,6 +518,27 @@ Only the newest checkpoint of the signed-in owner stays outside the budget, so t
 support capture always finds one; older checkpoints and those of other owners count
 like any copy and stay exportable from the archive.
 
+## Session refused after a lost reply — #1593
+
+On 1 January 2027 one session kept 11 wins on the device for 45 minutes. A lost reply had hidden a
+write the server applied; the baseline was stale, every later save was refused, and a win waited for
+that save before being sent. Only a reload recovered. Four rules now apply, in the same session:
+
+- **Own write recognised.** `unconfirmed-writes.js` keeps, in memory and for one account, the last four
+  profiles sent without a confirmed outcome. After a CAS refusal the verified stored profile is read; if it is
+  exactly one of them, it becomes the baseline and the save is sent once more through the same CAS. Any other
+  stored profile stays a conflict and is never overwritten. A confirmed save forgets the list.
+- **A win is not held by a refused save.** With `cloudProfileFailure.reason==='conflict'` the quest command is
+  sent anyway: it is idempotent and reads the server's own profile. Its verified answer becomes the live
+  profile, as for any win; what the refused save carried stays in the local checkpoint. Other failures still wait.
+- **The queue leaves between two quests.** On a confirmed result screen with nothing unsaved
+  (`nothingUnsaved`), waiting wins are replayed without a reload and the verified profile is installed, unless a
+  newer one arrived. Never during play.
+- **Checkpoints are archived during the session.** A failed save schedules the verified archiving of
+  #1392 (`maintainBackupsSoon`), at most once a minute.
+
+Tests: `scripts/sync-conflict-1593-tests.mjs`. No migration, no new stored field.
+
 ## Hydration refusal boundaries — #536
 
 Hydration retains a known wallet refusal (`mutable_balance`, invalid/stale wallet
