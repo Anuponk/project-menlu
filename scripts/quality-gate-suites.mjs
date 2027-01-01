@@ -16,6 +16,8 @@ export const nodeSuites=[
  'competition-ranking-tests.mjs',
  'companions-tests.mjs',
  'player-duels-tests.mjs',
+ 'flash-challenge-tests.mjs',
+ 'sync-notice-tests.mjs',
  'competition-postgrest-tests.mjs',
  'daily-attempt-storage-tests.mjs',
  'v2-rankings-tests.mjs',
