@@ -5,6 +5,7 @@
 // RPCs or the public build-info.json and release-status.json. No provider, log or GitHub call.
 import { capacityNames, capacityStatus, fresh, number, percent } from './data.js';
 import { button, link, note, panel, row, stamp, stateBadge, table, text } from './presentation.js';
+import { voyagerPanel } from './voyager.js';
 
 const REPOSITORY = 'https://github.com/Anuponk/project-menlu';
 const FRESH_MINUTES = 1440;
@@ -734,6 +735,7 @@ export function renderReleases(data) {
     releaseHealthPanel(data.health, data.backups) +
     restorationPanel(data.restoration) +
     pausesPanel(data.pauses) +
+    voyagerPanel(data.voyager) +
     dailyPanel(m.daily) +
     panel(
       'Publication et CI',

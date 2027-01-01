@@ -1,0 +1,132 @@
+// #1585 « Voyageur céleste »: the levels, titles and appearance items, as data. The server
+// owns the decision (supabase/migrations/20270101100000_celestial_voyager_1585.sql holds the
+// same rows; scripts/voyager-tests.mjs compares them). Ids are stable and never reused: a new
+// level or item is one more row, and nothing already earned is recalculated.
+// Contract: docs/CELESTIAL_VOYAGER_1585.md.
+
+// XP of a level = 10 per quest its milestone needs: the least a first win ever gives, so a
+// proven milestone is never held back. constellation_master 1 and 2 stay above astronomer 3.
+const track = (id, metric, targets, xp = []) =>
+  targets.map((target, i) => Object.freeze({ id: id + '-' + (i + 1), track: id, level: i + 1, metric, target, xp: xp[i] ?? 0 }));
+
+export const GRADE_STEPS = Object.freeze([
+  ...track('scout', 'quests', [0, 1, 2], [0, 10, 20]),
+  ...track('guardian', 'quests', [3, 5, 7], [30, 50, 70]),
+  ...track('watcher', 'constellations', [1, 3, 5], [100, 300, 500]),
+  ...track('astronomer', 'adventures', [1, 2, 3], [1000, 2000, 3000]),
+  ...track('constellation_master', 'masteredAdventures', [1, 3, 5], [3500, 4000, 5000]),
+  ...track(
+    'sky_master',
+    'masteredChapters',
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    [8800, 18800, 28800, 38800, 48800, 58800, 68800, 78800, 88800, 98800],
+  ),
+]);
+export const TITLE_STEPS = Object.freeze([
+  ...track('first_light', 'quests', [1]),
+  ...track('podium', 'podiums', [1, 5, 20, 50, 100]),
+  ...track('champion', 'firstPlaces', [1, 3, 10, 25, 50]),
+  ...track('duelist', 'duelWins', [1, 5, 20, 50, 100]),
+  ...track('challenger', 'duelsLaunched', [1, 3, 10, 25, 50]),
+  ...track('daily_watch', 'dailyStreak', [7, 14, 30, 60, 100]),
+  ...track('star_master', 'masteredQuests', [10, 50, 100, 500, 1000]),
+  ...track('explorer', 'constellations', [1, 5, 10, 25, 100]),
+  ...track('ambassador', 'referrals', [1, 3, 10]),
+]);
+// `step` null: given from the start. Any other item opens with that level.
+const item = (slot, id, step = null) => Object.freeze({ id, slot, step });
+export const ITEMS = Object.freeze([
+  item('guardian', 'glow'),
+  item('guardian', 'fox', 'guardian-1'),
+  item('guardian', 'owl', 'astronomer-1'),
+  item('guardian', 'bear', 'astronomer-2'),
+  item('guardian', 'nova', 'constellation_master-1'),
+  item('frame', 'plain'),
+  item('frame', 'celestial', 'guardian-1'),
+  item('frame', 'starry', 'guardian-3'),
+  item('frame', 'legendary', 'constellation_master-1'),
+  item('frame', 'sky', 'sky_master-1'),
+  item('frame', 'podium', 'podium-1'),
+  item('frame', 'champion', 'champion-1'),
+  item('halo', 'none'),
+  item('halo', 'soft', 'watcher-1'),
+  item('halo', 'aurora', 'watcher-3'),
+  item('halo', 'comet', 'daily_watch-1'),
+  item('halo', 'duel', 'duelist-3'),
+  item('halo', 'beacon', 'ambassador-1'),
+]);
+export const SLOTS = Object.freeze(['guardian', 'frame', 'halo']);
+export const DEFAULT_LOOK = Object.freeze({ guardian: 'glow', frame: 'plain', halo: 'none', title: null });
+
+const unique = (steps) => [...new Set(steps.map((s) => s.track))];
+export const GRADE_TRACKS = Object.freeze(unique(GRADE_STEPS));
+export const TITLE_TRACKS = Object.freeze(unique(TITLE_STEPS));
+const byId = new Map([...GRADE_STEPS, ...TITLE_STEPS].map((s) => [s.id, s]));
+export const stepById = (id) => byId.get(id) ?? null;
+export const stepsOf = (id) => [...byId.values()].filter((s) => s.track === id);
+export const itemOf = (slot, id) => ITEMS.find((i) => i.slot === slot && i.id === id) ?? null;
+
+// Roman numerals without a ceiling: a later chapter only adds a row.
+export function roman(value) {
+  let n = Number.isSafeInteger(value) && value > 0 && value < 4000 ? value : 0;
+  let out = '';
+  for (const [size, mark] of [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']])
+    for (; n >= size; n -= size) out += mark;
+  return out;
+}
+
+const count = (value) => (Number.isFinite(value) && value > 0 ? Math.floor(value) : 0);
+
+// What the screens read: the server's facts, levels already earned, and the next ones. A level
+// this version does not know (older client, newer server) is ignored, never downgraded.
+export function voyagerModel(data) {
+  if (data?.v !== 1 || data.active !== true) return null;
+  const earned = new Map((data.steps ?? []).map((s) => [s.id, s.at ?? null]));
+  const metrics = data.metrics ?? {};
+  const xp = count(data.xp);
+  const grade = GRADE_STEPS.findLast((s) => earned.has(s.id)) ?? GRADE_STEPS[0];
+  const progress = (step) => ({
+    step,
+    have: Math.min(count(metrics[step.metric]), step.target),
+    need: step.target,
+    xp: Math.min(xp, step.xp),
+    needXp: step.xp,
+  });
+  const nextStep = GRADE_STEPS[GRADE_STEPS.indexOf(grade) + 1] ?? null;
+  const titles = TITLE_TRACKS.map((id) => {
+    const steps = stepsOf(id);
+    const current = steps.findLast((s) => earned.has(s.id)) ?? null;
+    const next = steps.find((s) => s.level > (current?.level ?? 0)) ?? null;
+    return { track: id, steps, current, next: next && progress(next) };
+  });
+  const open = (entry) => !entry.step || earned.has(entry.step);
+  const look = { ...DEFAULT_LOOK };
+  for (const slot of SLOTS) if (itemOf(slot, data.look?.[slot])) look[slot] = data.look[slot];
+  if (TITLE_TRACKS.includes(data.look?.title)) look.title = data.look.title;
+  return {
+    xp,
+    metrics,
+    grade,
+    next: nextStep && progress(nextStep),
+    titles,
+    earned,
+    look,
+    streak: { current: count(data.streak?.current), best: count(metrics.dailyStreak) },
+    items: ITEMS.map((entry) => ({ ...entry, unlocked: open(entry) })),
+    nextItem: nextItem(grade, earned),
+    fresh: (data.fresh ?? []).map(stepById).filter(Boolean),
+  };
+}
+function nextItem(grade, earned) {
+  for (const step of GRADE_STEPS.slice(GRADE_STEPS.indexOf(grade) + 1)) {
+    const found = ITEMS.find((i) => i.step === step.id && !earned.has(step.id));
+    if (found) return { ...found, unlockedBy: step };
+  }
+  return null;
+}
+// The level announced after a win: the highest new grade, else the first new title.
+export function celebration(model) {
+  if (!model?.fresh.length) return null;
+  const step = model.fresh.filter((s) => GRADE_STEPS.includes(s)).sort((a, b) => GRADE_STEPS.indexOf(b) - GRADE_STEPS.indexOf(a))[0] ?? model.fresh.at(-1);
+  return { step, grade: GRADE_STEPS.includes(step), items: ITEMS.filter((i) => model.fresh.some((s) => s.id === i.step)) };
+}

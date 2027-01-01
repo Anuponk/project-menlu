@@ -13,6 +13,9 @@ const text = (v) => (typeof v === 'string' ? v : Object.values(v).join(' '));
 const placeholders = (v) => [...new Set(text(v).match(/\{\w+\}/g) || [])].sort().join(',');
 // Units, symbols and words spelled the same in both languages.
 const SAME_AS_FRENCH = new Set([
+  'voyager.item.nova',
+  'voyager.halo',
+  'voyager.xp',
   // #1360: a sign-in method named by its brand.
   'admin.activity.sfKind_google',
   // #1266: music genres of Chapter IV, written the same in Spanish.

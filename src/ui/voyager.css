@@ -1,0 +1,105 @@
+/* #1585 « Voyageur céleste ». Loaded by voyager-view.js for an eligible account only. */
+.voyager-avatar{display:inline-block;flex:none;width:44px;height:44px;line-height:0}
+.voyager-avatar svg{display:block;width:100%;height:100%;overflow:visible}
+.voyager-level{display:block;color:var(--lumen-gold,#f2c96b);font-weight:800}
+.voyager-progress{display:grid;gap:4px;color:#b9c8e0;font-size:12px;font-weight:600}
+.voyager-bar{display:block;height:6px;border-radius:6px;background:#1b2f49;overflow:hidden}
+.voyager-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#9be8f4,#f2c96b)}
+
+#mobileAccount.has-voyager>svg{display:none}
+#mobileAccount>.voyager-avatar{width:30px;height:30px}
+
+#voyagerCard{display:grid;gap:8px;margin-top:10px;padding:10px;border:1px solid rgba(242,201,107,.45);border-radius:14px;background:linear-gradient(160deg,#16294a,#0d1a2e)}
+.voyager-me{display:flex;align-items:center;gap:10px;min-width:0}
+.voyager-me .voyager-avatar{width:60px;height:60px}
+.voyager-me>div{min-width:0;display:grid;gap:1px}
+.voyager-me strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-size:15px}
+.voyager-me small{color:#b9c8e0}
+#voyagerCard button{margin:0;min-height:40px;border:1px solid #28415b;border-radius:10px;background:#0c1828;color:#eafaff;font:inherit;font-weight:700}
+#voyagerCard .voyager-line{display:grid;gap:5px;padding:8px 10px;text-align:left}
+.voyager-medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.voyager-medal{display:grid;justify-items:center;gap:3px;color:var(--lumen-gold,#f2c96b);font-size:11px;text-align:center;line-height:1.25}
+.voyager-medal svg{width:34px;height:34px}
+.voyager-medal>span{color:#e8f0fb;overflow-wrap:anywhere;hyphens:auto}
+#voyagerCard .voyager-streak{display:flex;flex-wrap:wrap;gap:2px 8px;margin:0;color:#b9c8e0;font-size:12px}
+.voyager-streak b{color:#eafaff}
+.voyager-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.voyager-links button:last-child{grid-column:1/-1}
+
+.voyager-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px}
+.voyager-head h2{grid-column:2;margin:0;font-size:20px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.voyager-head h2:focus{outline:none}
+.voyager-head button{grid-row:1;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:#eafaff;font-size:22px}
+.voyager-head .voyager-close{grid-column:3}
+.voyager-status{margin:0;color:#9be8f4;font-size:13px;text-align:center}
+.voyager-status:empty{display:none}
+.voyager-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:8px;text-align:left}
+.voyager-body>*{margin:0}
+.voyager-body h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#b9c8e0}
+.voyager-body button{font:inherit;color:#eafaff;cursor:pointer}
+.voyager-body button:disabled{cursor:default}
+#voyagerModal button:focus-visible,#voyagerCard button:focus-visible,#voyagerNews:focus-visible{outline:3px solid #68e7ff;outline-offset:2px}
+.voyager-body ol,.voyager-body ul{list-style:none;padding:0;display:grid;gap:8px}
+.voyager-hero{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid rgba(242,201,107,.6);border-radius:16px;background:linear-gradient(160deg,#3a3014,#14213a);color:var(--lumen-gold,#f2c96b)}
+.voyager-hero .voyager-avatar,.voyager-hero>svg{flex:none;width:76px;height:76px}
+.voyager-hero .voyager-level{font-size:20px;line-height:1.2}
+.voyager-hero small{color:#d5dfec}
+.voyager-hero[data-state=locked]{border-color:#31475f;background:#0f1e33;color:#8fa6c9}
+.voyager-hero[data-state=locked] .voyager-level{color:#b9c8e0}
+.voyager-next{display:grid;gap:5px;font-size:14px}
+.voyager-next small,.voyager-note{color:#b9c8e0;font-size:12px;line-height:1.45}
+.voyager-journey li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:9px 10px;border:1px solid #24384f;border-radius:13px;background:#0f1e33}
+.voyager-journey svg{width:36px;height:36px;color:#8fa6c9}
+.voyager-journey strong{font-size:14px}
+.voyager-journey em{display:inline-block;padding:1px 7px;border-radius:99px;background:var(--lumen-gold,#f2c96b);color:#1c1503;font-size:11px;font-style:normal;font-weight:800}
+.voyager-journey small{display:block;color:#b9c8e0;font-size:12px}
+.voyager-journey [data-state=now]{border-color:var(--lumen-gold,#f2c96b)}
+.voyager-journey [data-state=now]>svg,.voyager-journey [data-state=won]>svg{color:var(--lumen-gold,#f2c96b)}
+.voyager-pills{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:124px}
+.voyager-pills[data-many=true]{grid-column:1/-1;justify-content:flex-start;max-width:none}
+.voyager-pills i{position:relative;min-width:20px;padding:2px 4px;border:1px solid #3a5069;border-radius:7px;color:#a9bbd2;font-size:11px;font-style:normal;font-weight:800;text-align:center}
+.voyager-pills [data-won=true]{border-color:transparent;background:var(--lumen-gold,#f2c96b);color:#1c1503}
+.voyager-body .voyager-title{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:12px;width:100%;padding:10px;border:1px solid #24384f;border-radius:13px;background:#0f1e33;text-align:left}
+.voyager-title>svg{width:44px;height:44px;color:#8fa6c9}
+.voyager-title>span{display:grid;gap:3px}
+.voyager-title small{color:#b9c8e0;font-size:12px}
+.voyager-title[data-state=won]{border-color:rgba(242,201,107,.5)}
+.voyager-title[data-state=won]>svg{color:var(--lumen-gold,#f2c96b)}
+.voyager-steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 8px;padding:8px 10px;border:1px solid #24384f;border-radius:12px;font-size:14px}
+.voyager-steps b{grid-row:span 2;align-self:center;color:#8fa6c9}
+.voyager-steps small{color:#b9c8e0;font-size:12px}
+.voyager-steps [data-state=now]{border-color:#68e7ff}
+.voyager-steps [data-state=won] b,.voyager-steps [data-state=won] small{color:var(--lumen-gold,#f2c96b)}
+.voyager-body .voyager-primary{width:100%;min-height:46px;border:0;border-radius:13px;background:linear-gradient(100deg,#61d9f6,#9985ff);color:#07182a;font-weight:900}
+.voyager-body .voyager-primary:disabled{background:#22364e;color:#a9bbd2}
+.voyager-preview{display:grid;place-items:center}
+.voyager-preview .voyager-avatar{width:120px;height:120px}
+.voyager-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.voyager-tabs button{min-height:44px;padding:4px;border:1px solid #28415b;border-radius:11px;background:#0c1828;font-weight:800}
+.voyager-tabs [aria-pressed=true]{border-color:#68e7ff;background:#17395a}
+.voyager-body .voyager-items{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.voyager-items button{display:grid;justify-items:center;align-content:start;gap:4px;width:100%;height:100%;padding:8px 4px;border:1px solid #24384f;border-radius:13px;background:#0f1e33;font-size:12px;overflow-wrap:anywhere}
+.voyager-items .voyager-avatar{width:56px;height:56px}
+.voyager-items small{color:#b9c8e0;font-size:11px}
+.voyager-items [aria-pressed=true]{border:2px solid var(--lumen-gold,#f2c96b)}
+.voyager-items button:disabled .voyager-avatar{opacity:.45}
+.voyager-sample{display:flex;align-items:center;gap:10px;padding:8px 12px;border:2px solid var(--lumen-cyan,#7fe3f2);border-radius:10px}
+.voyager-sample .voyager-avatar{width:34px;height:34px}
+.voyager-sample span{min-width:0}
+.voyager-sample small{display:block;color:#b9c8e0}
+
+#voyagerNews{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;box-sizing:border-box;grid-column:1/-1;width:100%;max-width:none;min-height:48px;margin:4px 0;padding:6px 12px;border:1px solid var(--lumen-gold,#f2c96b);border-radius:13px;background:linear-gradient(100deg,#3a3014,#14213a);color:#fff;font:inherit;text-align:left}
+#voyagerNews svg{width:34px;height:34px;color:var(--lumen-gold,#f2c96b)}
+#voyagerNews>span:first-of-type{display:grid;line-height:1.25}
+#voyagerNews small{color:#e3d3a3;font-size:11px}
+#voyagerNews strong{font-size:14px}
+
+/* Names already on screen: the avatar sits in the existing medal or before the name. */
+.lumen-medal>.voyager-avatar{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;background:#0f2036}
+.lumen-rank-name>.voyager-avatar{width:26px;height:26px;margin-right:6px;vertical-align:middle}
+.duel-name>.voyager-avatar{display:block;width:44px;height:44px;margin:0 auto 4px}
+#playerCardTitle>.voyager-avatar{width:48px;height:48px;margin-right:10px;vertical-align:middle}
+.voyager-rank-grade{display:block;color:#b9c8e0;font-size:11px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+.lumen-rank-name>.voyager-rank-grade{padding-left:32px}
+.sky-reveal .voyager-rank-grade,.daily-theme .lumen-podium .voyager-rank-grade{display:none}
+@media(prefers-reduced-motion:no-preference){.voyager-bar i{transition:width .3s ease-out}}

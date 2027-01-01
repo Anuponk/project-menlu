@@ -56,6 +56,10 @@
     "20261230120000_quest5_grid_continuity_1568.sql": {
       "older_client": "works",
       "why": "Un client plus ancien joue encore l'ancienne grille de la quête 5 : ses victoires sont acceptées et gardent leur temps de révision 1 ; un nouveau départ classé sur cette grille n'est plus classé, sans boucle d'envoi. Il ignore la marque « ancienne grille ». Appliquer avant de publier le client de #1568."
+    },
+    "20270101100000_celestial_voyager_1585.sql": {
+      "older_client": "works",
+      "why": "Tables et fonctions nouvelles, livrées éteintes ; aucune écriture sur les scores, badges, XP ou achats. Un client plus ancien n'appelle rien ; un client plus récent sans la migration n'affiche rien."
     }
   }
 }

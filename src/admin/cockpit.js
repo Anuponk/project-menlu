@@ -46,6 +46,7 @@ import {
   pausableModules,
   renderReleases,
 } from './operations.js';
+import { voyagerFormHtml, voyagerPayload } from './voyager.js';
 import {
   overview,
   playerDetail,
@@ -730,7 +731,7 @@ async function readView(expected) {
     }
     case 'releases': {
       // One grouped read on opening: proofs, observed versions and public build.
-      const [version, releases, build, daily, pauses, health, restoration, backups] = await Promise.all([
+      const [version, releases, build, daily, pauses, health, restoration, backups, voyager] = await Promise.all([
         rpc('lumen_admin_version_health', { p_days: 7 }).catch(() => null),
         rpc('lumen_admin_cockpit_releases', { p_actor: owner }).catch(() => null),
         fetch('/build-info.json', { cache: 'no-store' })
@@ -747,8 +748,10 @@ async function readView(expected) {
         rpc('lumen_admin_restoration_trend').catch(() => null),
         // #1459: absent before its migration, the panel says so.
         rpc('lumen_admin_backup_checks').catch(() => null),
+        // #1590: absent before its migration, the panel says so.
+        rpc('lumen_admin_voyager', { p_expected_user_id: owner }, { cached: false }).catch(() => null),
       ]);
-      return { version, releases, build, daily, pauses, health, restoration, backups };
+      return { version, releases, build, daily, pauses, health, restoration, backups, voyager };
     }
     default:
       return null;
@@ -1908,6 +1911,11 @@ function activate(action, value) {
       if (label) showDrawer('Pause d’urgence · ' + label, pauseFormHtml(value));
       break;
     }
+    case 'voyager-form': {
+      const form = voyagerFormHtml(value);
+      if (form) showDrawer('Voyageur céleste', form);
+      break;
+    }
     case 'kpi': {
       const rule = kpiRules[value],
         r = period();
@@ -2093,7 +2101,7 @@ display.addEventListener('submit', (event) => {
 const pendingForm = new WeakMap();
 drawer.addEventListener('submit', async (event) => {
   const form = event.target;
-  if (!form.matches('[data-premium],[data-capacity-form],[data-release-form],[data-pause-form]') || !owner) return;
+  if (!form.matches('[data-premium],[data-capacity-form],[data-release-form],[data-pause-form],[data-voyager-form]') || !owner) return;
   event.preventDefault();
   const submit = form.querySelector('button[type="submit"]');
   if (submit.disabled) return;
@@ -2120,7 +2128,9 @@ drawer.addEventListener('submit', async (event) => {
       p_operation: operation,
     };
   } else {
-    const prepared = form.dataset.pauseForm
+    const prepared = form.dataset.voyagerForm
+      ? voyagerPayload(form.dataset.voyagerForm, data, expected)
+      : form.dataset.pauseForm
       ? pausePayload(form.dataset.pauseForm, data, expected)
       : form.dataset.releaseForm
       ? releasePayload(form.dataset.releaseForm, data, expected)
@@ -2157,6 +2167,8 @@ drawer.addEventListener('submit', async (event) => {
     error.textContent =
       failure.code === '42501'
         ? 'Cette opération exige une permission supplémentaire.'
+        : failure.code === '40001'
+        ? 'Le mode a changé entre-temps. Fermez, relisez l’état puis recommencez.'
         : 'Opération non confirmée. Vérifiez le motif ou les valeurs et réessayez.';
     submit.disabled = false;
   }

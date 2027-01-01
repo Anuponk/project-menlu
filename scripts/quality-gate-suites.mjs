@@ -11,6 +11,7 @@ export const nodeSuites=[
  'chapter-ii-grids-tests.mjs',
  'play-invitation-tests.mjs',
  'seven-days-tests.mjs',
+ 'voyager-tests.mjs',
  'google-direct-tests.mjs',
  'competition-ranking-tests.mjs',
  'companions-tests.mjs',
