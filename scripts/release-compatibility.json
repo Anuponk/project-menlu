@@ -60,6 +60,14 @@
     "20270101100000_celestial_voyager_1585.sql": {
       "older_client": "works",
       "why": "Tables et fonctions nouvelles, livrées éteintes ; aucune écriture sur les scores, badges, XP ou achats. Un client plus ancien n'appelle rien ; un client plus récent sans la migration n'affiche rien."
+    },
+    "20270101110000_guest_test_journeys_1582.sql": {
+      "older_client": "works",
+      "why": "Lectures du cockpit seulement : mêmes noms, mêmes paramètres, même forme de réponse, moins de profils de test comptés. Aucune écriture."
+    },
+    "20270101111000_companions_podium_1580.sql": {
+      "older_client": "works",
+      "why": "Même lecture, même forme de réponse, temps simulés repoussés derrière les premiers joueurs. Un client plus ancien affiche la liste reçue ; un client plus récent sans la migration aussi."
     }
   }
 }

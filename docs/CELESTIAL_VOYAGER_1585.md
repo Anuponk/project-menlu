@@ -2,9 +2,8 @@
 
 Grades, distinctions à niveaux, avatars et invitations, lus dans les preuves que Lumen possède déjà.
 
-**État : migration `20270101100000_celestial_voyager_1585.sql` écrite et testée, non appliquée en
-production. Mode « Désactivé ».** L'appliquer, puis allumer le pilote, demandent chacun l'accord du
-propriétaire.
+**État : migration `20270101100000_celestial_voyager_1585.sql` appliquée en production le 01/01/2027, avec
+l'accord du propriétaire. Mode « Désactivé ».** Allumer le pilote demande un accord séparé.
 
 ## Les trois modes (#1590)
 

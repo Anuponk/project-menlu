@@ -55,7 +55,6 @@ export default Object.freeze({
   'duel.differentBoard': "Different board: no comparison",
   'duel.noteDifferentBoard': "This result was played on another version of the board than the challenge. Both times stay recorded, with no winner.",
   'playerCard.open': "See {name}",
-  'playerCard.openCompanion': "See the virtual companion {name}",
   'playerCard.companion': "Virtual companion",
   'playerCard.companionTime': "Time to beat: {time}",
   'playerCard.companionCopy': "A training duel: it changes neither your ranking nor your badges.",

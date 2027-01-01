@@ -8,6 +8,12 @@ est implémenté ; il ne constitue pas un avis juridique (§8). Aucun résultat 
 n'est conservé dans le dépôt.
 
 Migration : `supabase/migrations/20261226090000_guest_journeys_1504.sql`.
+Invités de test (#1582) : `supabase/migrations/20270101110000_guest_test_journeys_1582.sql`, **pas
+appliquée**. `lumen_commands.test_journey(identité, compte)` regarde l'identité invitée autant que le compte
+rattaché, avec les deux marqueurs existants (`lumen.internal_capabilities`, `lumen_qa` des métadonnées
+applicatives). Ce parcours, les tunnels #1360 et #1365, la provenance #1507 et la référence #1525 l'utilisent.
+Un invité de test rattaché à un vrai compte est écarté, pas le compte. Calcul à la lecture : l'historique
+affiché est corrigé d'un coup ; un profil de test jamais marqué reste compté.
 Client : `src/analytics/guest-journey.js`, câblage dans `src/ui/game-screen.js`.
 Cockpit : `src/ui/analytics-guest-journeys.js`, Business › « Parcours invités ».
 

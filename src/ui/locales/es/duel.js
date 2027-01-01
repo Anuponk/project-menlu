@@ -55,7 +55,6 @@ export default Object.freeze({
   'duel.differentBoard': "Cuadrícula distinta: sin comparación",
   'duel.noteDifferentBoard': "Este resultado se jugó en otra versión de la cuadrícula que la del reto. Los dos tiempos se conservan, sin ganador.",
   'playerCard.open': "Ver a {name}",
-  'playerCard.openCompanion': "Ver al compañero virtual {name}",
   'playerCard.companion': "Compañero virtual",
   'playerCard.companionTime': "Tiempo que batir: {time}",
   'playerCard.companionCopy': "Duelo de entrenamiento: no cambia ni tu clasificación ni tus insignias.",

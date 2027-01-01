@@ -7,7 +7,7 @@ import { avatarSvg, iconSvg } from './voyager-avatar.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
-const ROWS = '.lumen-podium .lumen-step,.lumen-rank-row:not(.is-companion),.lumen-my-position,.duel-player';
+const ROWS = '.lumen-podium .lumen-step:not(.is-companion),.lumen-rank-row:not(.is-companion),.lumen-my-position,.duel-player';
 
 export function voyagerStyles(document) {
   const href = new URL('./voyager.css', import.meta.url).href;

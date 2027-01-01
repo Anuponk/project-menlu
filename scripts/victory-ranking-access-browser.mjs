@@ -185,7 +185,7 @@ export async function verifyVictoryRankingAccess(browser) {
          positions:rows.filter(e=>e.dataset.position).map(e=>Number(e.dataset.position)),
          companions:rows.filter(e=>e.dataset.companion).map(e=>e.textContent.replace(/\\s+/g,' ').trim()),
          mine:[...body.querySelectorAll('.is-mine,.lumen-rank-row.mine,[aria-current]')].map(e=>e.textContent.replace(/\\s+/g,' ').trim()),
-         note:body.textContent.includes('Les compagnons virtuels sont des repères de temps'),next:!!body.querySelector('.v2-competition-pages button:last-child:not(:disabled)')}})()`);
+         note:body.textContent.includes('temps simulés'),next:!!body.querySelector('.v2-competition-pages button:last-child:not(:disabled)')}})()`);
       assert.equal(list.title, 'Classement de la quête', label);
       assert.match(list.name, /Quête 5$/, label + ': the quest is named');
       assert.equal(list.tip, false, label + ': no Adventure points scale on a quest ranking');
@@ -193,8 +193,8 @@ export async function verifyVictoryRankingAccess(browser) {
       assert.deepEqual(list.positions, [4, 5, 6, 7, 8, 9, 10, 11, 12, 13], label + ': the human places 4 to 13 on the first page');
       assert.equal(list.companions.length, 1, label + ': one virtual companion ' + JSON.stringify(list));
       assert.match(list.companions[0], /Écho Véga.*2:15/, label + ': the companion is a time mark');
-      assert.equal(list.note, true, label + ': companions are told apart from the ranked players');
-      assert.equal(list.mine.length, 1, label + ': the guest sees its own place once ' + JSON.stringify(list.mine));
+      assert.equal(list.note, true, label + ': one notice says that simulated times complete the list');
+      assert.equal(list.mine.length, 1, label + ': the guest sees its own row once ' + JSON.stringify(list.mine));
       assert.match(list.mine[0], /Gardien-4821/, label + ': under its temporary nickname');
       assert.equal(list.next, true, label + ': 18 players: a next page');
       await evaluate(`document.querySelector('#groupRankingBody .v2-competition-pages button:last-child').click()`);
