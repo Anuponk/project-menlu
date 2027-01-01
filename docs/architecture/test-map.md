@@ -94,6 +94,7 @@ hidden players not counted, target setting, stop, day never above ten lines, pod
 unchanged) and `companions-tests.mjs` (same row as a player, ten lines, line numbers over the pages).
 Test guests #1582: `fixtures/guest-test-journeys-1582.sql` (both markers, signed up or not, five readings).
 Flash challenges #1584: `flash-challenge-tests.mjs` (whole catalogue, exact limit, attempt begun before the rule).
+Session refused after a lost reply #1593: `sync-conflict-1593-tests.mjs` (own write, other device, waiting wins).
 Save notice: `sync-notice-tests.mjs` (never on the game screen unless the win is unprotected).
 
 Reinstalled app #1544: `daily-push-ui-tests.mjs` (Android on / browser denied, late answer, retry,

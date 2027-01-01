@@ -145,6 +145,7 @@ import {createMyReports} from './my-reports.js';
 import {createGroupRanking} from './group-ranking.js';
 import {createDiagnosticReporter,mapCloudDiagnostic,installDiagnosticListeners,diagnosticErrorKind} from '../persistence/diagnostic-reporter.js';
 import {createSyncPresentation} from "../persistence/sync-presentation.js";
+import {createUnconfirmedWrites} from "../persistence/unconfirmed-writes.js";
 import {walletCommandsSupported,recoverWalletCacheDurably} from "../persistence/wallet-command.js";
 import {applyLegacyVictory} from "../campaign/legacy-victory.js";
 import {createCampaign,sequentialCount,campaignQuestCount,isCampaignFinalQuest,isCampaignComplete,constellationQuestIndices,constellationGridRange,chapterForGrid,milestoneFor,skyStarsForGrid,bonusChallengeFor,challengeFor,constellationCheckpoint,constellationStateForEarned,starsAwardedForGrid} from "../campaign/progression.js";
@@ -483,6 +484,7 @@ const outboxHealthReporter=createOutboxHealthReporter({storage:localStorage,send
  if(result.error?.code==='PGRST202'&&'p_native_version' in payload){const {p_native_version,...rest}=payload;result=await client.rpc('lumen_record_outbox_health',rest)}
  if(result.error)throw Error('Observation unavailable');
 }});
+const unconfirmedWrites=createUnconfirmedWrites();
 const syncPresentation=createSyncPresentation({onChange:view=>{
  renderSyncStatus(view);
  // Capture failure can make BOTH outbox stores unreadable. Report that risk
@@ -796,11 +798,13 @@ async function flushCloudProfile(){
  const savingCloudClient=lumenSupabase;
  const sameSavingSession=()=>lumenUser?.id===savingUserId&&lumenSupabase===savingCloudClient&&!authSessionPending&&!qaActive&&cloudProfileReady;
  const current=JSON.parse(JSON.stringify(lumenProgress));
+ let rebased=false;
  cloudProfileInFlight=(async()=>{
   try{
    const savedBaseline=await compareAndSwapCloudProfile(savingCloudClient,current,cloudProfileBaseline,{userId:savingUserId});
    if(!sameSavingSession())return false;
    cloudProfileBaseline=savedBaseline;
+   unconfirmedWrites.clear();
    // Verify the secondary legacy progress table as well as the full profile.
    // Failure must remain observable, not masquerade as successful sync.
    const mirror=await verifyLegacyProgressMirror();
@@ -825,7 +829,7 @@ async function flushCloudProfile(){
     if(remote && sameCloudProfile(remote,current)){
      // A matching snapshot does not prove that the secondary progress mirror
      // was saved. Apply the same verification as the normal successful path.
-     cloudProfileBaseline=remote;
+     cloudProfileBaseline=remote;unconfirmedWrites.clear();
      const mirror=await verifyLegacyProgressMirror();
      if(!sameSavingSession())return false;
      if(!mirror.ok){
@@ -838,17 +842,27 @@ async function flushCloudProfile(){
      recordCloudDiagnostic("flush_success",{profileReady:cloudProfileReady,legacyMirrorVerified:true,recoveredAfterError:true});
      return true;
     }
+    // #1593: the stored profile is an earlier write of this session whose reply was lost.
+    // It is the right baseline: send again at once. Anything else is a real conflict.
+    if(unconfirmedWrites.includes(savingUserId,remote)){
+     cloudProfileBaseline=remote;unconfirmedWrites.clear();rebased=true;
+     recordCloudDiagnostic("flush_rebased",{reason:"lost_reply"});
+     return false;
+    }
+    unconfirmedWrites.add(savingUserId,current);
     if(remote && cloudProfileBaseline && !sameCloudProfile(remote,cloudProfileBaseline)){cloudProfileFailure={reason:"conflict"};recordCloudDiagnostic("flush_conflict",{kind:"version"});preserveUnsyncedCloudProgress("version-conflict")}
-   }catch(readError){console.warn("Lumen cloud verification unavailable",readError)}
+   }catch(readError){unconfirmedWrites.add(savingUserId,current);console.warn("Lumen cloud verification unavailable",readError)}
    console.warn("Lumen cloud save not confirmed; progress must not advance",e);
    return false;
   }finally{
    cloudProfileBusy=false;
+   if(rebased){cloudProfileDirty=false;return flushCloudProfile()}
    if(cloudProfileDirty){cloudProfileDirty=false;scheduleCloudProfile()}
    // #1010: the replay scheduler stops when it is woken while a save is busy or
    // dirty (nearly always during play), leaving a pending victory until reload.
    // A settled save is the moment it can run again.
    else try{if(outboxRetryWanted)canonicalRecovery.schedule()}catch{}
+   if(cloudProfileFailure)maintainBackupsSoon();
    try{syncMobileAuthUI()}catch{}
   }
  })();
@@ -957,9 +971,17 @@ function scheduleCloudProfile(){
 // A victory saved while offline must be retried even when the full profile
 // had no pending dirty snapshot. Only the signed-in session may replay it.
 let canonicalOutboxRetryInFlight=false;
-function canReplayCanonicalOutbox(){
+// #1593: between two quests played in a row, a confirmed result screen is the only calm moment.
+// Nothing may be unsaved then, because the verified profile replaces the one in memory.
+function confirmedQuestSettled(){
+ return !pendingVictoryView&&!canonicalVictoryInFlight&&attemptEngine.snapshot()?.state===ATTEMPT_STATES.COMPLETED;
+}
+function nothingUnsaved(){return cloudProfileReady&&!cloudProfileDirty&&!cloudProfileBusy&&cloudProfileTimer===null&&!cloudProfileFailure}
+// `started`: a replay begun on that screen may end while the next quest opens.
+function canReplayCanonicalOutbox({started=false}={}){
  if(legacyVictoryBusy)return false;
- if(qaActive||!lumenUser||!lumenSupabase||authSessionPending||cloudProfileBusy||canonicalActiveQuest||document.visibilityState==="hidden"||navigator.onLine===false)return false;
+ if(canonicalActiveQuest&&!(nothingUnsaved()&&(started||confirmedQuestSettled())))return false;
+ if(qaActive||!lumenUser||!lumenSupabase||authSessionPending||cloudProfileBusy||document.visibilityState==="hidden"||navigator.onLine===false)return false;
  try{if(sessionStorage.getItem("lumenPasswordRecoveryPending")==="1")return false}catch{return false}
  if(cloudProfileReady)return !cloudProfileDirty;
  return cloudProfileFailure?.reason==="partial_reconciliation"&&canonicalRecoveryContext?.userId===lumenUser.id&&canonicalRecoveryContext?.client===lumenSupabase;
@@ -987,8 +1009,8 @@ async function recoverQueuedLegacyReceipt(ownerId,client,entry,sessionValid){
 }
 async function retryPendingCanonicalOutboxOnReconnect(){
  if(canonicalOutboxRetryInFlight||!canReplayCanonicalOutbox())return;
- const userId=lumenUser.id,client=lumenSupabase;
- const sessionValid=()=>lumenUser?.id===userId&&lumenSupabase===client&&canReplayCanonicalOutbox();
+ const userId=lumenUser.id,client=lumenSupabase,started=!!canonicalActiveQuest,baseline=cloudProfileBaseline;
+ const sessionValid=()=>lumenUser?.id===userId&&lumenSupabase===client&&canReplayCanonicalOutbox({started});
  // Acquire before the first async read: online/resume can race the timer.
  canonicalOutboxRetryInFlight=true;
  try{
@@ -1005,11 +1027,19 @@ async function retryPendingCanonicalOutboxOnReconnect(){
    recordCloudDiagnostic("canonical_outbox_reconnect_replayed",{count:confirmed.length});
    // Do not overwrite in-memory local progress that could include an unsynced
    // play. Re-run the normal non-destructive hydration on next navigation.
-   if(cloudProfileReady&&!cloudProfileDirty&&!cloudProfileBusy&&!canonicalActiveQuest)location.reload();
+   if(started){if(cloudProfileBaseline===baseline)adoptVerifiedProfile(confirmed.at(-1).profile)}
+   else if(cloudProfileReady&&!cloudProfileDirty&&!cloudProfileBusy&&!canonicalActiveQuest)location.reload();
    else recordCloudDiagnostic("canonical_outbox_isolated_recovered",{count:confirmed.length,fullSync:false});
   }
  }catch(error){recordCloudDiagnostic("canonical_outbox_reconnect_failed",{reason:"retry"})}
  finally{canonicalOutboxRetryInFlight=false}
+}
+// Only after nothingUnsaved(): the server's verified answer holds every victory just replayed.
+function adoptVerifiedProfile(profile){
+ lumenProgress=profile;cloudProfileBaseline=cloneConfirmedProfile(profile);
+ cloudProfileReady=false;
+ try{saveLumenProgress()}catch{recordCloudDiagnostic("canonical_local_cache_pending",{reason:"storage"})}finally{cloudProfileReady=true}
+ refreshJourney();updateAuthUI();
 }
 function retryPendingCloudWriteOnReconnect(){
  if(pendingVictoryView&&navigator.onLine!==false)void retryPresentedVictory({automatic:true});
@@ -5571,7 +5601,7 @@ async function refreshCanonicalOutboxNotice(ownerId){
   if(lumenUser?.id===ownerId){canonicalOutboxNotice="storage";updateAuthUI()}return 1}
 }
 function canReplayLegacyOutbox(){
- return canReplayCanonicalOutbox()&&!legacyCommandInFlight&&!legacyVictoryRetry&&
+ return !canonicalActiveQuest&&canReplayCanonicalOutbox()&&!legacyCommandInFlight&&!legacyVictoryRetry&&
   ![ATTEMPT_STATES.RUNNING,ATTEMPT_STATES.PAUSED].includes(attemptEngine.snapshot()?.state);
 }
 async function retryPendingLegacyOutboxOnReconnect(){
@@ -5748,7 +5778,9 @@ async function celebrateCanonicalSuccess(){
    // The immutable intent has already been durably captured for replay.
    if(typeof navigator!=="undefined"&&navigator.onLine===false)throw Error("Victoire conservée localement, appareil hors ligne");
    if(!cloudProfileReady)throw Error("Victoire conservée localement, cloud non prêt");
-   if(cloudProfileDirty&&!(await confirmCloudReward({durable:true})))throw Error('Verified baseline pending');
+   // #1593: a refused save must not hold the win back. The command is the server's own, reads
+   // its own profile, and answers with the verified one; the local copy is already checkpointed.
+   if(cloudProfileDirty&&!(await confirmCloudReward({durable:true}))&&cloudProfileFailure?.reason!=='conflict')throw Error('Verified baseline pending');
    if(!sameVictoryContext())return;
    victoryStage='receipt_read';
    const recovered=operationId?await loadCommittedCanonicalAttempt(ownerClient,q,operationId,{userId:ownerId,sessionValid:sameVictoryContext}):null;
@@ -5808,8 +5840,11 @@ async function celebrateCanonicalSuccess(){
  }
  lumenProgress=committed.profile;pendingVictoryView=null;syncPresentation.acknowledged();syncPresentation.celebration(true);
  prepareCelestialVictory(celestialBefore,q,committed.newlyCompleted,reusedVictory||committed.alreadySaved);
- if(!qaActive&&lumenUser)void refreshCanonicalOutboxNotice(lumenUser.id);
- if(!qaActive&&lumenUser){cloudProfileBaseline=cloneConfirmedProfile(committed.profile)}
+ if(!qaActive&&lumenUser)void Promise.resolve(refreshCanonicalOutboxNotice(lumenUser.id)).then(waiting=>{if(waiting>0)canonicalRecovery.schedule()});
+ if(!qaActive&&lumenUser){
+  cloudProfileBaseline=cloneConfirmedProfile(committed.profile);
+  if(['conflict','network'].includes(cloudProfileFailure?.reason))cloudProfileFailure=null;
+ }
  if(guestVictory){noteGuestInviteMoment(q,committed.newlyCompleted);void recordGuestRankedVictory(q,attempt)}
  const previousCloudReady=cloudProfileReady;
  cloudProfileReady=false;try{saveLumenProgress()}catch(error){recordCloudDiagnostic("canonical_local_cache_pending",{reason:"storage"})}finally{cloudProfileReady=previousCloudReady}
@@ -5916,7 +5951,7 @@ async function captureLegacyCommandVictory(){
   },SLOW_VICTORY_PENDING_MS);
   if(capabilityFailure)throw capabilityFailure;
   victoryStage='baseline';
-  if(!cloudProfileReady||canonicalOutboxRetryInFlight||(cloudProfileDirty&&!(await flushCloudProfile())))throw Error('Verified baseline pending');
+  if(!cloudProfileReady||canonicalOutboxRetryInFlight||(cloudProfileDirty&&!(await flushCloudProfile())&&cloudProfileFailure?.reason!=='conflict'))throw Error('Verified baseline pending');
   if(!sameContext())return {handled:true};
   const before=structuredClone(lumenProgress);
   if(cloudProfileTimer!==null){clearTimeout(cloudProfileTimer);cloudProfileTimer=null}
@@ -7015,6 +7050,18 @@ async function autoMaintainRecoveryBackups(){
  if(result.interrupted)setTimeout(()=>void autoMaintainRecoveryBackups(),60000);
 }
 setTimeout(()=>void autoMaintainRecoveryBackups(),20000);
+// #1593: a refused save leaves a full checkpoint each time. In a long session they filled the
+// device: the same verified archiving runs again, at most once a minute.
+let backupsSoonTimer=null,backupsSoonAt=0;
+function maintainBackupsSoon(){
+ if(backupsSoonTimer!==null||qaActive)return;
+ backupsSoonTimer=setTimeout(async()=>{
+  const user=lumenUser,client=lumenSupabase;
+  const result=await maintainRecoveryBackups(localStorage,{sessionValid:()=>lumenUser===user&&lumenSupabase===client&&!authSessionPending}).catch(()=>null);
+  if(result?.ran)recordCloudDiagnostic('local_backups_maintained',{archived:result.archived,batches:result.batches,failed:!!result.failed,interrupted:!!result.interrupted});
+  backupsSoonAt=Date.now();backupsSoonTimer=null;
+ },Math.max(5000,backupsSoonAt+60000-Date.now()));
+}
 // #730: Stripe Checkout on the web/PWA only, never in the Play app. TEST phase: only
 // accounts holding the server capability « stripe_test_checkout ». The server reads every
 // payment back from Stripe and records it (#728); a Stripe return URL never grants.

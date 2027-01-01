@@ -133,7 +133,7 @@ for(const detail of ['canonical_reward_conflict','storage_quota','backup_unverif
 }
 const verdicts=[];
 const flushContext=vm.createContext({legacyCommandInFlight:false,cloudProfileBusy:false,cloudProfileDirty:false,cloudProfileReady:true,
- lumenUser:{id:'a'},lumenSupabase:{},qaActive:false,authSessionPending:false,lumenProgress:{solved:{},badges:{}},cloudProfileBaseline:{solved:{},badges:{}},cloudProfileInFlight:null,cloudProfileFailure:null,
+ lumenUser:{id:'a'},lumenSupabase:{},qaActive:false,authSessionPending:false,lumenProgress:{solved:{},badges:{}},cloudProfileBaseline:{solved:{},badges:{}},cloudProfileInFlight:null,unconfirmedWrites:{clear(){}},cloudProfileFailure:null,
  compareAndSwapCloudProfile:async()=>({solved:{},badges:{}}),verifyLegacyProgressMirror:async()=>({ok:true}),recordCloudDiagnostic(){},
  syncMobileAuthUI(){verdicts.push(flushContext.cloudProfileBusy)}});
 vm.runInContext(functionSource(ui,'flushCloudProfile'),flushContext);
