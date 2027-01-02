@@ -192,6 +192,15 @@ function nextItem(grade, earned) {
   }
   return null;
 }
+
+// The frame and the halo the server put on by itself: the most prestigious won, on a starting
+// guardian. Anything else was chosen by the player. Empty: nothing to say.
+export function dressedLook(model) {
+  const best = (slot) => model.items.filter((entry) => entry.slot === slot && entry.unlocked).at(-1);
+  if (model.look.guardian !== ITEMS[0].id) return [];
+  const worn = ['frame', 'halo'].map((slot) => model.items.find((entry) => entry.slot === slot && entry.id === model.look[slot])).filter((entry) => entry?.step);
+  return worn.every((entry) => entry.id === best(entry.slot)?.id) ? worn : [];
+}
 // The level announced after a win: the highest new grade, else the first new title.
 export function celebration(model) {
   if (!model?.fresh.length) return null;

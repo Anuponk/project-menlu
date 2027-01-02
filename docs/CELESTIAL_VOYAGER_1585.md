@@ -80,6 +80,11 @@ dessin. Les 8 anciens dessins ne s'affichent qu'aux comptes qui les possèdent.
 - **Sortie sans enregistrer** : si un choix enregistrable a changé, la croix, Échap, un appui à côté ou le retour
   Android demandent d'abord « Enregistrer ton avatar ? » (enregistrer, quitter sans enregistrer, continuer). Un
   élément verrouillé seulement essayé ne demande rien ; si l'enregistrement échoue, l'écran reste ouvert.
+- **Premier rattrapage** : le serveur équipe sans annonce ; une ligne dans Mon ciel le dit une fois, avec « Changer »
+  (`dressedLook`, `lumenVoyagerLookSeenV1`).
+- **Titre par défaut** : la distinction de plus haut niveau est affichée ; à niveau égal, champion, podium, maître des
+  étoiles, duelliste, veilleur, explorateur, défieur, ambassadeur, première lueur. Un titre choisi ou retiré par le
+  joueur est gardé (`title_chosen`, migration `20270102160000`).
 - **Équipement automatique** : un cadre ou un halo gagné s'équipe une fois, à son déblocage, et l'écran de
   résultat l'annonce. Un choix fait ensuite par le joueur est respecté jusqu'au prochain déblocage. Le premier
   rattrapage ne remplit que les emplacements vides, en silence.

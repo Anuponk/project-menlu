@@ -3490,6 +3490,10 @@ html[data-ux="v2"] .v2-competition-heading{justify-content:space-between}
 .v2-sky-daily-copy strong{color:#ffe29a;line-height:1.2}
 .v2-sky-daily-copy small{color:#c9d6e6;font-size:12px}
 .v2-sky-daily-action{padding:8px 12px;border-radius:11px;background:#f3ce7a;color:#241a0b;font-weight:900;white-space:nowrap}
+.v2-sky-look{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;margin:0 0 6px;border:1px solid #5d6fb5;border-radius:16px;background:linear-gradient(100deg,#2a2a58,#1a2236 80%)}
+.v2-sky-look button{min-height:48px;border:0;background:none;color:#fff;font:inherit}
+.v2-sky-look-open{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0 6px 12px;text-align:left}
+.v2-sky-look-action{color:#a5f0fa;font-weight:900;white-space:nowrap}
 .v2-sky-daily[data-state="done"]{border-color:#3f9a72;background:linear-gradient(100deg,#174a3c,#1a2236 80%)}
 .v2-sky-daily[data-state="done"] .v2-sky-daily-action{background:#1d3550;color:#a5f0fa}
 html[data-ux="v2"] #socialHubMenu>:is(.v2-group,#openFriends,#openMyChallenges,#socialRankings,#socialDaily,#socialNotifications){display:none}

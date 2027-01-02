@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { DEFAULT_LOOK, GRADE_STEPS, ITEMS, SLOTS, TITLE_STEPS, celebration, roman, stepById, voyagerModel } from '../src/campaign/voyager-catalogue.js';
+import { DEFAULT_LOOK, GRADE_STEPS, ITEMS, SLOTS, TITLE_STEPS, celebration, dressedLook, roman, stepById, voyagerModel } from '../src/campaign/voyager-catalogue.js';
 import { VOYAGER_CLOSED_MS, VOYAGER_KEEP_MS, VOYAGER_OPENED_MS, VOYAGER_OPEN_MS, createVoyager } from '../src/persistence/voyager.js';
 import { INVITE_KEEP_MS, createInviteReceiver, inviteUrl } from '../src/acquisition/invite-code.js';
 import { avatarSvg, iconSvg, itemSvg } from '../src/ui/voyager-avatar.js';
@@ -65,6 +65,15 @@ test('one announcement: the highest new grade, else a title', () => {
   const many = say('guardian-1', 'guardian-3', 'podium-1');
   assert.deepEqual([many.step.id, many.grade, many.items.map((i) => i.id)], ['guardian-3', true, ['fox', 'ice', 'lunar_veil', 'celestial', 'starry']]);
   assert.deepEqual([say('duelist-1').step.id, say('duelist-1').grade], ['duelist-1', false]);
+});
+test('an avatar dressed by itself: the best won on a starting guardian, never a choice', () => {
+  const steps = ['guardian-1', 'podium-1', 'daily_watch-1'].map((id) => ({ id }));
+  const said = (look) => dressedLook(voyagerModel(answer({ steps, look: { ...DEFAULT_LOOK, ...look } }))).map((i) => i.id);
+  assert.deepEqual(said({ frame: 'celestial', halo: 'glow_snow' }), ['celestial', 'glow_snow']);
+  assert.deepEqual(said({ frame: 'celestial' }), ['celestial']);
+  assert.deepEqual(said({}), [], 'nothing worn');
+  assert.deepEqual(said({ frame: 'podium', halo: 'glow_snow' }), [], 'a lesser frame was chosen');
+  assert.deepEqual(said({ guardian: 'fox', frame: 'celestial', halo: 'glow_snow' }), [], 'a guardian is always chosen');
 });
 test('drawings: every item and track, an unknown one falls back, no outside file', () => {
   for (const item of ITEMS) assert.match(avatarSvg({ ...DEFAULT_LOOK, [item.slot]: item.id }, 10), /^<svg .*aria-hidden="true".*<\/svg>$/);

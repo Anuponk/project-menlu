@@ -7694,7 +7694,7 @@ function ensureV2Sky(){
  const v2SkyModel=()=>mapCatalogueOverride||playerMapModel();
  // #1241: « Bienvenue dans Mon ciel » points at the real quest 1 (then quest 2 once).
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
-  accountBanner:skyAccountBanner,dailyBanner:skyDailyBanner,
+  accountBanner:skyAccountBanner,dailyBanner:skyDailyBanner,lookNotice:()=>voyager?.lookNotice()??null,
  adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
  // #1315: the constellation's own rank and ranking (#974 totals, same eligibility).
  constellationRank:id=>v2ConstellationPosition.load(id),
@@ -8495,6 +8495,7 @@ sevenDays=createSevenDays({document,section:document.getElementById('mySpaceSeve
  rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:new Error('cloud_unavailable')})});
 // #1585: « Voyageur céleste », closed unless the server says this account is eligible.
 voyager=createVoyagerEntry({document,storage:qaActive||previewDay?null:localStorage,owner:()=>lumenUser?.id||null,
+ onNotice:()=>{if(v2Sky&&!document.getElementById('mapModal').hidden)queueMicrotask(()=>v2Sky.render())},
  onCareer:()=>{document.getElementById('mobileAuthPopover').hidden=true;document.getElementById('mobileAccount').setAttribute('aria-expanded','false');v2Shell.go.play();ensureV2Competition().open({tab:'rankings',ranking:'career',origin:document.getElementById('mobileAccount')})},
  rpc:(name,args)=>lumenSupabase.rpc(name,args),t,locale:contentLocale,nickname:()=>lumenNickname,hold:()=>menuPause.hold(),
  invite:shareLumen,optedOut:()=>audienceOptedOut(),allowed:()=>!!lumenUser&&!!lumenSupabase&&!qaActive&&!previewDay&&!automatedBrowser()});
