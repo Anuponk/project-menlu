@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { DEFAULT_LOOK, GRADE_STEPS, ITEMS, SLOTS, TITLE_STEPS, celebration, dressedLook, roman, stepById, voyagerModel } from '../src/campaign/voyager-catalogue.js';
+import { DEFAULT_LOOK, GRADE_STEPS, ITEMS, SLOTS, TITLE_STEPS, celebration, dressedLook, praised, roman, stepById, voyagerModel } from '../src/campaign/voyager-catalogue.js';
 import { VOYAGER_CLOSED_MS, VOYAGER_KEEP_MS, VOYAGER_OPENED_MS, VOYAGER_OPEN_MS, createVoyager } from '../src/persistence/voyager.js';
 import { INVITE_KEEP_MS, createInviteReceiver, inviteUrl } from '../src/acquisition/invite-code.js';
 import { avatarSvg, iconSvg, itemSvg } from '../src/ui/voyager-avatar.js';
@@ -65,6 +65,12 @@ test('one announcement: the highest new grade, else a title', () => {
   const many = say('guardian-1', 'guardian-3', 'podium-1');
   assert.deepEqual([many.step.id, many.grade, many.items.map((i) => i.id)], ['guardian-3', true, ['fox', 'ice', 'lunar_veil', 'celestial', 'starry']]);
   assert.deepEqual([say('duelist-1').step.id, say('duelist-1').grade], ['duelist-1', false]);
+});
+test('congratulations: one grade, each title at its highest level, a beginner left in peace', () => {
+  const said = (...ids) => praised(ids).map((step) => step.id);
+  assert.deepEqual(said('scout-2', 'scout-3', 'first_light-1'), []);
+  assert.deepEqual(said('guardian-1', 'guardian-3', 'podium-1', 'podium-2', 'explorer-1', 'podium-1'), ['guardian-3', 'podium-2', 'explorer-1']);
+  assert.deepEqual(said('explorer-1', 'later-9'), ['explorer-1']);
 });
 test('an avatar dressed by itself: the best won on a starting guardian, never a choice', () => {
   const steps = ['guardian-1', 'podium-1', 'daily_watch-1'].map((id) => ({ id }));

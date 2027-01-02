@@ -113,6 +113,10 @@
       "older_client": "works",
       "why": "Une lecture de plus, qu'un client plus ancien n'appelle pas. Un client plus récent sans la migration ouvre les mêmes classements, sans afficher les places."
     },
+    "20270102180000_career_month_closure_1612.sql": {
+      "older_client": "works",
+      "why": "Même fonction, mêmes arguments et même réponse : seul le calcul d'un mois terminé change. Un client plus récent sans la migration lit des mois recalculés, comme avant."
+    },
     "20270102190000_store_review_measure_1606.sql": {
       "older_client": "works",
       "why": "Une table et deux fonctions nouvelles. Un client plus ancien n'appelle rien ; un client plus récent sans la migration voit son signal refusé, sans effet pour le joueur, et le cockpit dit que la mesure est absente."

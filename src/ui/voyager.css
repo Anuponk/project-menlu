@@ -100,6 +100,15 @@
 .voyager-owned{color:#d5dfec;font-size:13px;text-align:right}
 .voyager-tabs small{color:var(--lumen-gold,#f2c96b);font-weight:800}
 .voyager-body .voyager-wait{padding:9px 12px;border:1px solid var(--lumen-gold,#f2c96b);border-radius:10px;background:#2b2412;color:#ffe9b0;font-size:14px;text-align:center}
+.voyager-praise{display:grid;justify-items:center;gap:6px;padding:10px 0 4px;text-align:center}
+.voyager-praise>svg{width:92px;height:92px;color:var(--lumen-gold,#f2c96b);filter:drop-shadow(0 0 18px rgba(242,201,107,.45))}
+.voyager-praise>small{color:#e3d3a3;font-size:14px;font-weight:800}
+.voyager-praise>strong{font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.voyager-praise .voyager-medals{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px}
+.voyager-praise>p{margin:2px 0 0;color:#c9d6e6;font-size:14px;line-height:1.4}
+.voyager-body .voyager-secondary{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:#a5f0fa;font:inherit;font-weight:800}
+@media(prefers-reduced-motion:no-preference){.voyager-praise>svg{animation:voyager-praise .6s ease-out}}
+@keyframes voyager-praise{from{transform:scale(.6);opacity:0}}
 #voyagerNews{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;box-sizing:border-box;grid-column:1/-1;width:100%;max-width:none;min-height:48px;margin:4px 0;padding:6px 12px;border:1px solid var(--lumen-gold,#f2c96b);border-radius:13px;background:linear-gradient(100deg,#3a3014,#14213a);color:#fff;font:inherit;text-align:left}
 #voyagerNews svg{width:34px;height:34px;color:var(--lumen-gold,#f2c96b)}
 #voyagerNews>span:first-of-type{display:grid;line-height:1.25}

@@ -201,6 +201,15 @@ export function dressedLook(model) {
   const worn = ['frame', 'halo'].map((slot) => model.items.find((entry) => entry.slot === slot && entry.id === model.look[slot])).filter((entry) => entry?.step);
   return worn.every((entry) => entry.id === best(entry.slot)?.id) ? worn : [];
 }
+// #1614: what deserves congratulations, said together: the highest new grade and the highest level of
+// each new title. The first steps of a beginner (scout, first light) keep their line in the result.
+const QUIET = ['scout', 'first_light'];
+export function praised(ids) {
+  const steps = [...new Set(ids)].map(stepById).filter((step) => step && !QUIET.includes(step.track));
+  const grade = steps.filter((step) => GRADE_STEPS.includes(step)).sort((a, b) => GRADE_STEPS.indexOf(b) - GRADE_STEPS.indexOf(a))[0];
+  const titles = TITLE_TRACKS.map((track) => steps.filter((step) => TITLE_STEPS.includes(step) && step.track === track).sort((a, b) => b.level - a.level)[0]);
+  return [grade, ...titles].filter(Boolean);
+}
 // The level announced after a win: the highest new grade, else the first new title.
 export function celebration(model) {
   if (!model?.fresh.length) return null;

@@ -180,6 +180,7 @@ export function createV2Shell({
   let historyScope;
   let historyActivation = 0;
   let nav;
+  let barSize = null;
   let bell;
   let sound;
   let observer;
@@ -492,6 +493,15 @@ export function createV2Shell({
       }
       nav.hidden = false;
       bell.hidden = false;
+      // #1610: the screens end above the bar, whatever its height (languages, text size, safe area).
+      const Resize = view?.ResizeObserver;
+      if (Resize && !barSize) {
+        barSize = new Resize(() => {
+          const height = Math.ceil(nav.getBoundingClientRect().height);
+          if (height) root.style.setProperty('--v2-nav-space', height + 'px');
+        });
+        barSize.observe(nav, { box: 'border-box' });
+      }
       render();
     } else {
       historyScope = null;

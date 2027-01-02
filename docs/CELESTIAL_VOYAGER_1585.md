@@ -85,6 +85,9 @@ dessin. Les 8 anciens dessins ne s'affichent qu'aux comptes qui les possèdent.
 - **Titre par défaut** : la distinction de plus haut niveau est affichée ; à niveau égal, champion, podium, maître des
   étoiles, duelliste, veilleur, explorateur, défieur, ambassadeur, première lueur. Un titre choisi ou retiré par le
   joueur est gardé (`title_chosen`, migration `20270102160000`).
+- **Félicitations** (#1614) : une seule carte pour tout ce qui a été gagné, sur un écran calme (Mon ciel, Compétition ou
+  Amis, sans rien au-dessus), 1,2 s après la fin des autres célébrations. Jamais pendant une grille. Gardée jusqu'à son
+  affichage, même après fermeture. Éclaireur et Première lueur gardent la seule ligne du résultat.
 - **Équipement automatique** : un cadre ou un halo gagné s'équipe une fois, à son déblocage, et l'écran de
   résultat l'annonce. Un choix fait ensuite par le joueur est respecté jusqu'au prochain déblocage. Le premier
   rattrapage ne remplit que les emplacements vides, en silence.

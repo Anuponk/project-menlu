@@ -3787,4 +3787,8 @@ Migration `20270102160000_voyager_default_title_1585.sql`: `voyager_looks.title_
 
 Migration `20270102170000_my_sky_places_1617.sql`: `lumen_my_sky_places` gives the caller's place and the number of ranked players for every chapter, adventure and constellation, from the totals of `lumen_group_ranking`. Read only, no name nor score; one request when « Classements › Mon ciel » opens, kept one minute.
 
+Migration `20270102180000_career_month_closure_1612.sql`: `career_closures` and `career_months` (month, account, XP, place; erasure: delete) keep each finished month of the XP ranking. `close_career_months()` runs daily (`lumen-career-closure`, 01:07 UTC), closes every finished month not closed yet and otherwise does nothing. Places are final; a withdrawn player is hidden. The career ranking still reads the receipts: they cannot be purged.
+
+Device memory `lumenVoyagerPraiseV1` (#1614): levels won and not congratulated yet, for one account, removed when the card is shown.
+
 Navigation (#1598): opening « Amis » reads the friend list, the inbox and the sent challenges; the badge may read the first two again; the duels themselves are read by « Compétition › Duels » only.

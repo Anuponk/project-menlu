@@ -30,7 +30,7 @@ const extra = `
      return {data:{scoringVersion:2,scope:args.p_scope,since:'2026-10-18T00:00:00Z',month:args.p_scope==='month'?args.p_month??'2026-11-01':null,firstMonth:args.p_scope==='month'?'2026-10-01':null,from:args.p_scope==='month'?'2026-11-01T00:00:00Z':null,participants:20,top:all.slice(0,3),personal:all[14],rows:all.slice(args.p_offset,args.p_offset+args.p_limit),more:args.p_offset+args.p_limit<20}}}
     if(name==='lumen_my_sky_places'){(window.__places??=[]).push(1);if(window.__placesFail)return {error:{code:'PGRST202'},status:404};
      return {data:{v:1,places:{'chapter-01':[4,30],'base-real-sky':[2,30],'real-adventure-02':[null,6],'real-01':[1,27],'real-02':[3,24],'real-03':[null,16]}}}}
-    if(name==='lumen_friend_list')return {data:[{nickname:'Lyra',state:'friends'},{nickname:'Nova Longue-Traîne',state:'friends'},{nickname:'Sirius',state:'incoming'}]};
+    if(name==='lumen_friend_list')return {data:window.__friends?Array.from({length:window.__friends},(_,i)=>({nickname:'Ami '+i,state:i?'friends':'incoming'})):[{nickname:'Lyra',state:'friends'},{nickname:'Nova Longue-Traîne',state:'friends'},{nickname:'Sirius',state:'incoming'}]};
     if(name==='lumen_challenge_inbox')return {data:{received:[1,2].map(n=>({challenge_id:n===1?'${ID(1)}':'${ID(2)}',sender:n===1?'Lyra':'Sirius',status:'pending',created_at:'2026-11-27T10:00:00Z',...${JSON.stringify(grid)}})),sent:[]}};
     if(name==='lumen_player_card')return {data:{ref:'ref-1',nickname:args.p_nickname,friend:'friends',duel:'open',blocked:false}};
     if(name==='lumen_challenge_quests')return {data:[{quest_id:'${quest.id}',grid_revision:${grid.grid_revision},seconds:61,assisted:false}]};
@@ -171,6 +171,33 @@ try {
     assert.deepEqual(await layout('#socialHub'), fine, 'friends ' + width);
   }
   results.push('layout');
+
+  // #1610: at the end of each screen, the last line is above the bar: long lists, two-line labels, safe area.
+  const crowd = "window.__friends=18;";
+  const bottom = (selector) => evaluate(`(()=>{const layer=document.querySelector(${JSON.stringify(selector)}),bar=document.getElementById('v2Nav').getBoundingClientRect().top;
+    for(const n of [layer,...layer.querySelectorAll('*')])if(n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY))n.scrollTop=1e6;
+    return bar-Math.max(...[...layer.querySelectorAll('button,li,p')].filter(n=>n.checkVisibility()).map(n=>n.getBoundingClientRect().bottom))})()`);
+  for (const [width, height, locale, inset] of [[390, 844, 'fr', 0], [390, 844, 'fr', 34], [320, 568, 'de', 0], [844, 390, 'fr', 0]]) {
+    await send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: inset } });
+    await open({ width, height, locale, keep: crowd });
+    const at = `${width} ${locale} ${inset}`;
+    await nav('social');
+    await wait("document.querySelectorAll('#friendsList .friend-row').length===18", 'a long list');
+    await shot('bottom-friends-' + at.replaceAll(' ', '-'));
+    assert.ok((await bottom('#socialHub')) >= 8, 'friends ' + at);
+    await nav('rankings');
+    await wait("!!document.querySelector('#v2Competition .lumen-rank-row')");
+    assert.ok((await bottom('#v2Competition')) >= 8, 'day ' + at);
+    await tab('rankings');
+    await tab('sky');
+    await wait("!!document.querySelector('[data-sky-rank]')");
+    assert.ok((await bottom('#v2Competition')) >= 8, 'rankings ' + at);
+    await nav('sky');
+    await wait("!!document.querySelector('.v2-sky-daily')");
+    assert.ok((await bottom('#v2Sky')) >= 8, 'sky ' + at);
+  }
+  await send('Emulation.setSafeAreaInsetsOverride', { insets: {} });
+  results.push('bottom');
 
   // #1617: « Mon ciel » in the rankings: the chapter, its adventures, then one of them.
   const rank = (id) => text(`#v2Competition [data-sky-rank="${id}"]`);

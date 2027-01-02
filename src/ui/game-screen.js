@@ -2352,6 +2352,7 @@ function skyDailyBanner(){
 }
 const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
  onState:state=>{
+  voyager?.congratulate();
   if(!lumenUser)guestJourney.view(screenFor(state,{competitionMode:v2Rankings&&!v2Rankings.root.hidden?v2Rankings.state().mode:null,
    accountOpen:isV2Visible(document.getElementById('mobileAuthPopover'))}));
   if(!screenJournal)return;
@@ -3275,7 +3276,7 @@ async function finishSocialChallenge(status){
  if(socialChallenge?.daily)return finishDaily(status);
  const seconds=activeGameSeconds(),assisted=!!attemptEngine.snapshot()?.assistanceUsed,run=performanceAttempt({questIndex:activeQuestOrdinal()-1,seconds,assistanceUsed:assisted,mistakeCommitted:!!attemptEngine.snapshot()?.mistakeCommitted});
  if(socialChallenge?.virtual)return finishVirtualDuel({status,durationSeconds:seconds,autonomy:run.autonomy,speed:run.speed,mastery:run.mastery,assistanceUsed:assisted});
- try{await challengeClient.finish(socialChallenge.challenge_id,{status,durationSeconds:seconds,autonomy:run.autonomy,speed:run.speed,mastery:run.mastery,assistanceUsed:assisted,gridRevision:socialChallenge.grid_revision??0});await pushApi("challenge_result",{challenge_id:socialChallenge.challenge_id});socialChallenge=await challengeClient.get(socialChallenge.challenge_id);await showSocialChallengeResult(socialChallenge)}catch(e){console.warn("challenge finish",e);showRewardToast("Résultat enregistré localement ; synchronisation à réessayer")}
+ try{await challengeClient.finish(socialChallenge.challenge_id,{status,durationSeconds:seconds,autonomy:run.autonomy,speed:run.speed,mastery:run.mastery,assistanceUsed:assisted,gridRevision:socialChallenge.grid_revision??0});void voyager?.won();await pushApi("challenge_result",{challenge_id:socialChallenge.challenge_id});socialChallenge=await challengeClient.get(socialChallenge.challenge_id);await showSocialChallengeResult(socialChallenge)}catch(e){console.warn("challenge finish",e);showRewardToast("Résultat enregistré localement ; synchronisation à réessayer")}
 }
 function celebrateSocialChallengeSuccess(){
  if(celebrated)return;
@@ -3577,7 +3578,7 @@ async function openV2Daily(training=false,day=dailyQuestToday?.day,catchup=false
 }
 function returnV2DailyResult({preserve=false,victory=false}={}){
  const day=socialChallenge?.daily?socialChallenge.day:null,today=!!day&&!socialChallenge.training&&!socialChallenge.catchup;
- if(today)rememberDailyDone(day);
+ if(today){rememberDailyDone(day);void voyager?.won()}
  exitDailyMode();restoreCanonicalCampaignAttempt();init();refreshJourney();
  renderDailyChip(dailyQuestToday,lumenUser?.id);
  suspendedV2Daily=null;
@@ -8510,8 +8511,15 @@ async function bootGame(){
 v2Shell.apply(true);setupV2MySpace(document,t);
 sevenDays=createSevenDays({document,section:document.getElementById('mySpaceSevenDays'),t,owner:()=>lumenUser?.id,
  rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:new Error('cloud_unavailable')})});
+// #1614: calm = Mon ciel, Compétition or Amis, with nothing above them (a celebration, a dialog, a guide).
+const voyagerCalm=()=>{
+ if(document.hidden||socialChallenge||document.querySelector('.v2-sky-guide,.skytour-overlay:not([hidden])'))return false;
+ if(attemptEngine.snapshot()?.state===ATTEMPT_STATES.RUNNING)return false;
+ return [.3,.5,.7].every(y=>document.elementFromPoint(innerWidth/2,innerHeight*y)?.closest('#v2Sky,#mapModal,#v2Competition,#socialHub'));
+};
 // #1585: « Voyageur céleste », closed unless the server says this account is eligible.
 voyager=createVoyagerEntry({document,storage:qaActive||previewDay?null:localStorage,owner:()=>lumenUser?.id||null,
+ calm:voyagerCalm,
  onNotice:()=>{if(v2Sky&&!document.getElementById('mapModal').hidden)queueMicrotask(()=>v2Sky.render())},
  onCareer:()=>{document.getElementById('mobileAuthPopover').hidden=true;document.getElementById('mobileAccount').setAttribute('aria-expanded','false');v2Shell.go.play();ensureV2Competition().open({tab:'rankings',ranking:'career',origin:document.getElementById('mobileAccount')})},
  rpc:(name,args)=>lumenSupabase.rpc(name,args),t,locale:contentLocale,nickname:()=>lumenNickname,hold:()=>menuPause.hold(),
