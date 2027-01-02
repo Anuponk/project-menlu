@@ -3778,4 +3778,6 @@ Migration `20270102140000_voyager_career_1598.sql` (applied on 02/01/2027): `lum
 
 Migration `20270102150000_voyager_career_months_1598.sql` (applied on 02/01/2027): optional `p_month` reads a past month (Europe/Paris), recomputed from the same receipts, between the month of the first receipt and the current one; the answer adds `month` and `firstMonth`. No write, no new table, one request per month opened.
 
+Migration `20270102160000_voyager_default_title_1585.sql`: `voyager_looks.title_chosen` (false: the server shows the title of highest level, then a fixed order of families; true: the player's own choice, a title taken off included). `lumen_voyager` is completed in place from its current source: a later migration must do the same, never start again from an older file, or it loses what was added since (`career`, #1598).
+
 Navigation (#1598): opening « Amis » reads the friend list, the inbox and the sent challenges; the badge may read the first two again; the duels themselves are read by « Compétition › Duels » only.
