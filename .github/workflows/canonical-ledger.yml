@@ -1515,6 +1515,122 @@ jobs:
             -f supabase/migrations/20261230120000_quest5_grid_continuity_1568.sql \
             -f supabase/migrations/20261230120000_quest5_grid_continuity_1568.sql \
             -f scripts/fixtures/quest-grid-continuity-1568.sql
+      - name: Verify the celestial voyage, its three modes and its facts (#1585)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20270101100000_celestial_voyager_1585.sql \
+            -f supabase/migrations/20270101100000_celestial_voyager_1585.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/celestial-voyager-1585.sql
+      - name: Verify that invitations wait for the opening to all (#1590)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20270102110000_voyager_invites_1590.sql \
+            -f supabase/migrations/20270102110000_voyager_invites_1590.sql \
+            -f scripts/fixtures/celestial-voyager-1585.sql \
+            -f scripts/fixtures/voyager-invites-1590.sql
+      - name: Verify the avatar collection and what is worn when it is won (#1588)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20270102120000_voyager_avatars_1588.sql \
+            -f supabase/migrations/20270102120000_voyager_avatars_1588.sql \
+            -f scripts/fixtures/voyager-avatars-1588.sql \
+            -f scripts/fixtures/voyager-invites-1590.sql
+      - name: Verify that a test guest is counted in no guest statistic, signed up or not (#1582)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          # Supabase's auth.users has this column; the bootstrap of this database does not.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter table auth.users add column if not exists raw_app_meta_data jsonb" \
+            -f supabase/migrations/20270101110000_guest_test_journeys_1582.sql \
+            -f supabase/migrations/20270101110000_guest_test_journeys_1582.sql \
+            -f scripts/fixtures/guest-test-journeys-1582.sql \
+            -f scripts/fixtures/guest-journeys-1504.sql \
+            -f scripts/fixtures/signup-funnel-1360.sql \
+            -f scripts/fixtures/voluntary-signup-1365.sql \
+            -f scripts/fixtures/acquisition-1507.sql
+      - name: Verify that simulated times stay behind the first three players (#1580)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20270101111000_companions_podium_1580.sql \
+            -f supabase/migrations/20270101111000_companions_podium_1580.sql \
+            -f scripts/fixtures/companions-podium-1580.sql
+      - name: Verify that simulated times are sorted by time, podium included (#1580)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20270102100000_companions_equal_order_1580.sql \
+            -f supabase/migrations/20270102100000_companions_equal_order_1580.sql \
+            -f scripts/fixtures/companions-order-1580.sql
+      - name: Verify that a marked real player counts in every cockpit reading (#1600)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          for database in cockpit_1209_test cockpit_1217_test lumen_test; do
+            psql -h localhost -U postgres -d "$database" -v ON_ERROR_STOP=1 \
+              -f supabase/migrations/20270102130000_cockpit_real_players_1600.sql \
+              -f supabase/migrations/20270102130000_cockpit_real_players_1600.sql \
+              -f scripts/fixtures/cockpit-real-players-1600.sql
+          done
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/guest-test-journeys-1582.sql
+      - name: Verify the career ranking, from server receipts only (#1598)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20270102140000_voyager_career_1598.sql \
+            -f supabase/migrations/20270102140000_voyager_career_1598.sql \
+            -f scripts/fixtures/voyager-career-1598.sql \
+            -f scripts/fixtures/voyager-avatars-1588.sql \
+            -f scripts/fixtures/voyager-invites-1590.sql
+      - name: Verify the past months of the XP ranking (#1598)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20270102150000_voyager_career_months_1598.sql \
+            -f supabase/migrations/20270102150000_voyager_career_months_1598.sql \
+            -f scripts/fixtures/voyager-career-months-1598.sql
+      - name: Verify the title shown by default, and the choices kept (#1585)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20270102160000_voyager_default_title_1585.sql \
+            -f supabase/migrations/20270102160000_voyager_default_title_1585.sql \
+            -f scripts/fixtures/voyager-default-title-1585.sql \
+            -f scripts/fixtures/voyager-avatars-1588.sql \
+            -f scripts/fixtures/voyager-invites-1590.sql
+      - name: Verify my places in the sky, equal to each ranking (#1617)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20270102170000_my_sky_places_1617.sql \
+            -f supabase/migrations/20270102170000_my_sky_places_1617.sql \
+            -f scripts/fixtures/my-sky-places-1617.sql
       - name: Verify that account erasure covers every table (keep after all migrations)
         env:
           PGPASSWORD: isolated-test-only

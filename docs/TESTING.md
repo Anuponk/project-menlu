@@ -270,6 +270,8 @@ Rollback compatibility (#1462): `python3 scripts/o2switch-deploy-tests.py`. A ne
 
 Emergency pauses (#1458): `node scripts/module-pauses-tests.mjs` (each module paused and resumed, unreadable configuration, calls always let through), `scripts/fixtures/module-pauses-1458.sql` (ledger-sql, migration replayed twice).
 
+« Voyageur céleste » (#1585): `node --test scripts/voyager-tests.mjs`, `node scripts/voyager-browser-tests.mjs` (captures with `LUMEN_VOYAGER_CAPTURES=<folder>`), `scripts/fixtures/celestial-voyager-1585.sql` (ledger-sql, migration replayed twice): modes and rights, each threshold, mastery against #728, streaks with a catch-up, shared podiums, duel limits, referrals, off and resume, erasure. Not covered: a real phone, a second real device, production volumes.
+
 State of the service (#1461, #1463): `node scripts/service-load-tests.mjs`; `LUMEN_SHOW=1` prints the simulation table.
 
 Playable logic pages (#1526): `landing-seo-tests.mjs` (generated files, texts, links, `noindex` and sitemap rules), `landing-browser-tests.mjs` (hints in the page language, keyboard, touch, 320 and 412 px, nothing stored).

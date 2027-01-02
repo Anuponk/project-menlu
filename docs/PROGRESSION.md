@@ -21,6 +21,19 @@ still earn their ordinary first rewards. Other quests and players are untouched.
 This exception is intentional revocation, rather than automatic save repair.
 Onboarding impact: no teaching rule, gesture, badge condition or help flow changes.
 
+
+## Défi Éclair : environ une minute (#1584, 1er janvier 2027)
+
+Délai joué : la moitié du temps de référence de la grille, arrondie à 5 s, entre 60 et 120 s
+(`src/campaign/flash-challenge.js`). Aujourd'hui : 55 à 85 s sur les 544 défis, au lieu de 55 à 4 165 s.
+
+- **Serveur :** `quest_rules` garde l'ancien délai, qui devient une borne extérieure jamais affichée. Le délai joué
+  ne la dépasse jamais ; les quêtes 6 et 34 restent donc à 55 s. Au-delà du délai joué, le client envoie
+  `challengeFailed`, que le serveur respecte déjà : aucune migration, et les anciennes versions restent valides.
+- **Tentative déjà commencée :** sans `flashRule`, elle garde le délai annoncé, même après un redémarrage.
+- **Inchangé :** égalité acceptée (« 60 s maximum »), marquage automatique, badge Rapidité, autres défis, bonus
+  acquis, temps et classements.
+
 ## Source of truth
 
 Issue #640 changes the puzzle layouts of Adventures 5–8 through a separate
@@ -480,3 +493,9 @@ vaut une unité, comme un badge éligible obtenu. Le pourcentage est la part
 obtenue sur l'ensemble des quêtes et badges possibles ; il est arrondi à
 l'entier inférieur et 100 % exige l'ensemble. Le compteur de quêtes reste
 distinct : toutes les quêtes peuvent être terminées sans maîtrise complète.
+
+## Voyage céleste : grades et distinctions (#1585)
+
+Les grades (Éclaireur à Maître du ciel) et les distinctions se lisent dans les preuves ci-dessus :
+ils n'ajoutent ni XP, ni badge, ni monnaie, et un niveau obtenu reste acquis même si un chapitre
+s'allonge. Livrés éteints. Paliers, règles et arbitrages : [CELESTIAL_VOYAGER_1585](CELESTIAL_VOYAGER_1585.md).

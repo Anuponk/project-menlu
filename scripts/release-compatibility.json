@@ -68,6 +68,50 @@
     "20270101090500_cockpit_device_read_1574.sql": {
       "older_client": "works",
       "why": "Lecture administrative additive; anciennes valeurs de filtre, réponses et permissions conservées."
+    },
+    "20270101100000_celestial_voyager_1585.sql": {
+      "older_client": "works",
+      "why": "Tables et fonctions nouvelles, livrées éteintes ; aucune écriture sur les scores, badges, XP ou achats. Un client plus ancien n'appelle rien ; un client plus récent sans la migration n'affiche rien."
+    },
+    "20270102110000_voyager_invites_1590.sql": {
+      "older_client": "works",
+      "why": "Mêmes fonctions, une condition de plus et un champ « invites ». Un client plus ancien partage le lien ordinaire quand le code est refusé ; un client plus récent sans la migration ne demande aucun code."
+    },
+    "20270102120000_voyager_avatars_1588.sql": {
+      "older_client": "works",
+      "why": "Éléments ajoutés, identifiants et droits conservés, un champ « equipped ». Un client plus ancien montre l'avatar de départ pour un élément qu'il ne connaît pas ; un client plus récent sans la migration montre la collection, et le serveur refuse les éléments qu'il ne connaît pas."
+    },
+    "20270102140000_voyager_career_1598.sql": {
+      "older_client": "works",
+      "why": "Une lecture nouvelle et un champ « career » dans une réponse existante. Un client plus ancien l'ignore ; un client plus récent sans la migration ne montre pas l'entrée du classement."
+    },
+    "20270102130000_cockpit_real_players_1600.sql": {
+      "older_client": "works",
+      "why": "Lectures du cockpit seulement : mêmes noms, mêmes paramètres, même forme de réponse. Un compte marqué « real_player » y est compté ; sans ce marqueur, rien ne change. Aucune écriture."
+    },
+    "20270101110000_guest_test_journeys_1582.sql": {
+      "older_client": "works",
+      "why": "Lectures du cockpit seulement : mêmes noms, mêmes paramètres, même forme de réponse, moins de profils de test comptés. Aucune écriture."
+    },
+    "20270101111000_companions_podium_1580.sql": {
+      "older_client": "works",
+      "why": "Même lecture, même forme de réponse, temps simulés repoussés derrière les premiers joueurs. Un client plus ancien affiche la liste reçue ; un client plus récent sans la migration aussi."
+    },
+    "20270102100000_companions_equal_order_1580.sql": {
+      "older_client": "works",
+      "why": "Même lecture, même forme de réponse : les temps simulés ne sont plus repoussés derrière le 3e joueur. Un client plus ancien les affiche dans la liste, son podium reste humain dès 3 joueurs ; un client plus récent sans la migration trie les temps reçus."
+    },
+    "20270102150000_voyager_career_months_1598.sql": {
+      "older_client": "works",
+      "why": "Un paramètre facultatif de plus et deux champs de plus dans la réponse. Un client plus ancien garde ses quatre arguments nommés et ignore les champs ; un client plus récent sans la migration ne reçoit pas `firstMonth` et n'affiche aucune flèche."
+    },
+    "20270102160000_voyager_default_title_1585.sql": {
+      "older_client": "works",
+      "why": "Mêmes appels et mêmes réponses ; `look.title` est rempli par défaut. Un client plus ancien renvoie le titre reçu en enregistrant un avatar, ce qui n'est pas un choix. Un client plus récent sans la migration garde l'affichage sans titre par défaut."
+    },
+    "20270102170000_my_sky_places_1617.sql": {
+      "older_client": "works",
+      "why": "Une lecture de plus, qu'un client plus ancien n'appelle pas. Un client plus récent sans la migration ouvre les mêmes classements, sans afficher les places."
     }
   }
 }

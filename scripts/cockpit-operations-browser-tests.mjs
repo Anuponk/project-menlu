@@ -70,6 +70,11 @@ const fixture = `(() => {
           modules: ['rankings', 'daily', 'notifications', 'purchases', 'social', 'animations'].map((module) => ({
             module, paused: module in window.pausedModules, reason: window.pausedModules[module] ?? null, updatedAt: asOf })) });
       }
+      if (name === 'lumen_admin_voyager') {
+        window.voyagerMode ??= 'off';
+        if (args.p_action === 'set') window.voyagerMode = args.p_mode;
+        return respond({ v: 1, changed: true, mode: window.voyagerMode, pilot: { nickname: 'Pilote', mine: true }, history: [], usage: { players: 1 } });
+      }
       if (name === 'lumen_admin_cockpit_releases') return respond({ asOf, proofs,
         native: [{ version: '1.11.1+921', accounts: 4, lastDay: '2026-12-06' }],
         nativeFrom: '2026-11-30', nativeUntil: '2026-12-06' });
@@ -259,6 +264,26 @@ try {
   assert.deepEqual(
     [track.p_kind, track.p_channel, track.p_status, track.p_version_code],
     ['play_track', 'production', 'unavailable', null],
+  );
+  // #1590: off by default; the pilot first, everybody only from there with a confirmation.
+  await results('Voyageur céleste');
+  assert.equal(await evaluate(`!!document.querySelector('[data-value^="all:"]')`), false);
+  await click('[data-action="voyager-form"][data-value="pilot:off"]');
+  await wait("!!document.querySelector('#drawer form[data-voyager-form]')");
+  await fill({ reason: 'essai du pilote' });
+  await click('#drawer form button[type=submit]');
+  await results('Compte pilote : Pilote (votre compte)');
+  await click('[data-action="voyager-form"][data-value="all:pilot"]');
+  await wait("!!document.querySelector('#drawer form [name=confirm]')");
+  await fill({ reason: 'sans confirmation' });
+  await click('#drawer form button[type=submit]');
+  await click('[data-action="voyager-form"][data-value="off:pilot"]');
+  await fill({ reason: 'retour' });
+  await click('#drawer form button[type=submit]');
+  await wait(`!!document.querySelector('[data-action="voyager-form"][data-value="pilot:off"]')`);
+  assert.deepEqual(
+    (await calls('lumen_admin_voyager')).filter((c) => c.p_action).map((c) => [c.p_mode, c.p_expected_mode, c.p_pilot_nickname]),
+    [['pilot', 'off', null], ['off', 'pilot', null]],
   );
   // #1458: a pause needs its reason, then the panel shows the state read again.
   await results('Tous les modules sont actifs');

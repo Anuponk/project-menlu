@@ -70,8 +70,8 @@ export function createPlayerCard({
     n.onclick = action;
     return n;
   };
-  // One screen of the card: title, optional badge and lines, actions, then « Fermer ».
-  function show({ title, badge = null, lines = [], extra = [], actions = [], closeKey = 'app.close' }) {
+  // One screen of the card: title, optional lines, actions, then « Fermer ».
+  function show({ title, lines = [], extra = [], actions = [], closeKey = 'app.close' }) {
     const heading = el('h2', '', title);
     heading.id = 'playerCardTitle';
     heading.tabIndex = -1;
@@ -81,7 +81,6 @@ export function createPlayerCard({
     row.append(...actions, button('player-card-close', t(closeKey), close));
     card.replaceChildren(
       heading,
-      ...(badge ? [el('p', ['lumen-companion-tag', 'player-card-badge'], badge)] : []),
       ...lines.filter(Boolean).map((line) => el('p', 'player-card-line', line)),
       ...extra,
       status,
@@ -252,7 +251,6 @@ export function createPlayerCard({
     quest ??= rows[0]?.quest ?? null;
     show({
       title: target.nickname,
-      badge: t('playerCard.companion'),
       lines: [
         target.quest && quest ? questLabel(quest) : '',
         target.quest && quest && target.seconds
@@ -286,7 +284,6 @@ export function createPlayerCard({
   function askSignIn(target) {
     show({
       title: target.nickname ?? t('playerCard.challenge'),
-      badge: target.kind === 'companion' ? t('playerCard.companion') : null,
       lines: [t('playerCard.signIn')],
       actions: [
         button('primary', t('playerCard.signInAction'), () => {
@@ -305,7 +302,10 @@ export function createPlayerCard({
     show({ title: target.nickname, lines: [t('ranking.loading')] });
     try {
       const data = await duels.card(target.nickname, target.quest);
-      if (current === token) playerView(target, data);
+      if (current !== token) return;
+      playerView(target, data);
+      // #1598: « Défier » beside a friend goes straight to the grid and the time, then asks.
+      if (target.intent === 'challenge' && data.ref && !data.blocked && data.duel === 'open') void prepare(target, data);
     } catch (error) {
       if (current === token) show({ title: target.nickname, lines: [t(duelErrorKey(error))] });
     }

@@ -1,4 +1,5 @@
 import { createTranslator } from './i18n.js';
+import { companionsAhead } from './companions.js';
 
 const fr = createTranslator().t;
 
@@ -86,6 +87,9 @@ export function rankSummary(ranking, t = fr) {
   const top = Array.isArray(ranking.top) ? ranking.top : [];
   const withEchoes = top.some((row) => row?.virtual);
   const rank = { position: personal.position, place: personal.place ?? personal.position, withEchoes, confirmed: true };
+  // #1580: simulated times shown before me: the tile says that this place is the official one.
+  if (companionsAhead(personal, ranking.companions ?? []))
+    return { rank, label: t('ranking.yourOfficialPlace', { place: ordinal(rank.place, t) }), lead: '' };
   if (personal.position <= 3) {
     const lead =
       personal.position === 1

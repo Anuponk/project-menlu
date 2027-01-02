@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {duelPerformance,duelOutcome,duelFromSentRow,duelFromChallenge,participantForRecipient,duelVerdictText,
- renderDuelRow,renderDuelCard,renderChallengeHistory,renderFriendReceived,renderFriendSent} from '../src/campaign/duel-view.js';
+ renderDuelRow,renderDuelCard,renderChallengeHistory} from '../src/campaign/duel-view.js';
 import {buildChallengeHistory} from '../src/campaign/challenge-history.js';
 import {createTranslator} from '../src/ui/i18n.js';
 
@@ -133,17 +133,6 @@ assert.doesNotMatch(hostile,/<img|<script>/);assert.match(hostile,/&lt;img src=x
 const english=renderMyChallenges([row],{...ctx,t:en,canSendFriend:true});
 assert.match(english,/Results.*Loutre.*Sent.*Won.*You.*1:24.*Loutre.*1:38.*14 s ahead.*Waiting.*Bo is taking the challenge.*Share.*Copy the link.*Send to a friend/s);
 assert.match(renderMyChallenges([],ctx),/Aucun défi pour le moment/);
-const received=[{challenge_id:'r1',sender:'Ana',puzzle_id:3,status:'pending',source_first_play:false},{challenge_id:'r2',sender:'Ana',puzzle_id:4,status:'started'},{challenge_id:'c2',sender:'Ana',puzzle_id:5,status:'completed'},{challenge_id:'r4',sender:'Ana',status:'completed'}];
-const rec=renderFriendReceived(received,{...ctx,details:new Map([['c2',data],['r4','error']])});
-assert.match(rec,/r1.*À toi de jouer.*La référence de Ana vient d’un rejeu qualifiant.*Relever le défi/s);
-assert.match(rec,/r2.*Ta tentative est en cours.*Reprendre/s);
-assert.match(rec,/c2.*Tu as gagné !.*data-challenge-action="result">Voir le duel/s);
-assert.match(rec,/r4.*Résultat indisponible pour le moment.*Détails du défi/s);
-assert.match(renderFriendReceived([{challenge_id:'x',sender:'A',status:'completed'}],ctx),/aria-busy="true".*Chargement du duel…/s,'reserved loading row');
-const sent=renderFriendSent([{challenge_id:'c1',recipient:'Loutre',status:'completed',duration_seconds:98},{challenge_id:'zz',recipient:'Cy',status:'pending'}],{...ctx,listRows:[row]});
-assert.match(sent,/Défi contre Loutre.*Tu as gagné !.*Voir le duel.*Copier le lien.*Défi contre Cy.*En attente de Cy.*Copier le lien/s);
-assert.equal((sent.match(/data-duel-open/g)||[]).length,1);
-assert.match(renderFriendSent([{challenge_id:'q',recipient:'D',status:'completed',duration_seconds:50}],{...ctx,listRows:[]}),/D.*0:50.*Comparaison indisponible/s,'time without reference: no verdict');
 // #887: a result played on another board than the challenge is never compared.
 {
  const flaggedRow={challenge_id:'b1',puzzle_id:3,grid_revision:1,source_duration_seconds:61,source_autonomy:true,participants:[{name:'Loutre',status:'completed',duration_seconds:58,autonomy:true,board_mismatch:true}]};

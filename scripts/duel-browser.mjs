@@ -163,20 +163,21 @@ export async function verifyDuels({send,evaluate},url,{captureDir=process.env.LU
   await until(evaluate,`${inSection('finished')}.length===${FINISHED.length}&&/Archivés \\(3\\)/.test(document.getElementById('myChallengesList').textContent)`,'reopened');
   assert.match(await evaluate(`${inSection('finished')}[0].innerText`),/Nouveau1570/);
   await evaluate(`document.getElementById('myChallengesClose').click()`);
-  // « Amis et défis »: received (take / view) and sent (joined to Mes défis).
-  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('openFriends').click()`);
-  await until(evaluate,`!!document.querySelector('#friendChallengesReceived .duel-row[data-duel-state="lost"]')`,'received finished duel');
-  const received=await evaluate(`document.getElementById('friendChallengesReceived').textContent`);
-  assert.match(received,/À toi de jouer.*Relever le défi/s);
-  assert.match(received,/Loutre a gagné.*7 secondes de retard.*Voir le duel/s,'recipient view is symmetric');
-  assert.match(await evaluate(`document.getElementById('friendChallengesSent').textContent`),/Défi contre Loutre.*Tu as gagné !.*Voir le duel.*Copier le lien/s);
-  assert.equal(await evaluate(`document.getElementById('friendsOpenMyChallenges').textContent`),'⚔ Voir tous mes défis');
+  // « Compétition » › « Duels »: the same history, received and sent, in three parts.
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
+  await until(evaluate,`!!document.querySelector('[data-competition-tab="duels"]')`,'Compétition');
+  await evaluate(`document.querySelector('[data-competition-tab="duels"]').click()`);
+  await until(evaluate,`!!document.querySelector('.v2-duels-list [data-history-play]')`,'received duels');
+  assert.match(await evaluate(`document.querySelector('.v2-duels-list').textContent`),/Relever le défi/);
+  await evaluate(`document.querySelector('[data-duels="finished"]').click()`);
+  const RECEIVED_LOST=`[...document.querySelectorAll('.v2-duels-list [data-duel-state="lost"]')].find(r=>/Reçu/.test(r.textContent)&&/Loutre/.test(r.textContent))`;
+  await until(evaluate,`!!${RECEIVED_LOST}`,'received finished duel');
   await capture(send,captureDir,'duel-friends-'+width);
-  await evaluate(`document.querySelector('#friendChallengesReceived [data-challenge-action="result"]').click()`);
+  await evaluate(`(()=>{const r=${RECEIVED_LOST};(r.matches('[data-history-open]')?r:r.querySelector('[data-history-open]')).click()})()`);
   await until(evaluate,cardVisible,'received duel card');
   assert.equal(await evaluate(`document.getElementById('challengeResultCopy').hidden`),true,'no copy action for a received challenge');
   assert.equal(await evaluate('new URL(location.href).searchParams.get("challenge")'),null,'viewing stays in the app');
-  await evaluate(`document.getElementById('challengeResultClose').click();document.getElementById('friendsClose').click()`);
+  await evaluate(`document.getElementById('challengeResultClose').click()`);
   // Pending friend challenge waits honestly (sent list).
   results.push({kind:'duels',width});
  }

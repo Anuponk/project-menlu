@@ -1,5 +1,13 @@
 # Gameplay and UX specification
 
+
+## Flash challenge time (#1584)
+
+A Flash challenge (« Défi Éclair ») allows half of the grid's reference time, rounded to 5 s, between 60 and
+120 s (55 s for quests 6 and 34, the time the server stores). Finishing exactly on the limit wins. Each new
+attempt carries `flashRule: 1`; an attempt begun before this rule has none and keeps the time it announced.
+See [PROGRESSION](PROGRESSION.md) for the server side.
+
 ## Official attempt time and victory (#638, #652)
 
 The visible campaign clock is real elapsed time plus 5 seconds per Verify,
@@ -95,6 +103,11 @@ Quest 1 and ordinary quest victories share the existing result and explicit Quê
 Undo after a guided conflict restores the preceding board and clears the pending/deferred guided conflict, its card and its interaction lock. Acknowledging the explanation alone still leaves the incorrect Guardian to correct. Assistance already used remains recorded.
 
 ## Mobile input
+
+Mouse right click (#1608): on a manually marked cell of an interactive board, it clears the mark at once,
+without the Guardian step. It does nothing on an empty cell, a Guardian or an automatic mark, and the browser's
+own menu stays everywhere else. It is a board mutation like an erasing swipe: one undo step, same save. Clearing a
+mark is never a mistake; a wrong Guardian already left on the board is counted exactly as with any other next move.
 
 Touch-only long press (#531): after constrained learning has finished, holding
 a cell for 500 ms places a Guardian directly from empty/manual exclusion,

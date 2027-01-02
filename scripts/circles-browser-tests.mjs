@@ -125,7 +125,7 @@ try {
   // between friends stay where they were.
   const hub = () =>
     evaluate(`(()=>{const shown=id=>{const e=document.getElementById(id);return !!e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.getClientRects().length>0};
-      return {hub:shown('socialHub'),circles:shown('openCircles'),badge:shown('circlesBadge'),friends:shown('openFriends'),challenges:shown('openMyChallenges'),
+      return {hub:shown('socialHub'),circles:shown('openCircles'),badge:shown('circlesBadge'),friends:shown('friendsBody'),
         modal:shown('circlesModal'),calls:window.__circleCalls,items:[...document.querySelectorAll('#socialHub .social-hub-item')].filter(e=>e.getClientRects().length).map(e=>e.id)}})()`);
   for (const width of [390, 1440]) {
     await open({ width, signedIn: true, preview: false });
@@ -139,15 +139,8 @@ try {
         [false, false, false, []],
         width + ' ' + pass + ': no circle entry, counter, screen or request',
       );
-      assert.deepEqual(
-        [s.friends, s.challenges],
-        [true, true],
-        width + ': friends and challenges stay',
-      );
-      assert.ok(
-        !s.items.includes('openCircles') && s.items.includes('openFriends'),
-        'the hub lists no circle entry',
-      );
+      assert.equal(s.friends, true, width + ': friends stay');
+      assert.deepEqual(s.items, ['inviteLumenFriends'], 'the hub lists no circle entry');
       if (pass === 'first load') {
         // The same account reloads the page (the in-page server model is installed again).
         const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
@@ -158,13 +151,11 @@ try {
         await acknowledgeLearningMilestones(evaluate);
       }
     }
-    // « Mes amis » still opens, with its friends, and still asks nothing about circles.
-    await click('#openFriends');
+    // « Amis » shows its friends, and still asks nothing about circles.
     await until(
-      `/Ben929/.test(document.getElementById('friendsModal').textContent)`,
+      `/Ben929/.test(document.getElementById('friendsList').textContent)`,
       'friends ' + width,
     );
-    assert.equal(await evaluate(`!document.getElementById('friendsModal').hidden`), true);
     assert.deepEqual(
       await evaluate('window.__circleCalls'),
       [],

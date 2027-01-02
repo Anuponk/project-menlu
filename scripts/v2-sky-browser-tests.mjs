@@ -1730,7 +1730,7 @@ try {
   }
   // #1094: tapping the backdrop of a listed dialog closes it; inside never does.
   const dismiss =
-    await evaluate(`(()=>{const m=document.getElementById('friendsModal');m.hidden=false;
+    await evaluate(`(()=>{const m=document.getElementById('friendPickerModal');m.hidden=false;
     const card=m.firstElementChild;const tap=el=>{el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));el.dispatchEvent(new MouseEvent('click',{bubbles:true}))};
     tap(card);const inside=m.hidden;tap(m);return {inside,outside:m.hidden}})()`);
   assert.deepEqual(dismiss, { inside: false, outside: true });

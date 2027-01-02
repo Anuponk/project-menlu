@@ -10,7 +10,7 @@ export function competitionFixture(locale = 'fr', grant = true, today = DAY) {
   const pages = `
     if(name==='lumen_competition_ranking'){
       (window.__competitionRequests??=[]).push(args);
-      const total=args.p_scope==='friends'?15:27;
+      const total=args.p_scope==='friends'?15:args.p_kind==='quest'?window.__questPlayers??27:27;
       const rows=Array.from({length:total},(_,i)=>({position:i+1,place:i+1,nickname:(args.p_scope==='friends'?'Friend ':'All ')+(i+1),score:50+i*3,points:1000-i*10,quests:4,mine:args.p_kind!=='quest'&&i===(args.p_scope==='friends'?3:19),virtual:false}));
       const result={kind:args.p_kind,scope:args.p_scope,scoringVersion:2,participating:true,participants:total,realParticipants:total,top:rows.slice(0,3),personal:rows.find(r=>r.mine),rows:rows.slice(args.p_offset,args.p_offset+args.p_limit),offset:args.p_offset,more:args.p_offset+args.p_limit<total};
       if(window.__delayCompetition)return new Promise(resolve=>(window.__competitionPending??=[]).push({args,answer:()=>resolve({data:result})}));

@@ -31,9 +31,11 @@ reader in `group-ranking.js`; V1 keeps its original reader.
 It reuses the shared podium, separates position from tied rank, and excludes podium
 and visible personal duplicates. V1 keeps its existing ranking services.
 Virtual companions (#1545): `ui/companions.js` reads `lumen_companions` apart and merges its marks into the
-general list of a quest or a day (`podium.js::createCompanionRow`); podium, ranks and headcount never see them.
+general list of a quest or a day; official ranks, rewards and headcount never see them.
 Rules, calibration and stop: `docs/VIRTUAL_COMPANIONS_1545.md`. Fill to ten (#1564): `companion_quest_fill`,
-`companion_control.fill_to`, migration `20261230100000_companions_fill_1564.sql` (not applied), server only.
+`companion_control.fill_to`, migration `20261230100000_companions_fill_1564.sql`, server only. One order by time (#1580):
+`companions.js::comparisonRows` / `comparisonPodium`, shared by `competition-ranking.js` and the victory podium
+(`ranking.js`); official place apart, information in the help dialog (`rules.rankings`).
 The V2 constellation
 detail (#1101) numbers rows 1–10, shows the local official record of the current grid
 revision and the caller's place from `lumen_my_quest_places(p_constellation)` (one
@@ -324,6 +326,11 @@ Guided correction (#548): `ui/gesture-click-suppression.js` scopes suppression
 to the handled pointer's release, shared with Guardian hold. `game-screen.js`
 clears it on each new gesture; no global post-correction input cooldown.
 
+Navigation « Jouer, Mon ciel, Compétition, Amis » (#1598): bar in `ui/v2-shell.js`, `ui/duel-center.js` (duels in three parts), `ui/sky-rankings.js` (chapter, adventures and constellations, #1617), the `hub` of
+`ui/v2-competition.js`, `dailyBanner` of `ui/v2-sky.js`, friends in `#socialHubMenu`. See [NAVIGATION_1598](../NAVIGATION_1598.md).
+
+Right click (#1608): `game-screen.js::eraseMark`, one mark cleared with a mouse on an interactive board; same undo, save and mistake rule as an erasing swipe.
+
 Touch hold (#531): `ui/long-press-guardian.js` recognises one 500 ms touch and
 suppresses its own release click. `game-screen.js` owns live guards and dispatches
 the dedicated gesture into the existing cell handler; no alternate game writer.
@@ -410,6 +417,8 @@ Rollback control (#1462, [contract](../DAILY_RELEASE_1498.md)): `scripts/release
 
 Emergency pauses (#1458, [contract](../MODULE_PAUSES_1458.md)): `src/persistence/module-pauses.js` answers the calls of a paused module without network (both Supabase clients of `game-screen.js` are guarded); `src/admin/operations.js` shows and commands them; migration `20261229090000_module_pauses_1458.sql`.
 
+« Voyageur céleste » (#1585 to #1590, [contract](../CELESTIAL_VOYAGER_1585.md)): `src/ui/voyager-entry.js` is the only part every player downloads; `src/persistence/voyager.js` (eligibility, memory, equipped look, appearances of names), `src/campaign/voyager-catalogue.js` (levels, titles, items; same rows as the migration), then for an eligible account `src/ui/voyager-view.js`, `voyager-avatar.js` and `voyager.css`. `src/acquisition/invite-code.js` keeps a personal invitation on the `/go/` page. Cockpit: `src/admin/voyager.js` (« Versions & exploitation »). Migration `20270101100000_celestial_voyager_1585.sql`.
+
 State of the service (#1461, #1463, [contract](../SERVICE_LOAD_1463.md)): `src/persistence/service-load.js` observes the essential calls and bounds the secondary reads of both Supabase clients.
 
 Step-by-step activation of a risky function (#1467, [contract](../PROGRESSIVE_ACTIVATION_1467.md)): `lumen_commands.feature_active()`, `set_feature_stage()`, `feature_report()`. No caller yet.
@@ -478,6 +487,7 @@ offer's URL. Adventure focus/scroll lives in `sky-navigation.js` (`revealAdventu
 
 Quest convergence (#522): `quest-rules.js` owns visible teaching/access milestones
 and shared qualification; `quest-rewards.js` owns compatibility reward definitions;
+`flash-challenge.js` owns the time really allowed by a Flash challenge (#1584);
 `quest-victory.js` is the pure QA/fixture projection. `quest-command.js` validates
 V2 receipt/current-profile authority. See the cloud candidate contract in
 `DATA_AND_ARCHITECTURE.md`; the three pending 20261022 quest migrations require
@@ -503,7 +513,7 @@ content size plus CSS square-board budgets in `styles.css`.
 | Play preparation / privacy | `src/analytics/events.js`: `analyticsAllowed`; `src/privacy/account-deletion.js`; `supprimer-compte.html`; `scripts/play-readiness.mjs`; `content/legal/publisher.json` | Optional product analytics defaults off; user explicitly sends a prepared deletion-request email. No automatic deletion or Play submission. Evidence and open gates in `docs/PLAY_STORE_READINESS.md` |
 | Android closed-test delivery | `.github/workflows/android-signed-aab.yml`, `android/tools/sign-aab.sh`, `android/tools/play-closed-release.py` | Maintainer dispatch, version selection from Play, isolated build and signing, then a single configured closed track. See [Android signing](../../android/SIGNING.md#générer-et-envoyer-un-aab-en-test-fermé-depuis-github) |
 | Private Android recipe preview | `docs/ISOLATED_VALIDATION_PREVIEW.md`; source is the existing private Sites project, with a dated archive under `docs/validation/isolated-preview-20261022/` | Reusable isolated UI/PWA/storage validation with synthetic Auth/RPC; v2 verifies uncached HTTP before simulated acknowledgement. Not live account/cloud proof |
-| P0 wallet and offline recovery | `src/persistence/wallet-command.js`, `pending-navigation.js`, `sync-presentation.js`, `outbox-health.js`; UI `afterAuthCloudSync`, `presentPendingVictory`, `refreshCanonicalOutboxNotice` | Wallet durable domain, immutable receipt and current cursor for historical operations. New player aids record time through the attempt engine. Pending navigation grants no reward or access. Runbook in `docs/CLOUD_RECOVERY_391.md` |
+| P0 wallet and offline recovery | `src/persistence/wallet-command.js`, `pending-navigation.js`, `sync-presentation.js`, `unconfirmed-writes.js` (#1593), `outbox-health.js`; UI `afterAuthCloudSync`, `presentPendingVictory`, `refreshCanonicalOutboxNotice` | Wallet durable domain, immutable receipt and current cursor for historical operations. New player aids record time through the attempt engine. Pending navigation grants no reward or access. Runbook in `docs/CLOUD_RECOVERY_391.md` |
 | Persistent Auth storage | UI `window.supabase.createClient` initialization | Explicit persistent localStorage and automatic renewal; SDK retains token/key/rotation authority. Readable existing sessions survive the SDK writable-probe failure; no quota-write or revoked-session bypass |
 | PWA updates / public asset freshness | `sw.js`: install/activate/fetch; UI `checkLumenUpdate` and controller-change reload | Same-origin managed assets bypass HTTP/resource cache; explicit successful Cache API fallback; document version alone does not identify every dependency |
 | Canonical campaign resume | `src/campaign/campaign-resume.js`; UI `restoreCanonicalCampaignAttempt`, `resumeCanonicalCampaignBoundary`, `resumeCanonicalVictoryAfterHydration` | Stable-ID attempt restored before `init`; verified hydration resumes the first canonical quest at a completed numeric boundary and rechecks a restored solved board for the same owner/run. Preserve evidence and verify backup on account switch |

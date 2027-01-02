@@ -6,7 +6,7 @@
 |---|---|---|
 | Bilan d'une quête réussie | « Défier un ami », au-dessus de « Mon ciel » et « Rejouer » | le temps retenu s'affiche, puis le partage habituel (lien, QR, ami) |
 | Pseudo ou avatar d'un joueur | fiche avec « Ajouter aux amis » et « Défier » | rien ne part au premier appui ; un défi se confirme avec la grille et le temps |
-| Compagnon virtuel | fiche « Compagnon virtuel », « Défier » seulement | duel d'entraînement, revanche, historique à part dans « Mes défis » |
+| Compagnon virtuel | fiche à son pseudo, sans étiquette (#1580), « Défier » seulement | duel d'entraînement, revanche, historique à part dans « Mes défis » |
 
 Un classement sans quête (aventure, constellation, défi du jour, semaine) propose un choix de quêtes :
 mes 12 dernières grilles classées pour un joueur, mes 12 dernières quêtes réussies pour un compagnon.

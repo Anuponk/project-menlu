@@ -131,7 +131,6 @@ async function journeys(locale, width) {
     ['#tutorialHelp', 'rules', '#closeRulesModal'],
     ['#mobileAccount', 'account', '#mobileAccount'],
     ['#v2Nav [data-v2-tab="social"]', 'social', '#v2Nav [data-v2-tab="play"]'],
-    ['#openFriends', 'friends', '#friendsClose'],
     ['#openMyChallenges', 'my-challenges', '#myChallengesClose'],
     ['#performanceLegend', 'badge-rules', '#closeBadgeRules'],
     ['#openSky', 'sky', '#closeMap'],

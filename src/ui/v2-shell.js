@@ -45,11 +45,16 @@ export function shellState({
 const SOUND_ICONS =
   '<svg class="icon icon-sound-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><svg class="icon icon-sound-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 
+// #1598: « Compétition » (the day's challenge, duels, rankings) and « Amis ».
+const CUP =
+  '<svg viewBox="0 0 24 24" width="20" height="20" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4c0 3 1.5 5 4 5M17 6h3c0 3-1.5 5-4 5M12 14v4M8.5 20h7"/></svg>';
+const FRIENDS =
+  '<svg viewBox="0 0 24 24" width="20" height="20" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9.5" cy="8" r="3.5"/><path d="M3.5 19c0-3.6 2.6-6 6-6s6 2.4 6 6M16 5a3 3 0 0 1 0 6M17.5 13.5c2 .8 3 2.8 3 5.5"/></svg>';
 const TABS = [
   ['play', '▷', 'v2.navPlay'],
   ['sky', '✦', 'v2.navSky'],
-  ['rankings', '♜', 'v2.compChallenges'],
-  ['social', '♧', 'v2.navSocial'],
+  ['rankings', CUP, 'nav.competition'],
+  ['social', FRIENDS, 'nav.friends'],
 ];
 // Overlays above the navigation screens (victory, quest start, dialogs, tours…).
 const BLOCKING = [
@@ -273,7 +278,7 @@ export function createV2Shell({
       const mark = doc.createElement('span');
       mark.className = 'v2-nav-icon';
       mark.setAttribute('aria-hidden', 'true');
-      mark.textContent = icon;
+      mark.innerHTML = icon;
       const text = doc.createElement('span');
       text.dataset.gameText = label;
       text.textContent = t(label);
@@ -434,7 +439,7 @@ export function createV2Shell({
       else button.removeAttribute('aria-current');
       if (button.dataset.v2Tab === 'rankings') {
         button.classList.toggle('has-daily', state.dailyDot);
-        button.setAttribute('aria-label', t('v2.compChallenges'));
+        button.setAttribute('aria-label', t('nav.competition'));
       }
     }
     syncSound();

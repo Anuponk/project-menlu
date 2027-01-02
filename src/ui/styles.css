@@ -2045,10 +2045,6 @@ html[data-daily-boot] #localPersistenceStatus{visibility:visible}
 .lumen-rank-row .lumen-rank{font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
 .lumen-rank-row .lumen-rank-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lumen-rank-row .lumen-rank-value{font-weight:800;color:var(--lumen-gold);font-variant-numeric:tabular-nums;white-space:nowrap}
-.lumen-rank-row.is-companion .lumen-rank{color:#8fa6c9}
-.lumen-rank-row.is-companion .lumen-rank-name,.lumen-rank-row.is-companion .lumen-rank-value{font-weight:500;color:#b9c8e0}
-.lumen-rank-row.is-companion .lumen-rank-name{line-height:1.6}
-.lumen-companion-tag{display:inline-block;margin-left:8px;padding:0 7px;line-height:1.45;border:1px solid rgba(143,166,201,.5);border-radius:999px;font-size:11px;color:#b9c8e0}
 /* #1568: discreet origin of a time kept from the quest's previous board. */
 .lumen-previous-grid{display:block;font-size:11px;font-weight:500;line-height:1.3;color:#9fb0c9;white-space:nowrap}
 .lumen-rank-row .lumen-previous-grid,.lumen-my-position .lumen-previous-grid{display:inline-block;margin-left:6px}
@@ -2707,8 +2703,8 @@ html[data-ux="v2"] #dailyBanner{display:none}
 }
 .v2-week-select{padding:10px;font-size:16px;font-weight:800;border-radius:10px}
 /* #1512: weekly ranking card. One button: cup, title, rank, « Voir › ». */
-.v2-dates .v2-week-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;padding:12px 10px;border:1.5px solid #f3ce7a;border-radius:14px;background:linear-gradient(135deg,#33215c,#21173f);color:#fff;text-align:left;cursor:pointer}
-.v2-dates .v2-week-card[aria-pressed="true"]{background:linear-gradient(135deg,#4a3570,#33235a);color:#fff}
+:is(.v2-dates,.v2-competition-sheet) .v2-week-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;padding:12px 10px;border:1.5px solid #f3ce7a;border-radius:14px;background:linear-gradient(135deg,#33215c,#21173f);color:#fff;text-align:left;cursor:pointer}
+:is(.v2-dates,.v2-competition-sheet) .v2-week-card[aria-pressed="true"]{background:linear-gradient(135deg,#4a3570,#33235a);color:#fff}
 .v2-week-cup{display:grid;flex:none}.v2-week-cup svg{display:block;width:clamp(30px,10vw,44px);height:auto}
 .v2-week-copy{display:grid;gap:2px;min-width:0}
 .v2-week-title{font-size:clamp(13px,3.9vw,18px);line-height:1.2;overflow-wrap:anywhere}
@@ -2792,7 +2788,8 @@ html[data-ux="v2"] #skyReveal .victory-rank-all::after{content:"";position:absol
 /* #1531 (owner, 30/12): the trophy of a victory or a review opened its ranking under the
    result surface (1300), so nothing seemed to happen. The dialog now shows above it, still
    below the tutorial, social and account overlays (1400+), the V2 header and the player card. */
-#groupRankingModal{z-index:1350}
+/* #1617: above « Compétition » (1440), under the tab bar (1450) and the player card. */
+#groupRankingModal{z-index:1445}
 /* On a short phone its title and close button stay below the V2 header (1460). */
 html[data-ux="v2"] #groupRankingModal{padding-top:calc(58px + env(safe-area-inset-top,0px))}
 html[data-ux="v2"] #groupRankingModal .group-ranking-card{max-height:min(88vh,640px,100%)}
@@ -3469,3 +3466,77 @@ html[data-lumen-still] :is(*,*::before,*::after){animation-duration:.01ms!import
 /* #1547: the row of « Défier un ami » fits a 568 px screen without a scroll. */
 @media (max-height:600px){html[data-ux="v2"] .quest-review:has(#skyRevealShare:not([hidden])) #skyRevealName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .quest-review .sky-reveal-actions #skyRevealShare:not([hidden]){min-height:44px;font-size:14px;padding:4px 8px}}
+
+/* #1598: « Compétition » and « Amis ». */
+.v2-nav .v2-nav-icon svg{display:block}
+.v2-competition .v2-ranking-tabs.is-hub{grid-template-columns:repeat(3,minmax(0,1fr));flex:none}
+.v2-competition .v2-ranking-tabs.is-hub button{min-height:44px;padding:4px 2px;font-size:clamp(12px,3.5vw,15px);line-height:1.15;overflow-wrap:anywhere}
+.v2-competition .v2-ranking-tabs.is-hub button[aria-pressed="true"]{background:#173e50;box-shadow:inset 0 0 0 1.5px #67cfe0;color:#a5f0fa}
+.v2-competition .v2-ranking-tabs.is-hub.is-rankings{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.v2-competition .v2-ranking-tabs.is-hub.is-rankings button{padding:4px 1px;font-size:clamp(11.5px,3.4vw,15px)}
+.v2-ranking-tabs.is-rankings small{display:block;color:#a9bad2;font-size:11px;font-weight:700}
+.v2-ranking-tabs.is-rankings [aria-pressed="true"] small{color:inherit}
+#v2HeaderContext .v2-competition-back{padding-inline:2px;color:#a5f0fa;font-weight:800}
+.v2-sky-rank-steps{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+.v2-sky-rank-steps .v2-sky-step{width:44px;height:44px;margin:0}
+.v2-sky-rank-steps .v2-sky-step:disabled{opacity:.4}
+.v2-sky-rank-name{display:grid;gap:1px;text-align:center}
+.v2-sky-rank-name h3{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.v2-sky-rank-name small{color:#b9c8e0;font-size:12.5px}
+.v2-sky-rank-list{display:grid;flex:none;margin:0;padding:0;border:1px solid #33476a;border-radius:14px;background:#0f1b38;list-style:none;overflow:hidden}
+.v2-sky-rank-list li+li{border-top:1px solid #22324f}
+.v2-sky-rank-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto 10px;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-height:48px;padding:4px 12px;border:0;background:none;color:#edf5ff;font:inherit;text-align:left}
+.v2-sky-rank-row strong{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.v2-sky-rank-row small{color:#b9c8e0;font-size:12.5px;white-space:nowrap}
+.v2-sky-rank-row:focus-visible{outline:3px solid #68e7ff;outline-offset:-3px}
+.v2-sky-rank-row:has(.v2-sky-rank-place:not([data-place])) strong{color:#b9c8dc}
+.v2-sky-rank-more{color:#9fb7cc;font-weight:900}
+.v2-sky-rank-place{display:grid;place-items:center;box-sizing:border-box;min-width:34px;height:34px;padding:0 4px;border:1.5px solid #3a4d69;border-radius:17px;color:#9fb7cc;font-size:13px;font-weight:900}
+.v2-sky-rank-place[data-place]{border-color:#4a6484;background:#172745;color:#edf5ff}
+.v2-sky-rank-place[data-place="1"]{border-color:#f2c96b;background:#4a3a12;color:#ffe29a}
+.v2-sky-rank-place[data-place="2"]{border-color:#c9d6e6;background:#2b3a50;color:#fff}
+.v2-sky-rank-place[data-place="3"]{border-color:#e0976a;background:#4f2c1e;color:#fff}
+.v2-tab-count{display:inline-block;box-sizing:border-box;min-width:20px;margin-left:6px;padding:1px 5px;border-radius:10px;background:#f3ce7a;color:#241a0b;font-size:12px;font-weight:900;text-align:center}
+.v2-tab-count:empty{display:none}
+html[data-ux="v2"] .v2-competition .v2-period{justify-content:space-between;font-size:16px}
+html[data-ux="v2"] .v2-competition .v2-period-label{flex:1;text-align:center}
+html[data-ux="v2"] .v2-competition-heading{justify-content:space-between}
+.v2-daily-personal.is-done{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:14px;border-color:#3f9a72;border-radius:16px;background:linear-gradient(150deg,#174a3c,#122c3a)}
+.v2-daily-personal.is-done h3,.v2-daily-personal.is-done button{grid-column:1/-1}
+.v2-daily-personal.is-done strong,.v2-daily-personal.is-done span{color:#f3ce7a;font-weight:900}
+.v2-duels-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 14px;border:1px solid #36516a;border-radius:14px;background:#14283c;color:#eafaff;font:inherit;text-align:left}
+.v2-duels{display:grid;gap:12px}
+.v2-duels-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.v2-duels-new,.friend-challenge-button{min-height:44px;padding:6px 14px;border:0;border-radius:12px;background:linear-gradient(100deg,#61d9f6,#9985ff);color:#07182a;font:inherit;font-weight:900}
+.v2-sky-daily{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-height:56px;margin:0 0 6px;padding:8px 12px;border:1px solid #c9a24b;border-radius:16px;background:linear-gradient(100deg,#3a2c0e,#1a2236 80%);color:#fff;font:inherit;text-align:left}
+.v2-sky-daily-star{color:#f2c96b;font-size:22px}
+.v2-sky-daily-copy{display:grid;gap:1px}
+.v2-sky-daily-copy strong{color:#ffe29a;line-height:1.2}
+.v2-sky-daily-copy small{color:#c9d6e6;font-size:12px}
+.v2-sky-daily-action{padding:8px 12px;border-radius:11px;background:#f3ce7a;color:#241a0b;font-weight:900;white-space:nowrap}
+.v2-sky-look{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;margin:0 0 6px;border:1px solid #5d6fb5;border-radius:16px;background:linear-gradient(100deg,#2a2a58,#1a2236 80%)}
+.v2-sky-look button{min-height:48px;border:0;background:none;color:#fff;font:inherit}
+.v2-sky-look-open{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0 6px 12px;text-align:left}
+.v2-sky-look-action{color:#a5f0fa;font-weight:900;white-space:nowrap}
+.v2-sky-daily[data-state="done"]{border-color:#3f9a72;background:linear-gradient(100deg,#174a3c,#1a2236 80%)}
+.v2-sky-daily[data-state="done"] .v2-sky-daily-action{background:#1d3550;color:#a5f0fa}
+html[data-ux="v2"] #socialHubMenu>:is(.v2-group,#openFriends,#openMyChallenges,#socialRankings,#socialDaily,#socialNotifications){display:none}
+html[data-ux="v2"] #socialHubMenu>:is(#friendsAccountRequired,#friendsBody){order:0}
+html[data-ux="v2"] .friend-row{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 0}
+html[data-ux="v2"] .friend-row[data-nickname]:has(.friend-challenge-button) .friend-state{display:none}
+html[data-ux="v2"] .friend-row .friend-state{grid-row:2;font-size:12px}
+html[data-ux="v2"] .friend-row .friend-actions{grid-column:2;grid-row:1/span 2;flex-wrap:wrap;justify-content:flex-end}
+html[data-ux="v2"] .friend-row .friend-actions button{min-height:44px}
+html[data-ux="v2"] .friend-name:has(>.voyager-avatar){position:relative;display:flow-root;min-height:44px;padding-left:54px;align-content:center}
+html[data-ux="v2"] .friend-name>.voyager-avatar{position:absolute;left:0;top:50%;margin-top:-22px}
+html[data-ux="v2"] .friend-name>.voyager-rank-grade{display:block}
+html[data-ux="v2"] .voyager-links button:last-child{grid-column:auto}
+@media(max-width:380px){html[data-ux="v2"] .friend-row{grid-template-columns:minmax(0,1fr)}html[data-ux="v2"] .friend-row .friend-actions{grid-column:1;grid-row:auto;justify-content:flex-start}}
+/* #1608: the mouse shortcut is only described where there is a mouse. */
+.help-mouse{display:none}
+@media(any-hover:hover) and (any-pointer:fine){.help-mouse{display:block}}
+.voyager-months>.v2-period{justify-content:space-between;margin:4px 0 8px;font-size:17px}
+.voyager-months>.v2-period[hidden]{display:none}
+.voyager-months .v2-period-label{flex:1;text-align:center}
+.voyager-months .v2-period-label::first-letter{text-transform:uppercase}
+.voyager-months .v2-sky-step:disabled{opacity:.4}

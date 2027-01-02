@@ -89,7 +89,18 @@ Virtual companions #1545: `companions-tests.mjs` (each one reachable once over t
 `fixtures/virtual-companions-1545.sql` (calibration rule, whole catalogue, human podium, day arrivals) and
 `v2-competition-browser-tests.mjs` (quest list with thirty companions). Fill to ten #1564:
 `fixtures/companions-fill-1564.sql` (ten spread marks, one leaves per ranked player, names and times kept,
-hidden players not counted, target setting, stop, day never above ten lines, podium human).
+hidden players not counted, target setting, stop, day never above ten lines, podium human). Comparison list
+#1580: `fixtures/companions-podium-1580.sql` (0 to 11 players, ties, slow third, withdrawal, official board
+unchanged) replaced on 02/01 by `fixtures/companions-order-1580.sql` (no time ever moves, quest and day) and
+`companions-tests.mjs` (one order, shared places over the pages, podium at the head, 0 to 11 players);
+`victory-ranking-access-browser.mjs` and `v2-competition-browser-tests.mjs` (one ranked player: same podium, no mark).
+Real players #1600: `fixtures/cockpit-real-players-1600.sql` (marked, unmarked, test account, reversible; three databases).
+Date columns #1596: `cockpit-players-sort-tests.mjs`.
+
+Test guests #1582: `fixtures/guest-test-journeys-1582.sql` (both markers, signed up or not, five readings).
+Flash challenges #1584: `flash-challenge-tests.mjs` (whole catalogue, exact limit, attempt begun before the rule).
+Session refused after a lost reply #1593: `sync-conflict-1593-tests.mjs` (own write, other device, waiting wins).
+Save notice: `sync-notice-tests.mjs` (never on the game screen unless the win is unprotected).
 
 Reinstalled app #1544: `daily-push-ui-tests.mjs` (Android on / browser denied, late answer, retry,
 request finished once) and `social-push-tests.mjs` (lost friends' registration restored once, never
@@ -620,6 +631,9 @@ Phase 2: `npm run test:affected` / `node scripts/test-affected.mjs` selects the 
 | Guest journeys, cause of a stop, quest funnel and returns (#1504) | `guest-journey-1504-tests.mjs` (memory only per gesture, one call, offline, opt-out, cockpit model and labels), `fixtures/guest-journeys-1504.sql` (ledger CI), `guest-ranking-browser.mjs` (Q6, « Continuer à jouer », Q7, interruption, confirmed abandon), `cockpit-central-browser-tests.mjs` (list and timeline) | Full gate |
 | First arrival, smart link, Google Play badge, acquisition cockpit (#1507) | `acquisition-1507-tests.mjs` (sources, routing, in-app browsers, badge, one call, cockpit model), `smart-link-browser-tests.mjs` (8 pages, 4 widths, Chrome and Facebook), `fixtures/acquisition-1507.sql` (ledger CI), `cockpit-central-browser-tests.mjs` (filters), `lumen_social_post_tests.py` (clicks), `InstallOriginTest.java` | Install reference and installed application: a real Android device |
 | Emergency pauses per module (#1458) | `module-pauses-tests.mjs` (client, kept calls, unreadable state, panel), `release-journey-tests.mjs` (a quest with every module paused), `cockpit-operations-browser-tests.mjs`, `fixtures/module-pauses-1458.sql` (rights, trace, senders, web payments) | Full gate, ledger-sql |
+| Navigation (#1598) | `sky-rankings-tests.mjs` and `my-sky-places-1617.sql` (grouped places: rare reads, accounts, same numbers as each ranking, ledger-sql), `navigation-browser-tests.mjs` (every account, guest, tabs, « Mon ciel » rankings, week banner before and after the challenge, past months of the XP, duels, friends, one tap to the grid, states, 320 to 1440 px, six languages) |
+| Right click clears a mark (#1608) | `right-click-erase-browser-tests.mjs` (real mouse, one undo step, other cells, native menu elsewhere, touch hold) |
+| « Voyageur céleste » (#1585 to #1590) | `voyager-career-1598.sql` (credits, duplicates, ties, pages, month, merge, QA, switch, ledger-sql), `voyager-career-months-1598.sql` (Paris month bounds, pages, months out of range, four-argument client, rights, ledger-sql), `voyager-avatars-1588.sql` (order, automatic equipment once, player choice kept, locked item refused, ledger-sql), `voyager-default-title-1585.sql` (level then family, a choice kept, avatar saved without choosing, rights, ledger-sql), `voyager-invites-1590.sql` (no code, arrival or credit outside « all », ledger-sql), `voyager-tests.mjs` (same catalogue in SQL and JS, thresholds, client memory, account change, closing, invitation, cockpit form), `voyager-browser-tests.mjs` (closed account untouched, four screen sizes, six languages, avatar, avatar dressed by itself said once, ranking unchanged, new grade, offline), `cockpit-operations-browser-tests.mjs`, `fixtures/celestial-voyager-1585.sql` (ledger-sql) |
 | Health of the last version, version alert (#1459, #1460) | `fixtures/release-health-1459.sql` (absent data, low volume, blocked players, silence, recovery, one notice), `cockpit-operations-tests.mjs`, `lumen_activity_mail_tests.py` | `health-cockpit.yml`, full gate |
 | Backup and verified restore dates in the cockpit (#1459) | `fixtures/backup-checks-1459.sql` in `health-cockpit.yml`, `cockpit-readings-tests.mjs`, `cockpit-operations-tests.mjs` |
 | No automated browser reaches the real service (#1503) | `browser-isolation-1503-tests.mjs`, `guest-ranking-browser.mjs` (no guest session when automated), `webkit-smoke-tests.mjs` (no answer from the service) | Full gate, WebKit workflow |

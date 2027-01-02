@@ -167,7 +167,7 @@ user-owned authority table and its private originals.
 
 - **`p_live`:** the window ends now and covers as many 24-hour days as the closed period asked. Without it, the window keeps whole Europe/Paris days.
 - **`p_active`:** the list keeps accounts that began a campaign attempt or started a daily challenge in the window.
-- **`real_player`:** an account that holds an internal capability stays hidden from the player list unless it also holds this capability in `lumen.internal_capabilities`. The capability grants nothing else.
+- **`real_player`:** an account that holds an internal capability stays hidden from the player list unless it also holds this capability in `lumen.internal_capabilities`. The capability grants nothing else. Since `20270102130000_cockpit_real_players_1600.sql` (applied on 02/01/2027), every cockpit reading uses the same rule through `lumen_commands.internal_accounts()`; the migration marks nobody.
 - **CI check:** `scripts/fixtures/cockpit-players-window.sql` is replayed by the canonical-ledger Joueurs 360° step (#1209).
 
 `20261206180000_cockpit_players_360_1209.sql` (#1209) replaces only `lumen_cockpit.players`, same signature. Each listed row adds `days` (J−6…J0 minutes), `daily`, `commerce` and `android`; the detail adds quests, screens and quota attempts; the answer adds `sources` (first Paris day of each journal, so absence of measure stays null). Read-only, no table or collection; rollback = reapply `20261204210000`. Fixture: `scripts/fixtures/cockpit-players-360.sql`, replayed by the canonical-ledger job after the #1213 chain and `cockpit-players-window.sql`. Contract: [ANALYTICS_1209](ANALYTICS_1209.md).
@@ -517,6 +517,27 @@ writes it; the full maintenance archives the remaining pointers (same read-back 
 Only the newest checkpoint of the signed-in owner stays outside the budget, so the
 support capture always finds one; older checkpoints and those of other owners count
 like any copy and stay exportable from the archive.
+
+## Session refused after a lost reply — #1593
+
+On 1 January 2027 one session kept 11 wins on the device for 45 minutes. A lost reply had hidden a
+write the server applied; the baseline was stale, every later save was refused, and a win waited for
+that save before being sent. Only a reload recovered. Four rules now apply, in the same session:
+
+- **Own write recognised.** `unconfirmed-writes.js` keeps, in memory and for one account, the last four
+  profiles sent without a confirmed outcome. After a CAS refusal the verified stored profile is read; if it is
+  exactly one of them, it becomes the baseline and the save is sent once more through the same CAS. Any other
+  stored profile stays a conflict and is never overwritten. A confirmed save forgets the list.
+- **A win is not held by a refused save.** With `cloudProfileFailure.reason==='conflict'` the quest command is
+  sent anyway: it is idempotent and reads the server's own profile. Its verified answer becomes the live
+  profile, as for any win; what the refused save carried stays in the local checkpoint. Other failures still wait.
+- **The queue leaves between two quests.** On a confirmed result screen with nothing unsaved
+  (`nothingUnsaved`), waiting wins are replayed without a reload and the verified profile is installed, unless a
+  newer one arrived. Never during play.
+- **Checkpoints are archived during the session.** A failed save schedules the verified archiving of
+  #1392 (`maintainBackupsSoon`), at most once a minute.
+
+Tests: `scripts/sync-conflict-1593-tests.mjs`. No migration, no new stored field.
 
 ## Hydration refusal boundaries — #536
 
@@ -3240,9 +3261,12 @@ humans only. The thirty virtual companions are computed on read by `lumen_compan
 ranking: no account, attempt, score or player row is written, and nothing about them enters a player's
 save. Stored: `companions` (names), `companion_calibration` (one aggregated line per calibrated grid,
 written only by the operator's `companion_calibrate`) and `companion_control` (stop switch).
-Since #1564 (migration `20261230100000_companions_fill_1564.sql`, not applied), `companion_control.fill_to`
+Since #1564 (migration `20261230100000_companions_fill_1564.sql`), `companion_control.fill_to`
 (10) caps a list: a quest shows `fill_to` minus its ranked players, a day never more than that, and none
 from `fill_to` players on. Read-time only, as before; the only new read is the count of ranked players.
+#1580: `20270101111000_companions_podium_1580.sql` (applied on 2027-01-01) kept the simulated times of a quest
+behind its third player. `20270102100000_companions_equal_order_1580.sql` (not applied) removes that shift for
+quests and days: a simulated time only depends on the calibration. Still read-time only, official results untouched.
 Rules: `docs/VIRTUAL_COMPANIONS_1545.md`.
 
 Companions' invitations (#1548, `20261229150000_virtual_comeback_1548.sql`, shipped closed): one line per invitation
@@ -3739,3 +3763,23 @@ Census of a signed-in cold start (browser fixture `masteryFixture('quests')`, ca
 Migration `20261223190000_cockpit_players_max_quest.sql` patches `lumen_cockpit.players` in place: each listed row carries `max_quest`, the catalogue number (`quest_rules.rules->>'ordinal'`) of the highest quest the player started as a ranked run, solved (`quest_run_authority`) or holds in the legacy progress, for the account and every merged guest. All-time, independent of the window, null for a player who never played; read-only, one bounded sub-read per listed row (25 at most). Shown as the column « Quête max atteinte » and in the player sheet.
 
 Migration `20261225070000_cockpit_players_last_attempt_1494.sql` (#1494) patches `lumen_cockpit.players` in place: `activity.last` is the later of the last campaign attempt and the last daily challenge started (`daily_runs`), merged guests included, and `activity.lastKind` is `quest`, `daily` or null. Both are read over the same window: 30 days, or the asked period when it goes further back. `lastQuest`, `lastResolved`, attempts, resolutions and minutes stay campaign only. Read-only, no new collection.
+
+### « Voyageur céleste » (#1585 to #1590)
+
+Migration `20270101100000_celestial_voyager_1585.sql` (applied on 01/01/2027; leaves the mode « off »), contract [CELESTIAL_VOYAGER_1585](CELESTIAL_VOYAGER_1585.md). Eight private tables in `lumen_commands`: `voyager_control` and `voyager_control_audit` (mode, pilot, who changed it), `voyager_steps` and `voyager_items` (catalogue), `voyager_grants` (levels earned, never deleted by the feature), `voyager_looks` (equipped avatar), `voyager_invites` and `voyager_referrals` (opaque code, one sponsor per new player). Five player functions and one cockpit function; every one checks `voyager_active()`. Facts are read from the existing authorities on demand; no score, badge, XP, currency or purchase is written. All player tables are in `lumen_privacy.policy()`.
+
+Device memory: `lumenVoyagerLookSeenV1` (accounts already told that their avatar was dressed automatically, eight at most), `lumenVoyagerV1` (owner, date, last answer; shown 24 hours at most without news) and `lumenVoyagerInviteV1` (invitation code, seven days, only on a device that has never played and without audience opt-out, removed once sent). Neither is a save: losing them costs one read.
+
+Migration `20270102110000_voyager_invites_1590.sql` (applied on 02/01/2027): invitations wait for the « all » mode. `voyager_invites_open()` guards the code, the arrival, its qualification and its follow-up at sign-up; `lumen_voyager` adds `invites`. Without that field the client asks for no code and shares the ordinary link.
+
+Migration `20270102120000_voyager_avatars_1588.sql` (applied on 02/01/2027): `voyager_items.rank` (prestige inside a slot), `voyager_looks.caught_up` and `voyager_looks.chosen`. A frame or halo is equipped once, when its level is granted; the first catch-up only fills an empty slot. The cockpit counts an avatar as customised when `chosen` is true. No item is withdrawn from a player. Pictures are static files in `src/ui/avatars/`, cached like the rest of `/src/`.
+
+Migration `20270102140000_voyager_career_1598.sql` (applied on 02/01/2027): `lumen_voyager_career` ranks accounts by the XP proven by `canonical_receipts` and `legacy_receipts` (first win 15 or 10, bonus 25, once per quest), never by the saved balance, which a device can raise. `career_merged_xp` keeps the proven credits of a merged guest (erasure: delete). `voyager_control.career` is the separate switch for the « all » mode. `voyager_human` also refuses the `lumen_qa` mark.
+
+Migration `20270102150000_voyager_career_months_1598.sql` (applied on 02/01/2027): optional `p_month` reads a past month (Europe/Paris), recomputed from the same receipts, between the month of the first receipt and the current one; the answer adds `month` and `firstMonth`. No write, no new table, one request per month opened.
+
+Migration `20270102160000_voyager_default_title_1585.sql`: `voyager_looks.title_chosen` (false: the server shows the title of highest level, then a fixed order of families; true: the player's own choice, a title taken off included). `lumen_voyager` is completed in place from its current source: a later migration must do the same, never start again from an older file, or it loses what was added since (`career`, #1598).
+
+Migration `20270102170000_my_sky_places_1617.sql`: `lumen_my_sky_places` gives the caller's place and the number of ranked players for every chapter, adventure and constellation, from the totals of `lumen_group_ranking`. Read only, no name nor score; one request when « Classements › Mon ciel » opens, kept one minute.
+
+Navigation (#1598): opening « Amis » reads the friend list, the inbox and the sent challenges; the badge may read the first two again; the duels themselves are read by « Compétition › Duels » only.

@@ -32,7 +32,11 @@ Europe/Paris. L'option « Actifs sur la période », cochée par défaut, ne lis
 les comptes ayant commencé une tentative de campagne ou un Défi du jour dans la
 fenêtre ; décochée, tous les comptes sont listés. Un compte porteur d'une capacité
 interne reste masqué, sauf s'il porte aussi la capacité `real_player`, qui le
-déclare vrai joueur (`20261204210000_cockpit_players_window_1213.sql`). Cette
+déclare vrai joueur (`20261204210000_cockpit_players_window_1213.sql`). Depuis #1600
+(`20270102130000_cockpit_real_players_1600.sql`), ce marqueur vaut pour tous les
+indicateurs, par `lumen_commands.internal_accounts()` ; il ne change aucun droit, et
+retirer la ligne rend l'état d'avant. Un profil `lumen_qa` reste un parcours de test.
+Les deux colonnes de dates se trient par instant, dates absentes en bas (#1596). Cette
 migration et `scripts/fixtures/cockpit-players-window.sql` sont rejouées par le job
 canonical-ledger, dans l'étape Joueurs 360° (#1209).
 Joueurs 360° (#1209) ajoute à chaque ligne tentatives, tentatives sans résolution

@@ -24,7 +24,7 @@ function prepareContext(ctx){
  ctx.cloudHydrationGeneration??=0;
  // #697: slow-network pending card timers stay inert unless a test fires them.
  ctx.setTimeout??=()=>0;ctx.clearTimeout??=()=>{};ctx.SLOW_VICTORY_PENDING_MS??=2500;ctx.pendingNavigationEntries??=[];
- ctx.pendingVictoryView??=null;
+ ctx.pendingVictoryView??=null;ctx.cloudProfileBaseline??=null;ctx.cloudProfileTimer??=null;
  ctx.syncPresentation??={failed(){},acknowledged(){},celebration(){},snapshot:()=>({status:'confirmed',failures:0})};
  ctx.presentPendingVictory??=()=>{};
  ctx.questRewardDefinition??=()=>({stars:1,bonus:null});
@@ -143,6 +143,7 @@ function isolatedContext(){
   recordCloudDiagnostic:()=>{},location:{reload:()=>{reloads++}}};
  const source=gameScreenSource();
  prepareContext(context);
+ for(const name of ['confirmedQuestSettled','nothingUnsaved'])vm.runInContext(functionSource(source,name),context);
  vm.runInContext(functionSource(source,'canReplayCanonicalOutbox'),context);
  vm.runInContext(functionSource(source,'retryPendingCanonicalOutboxOnReconnect'),context);
  return {context,progress,values,get commits(){return commits},get acks(){return acks},get reloads(){return reloads}};

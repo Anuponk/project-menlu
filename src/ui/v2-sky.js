@@ -200,6 +200,10 @@ export function createV2Sky({
   lockedBanner = null,
   // The chapter page offers the same banner (label or null) and opens the shop with it.
   premiumBanner = () => null,
+  // #1598: the Défi du jour above the adventure, { state, title, copy, action, open } or null.
+  dailyBanner = () => null,
+  // The avatar dressed by itself, { title, copy, action, open(from), dismiss } or null, until seen.
+  lookNotice = () => null,
   onPremium = () => {},
   questInfo = () => ({ state: 'locked' }),
   // #1101: the caller's place on this quest's ranking (bounded grouped read), or null.
@@ -1020,6 +1024,35 @@ export function createV2Sky({
       paintChapters(catalogue);
       onRender();
       return;
+    }
+    const daily = dailyBanner();
+    if (daily) {
+      const banner = el('button', 'v2-sky-daily');
+      banner.type = 'button';
+      banner.dataset.state = daily.state;
+      const star = el('span', 'v2-sky-daily-star', daily.state === 'done' ? '✓' : '✦');
+      star.setAttribute('aria-hidden', 'true');
+      const copy = el('span', 'v2-sky-daily-copy');
+      copy.append(el('strong', '', daily.title), el('small', '', daily.copy));
+      banner.append(star, copy, el('span', 'v2-sky-daily-action', daily.action + ' ›'));
+      banner.addEventListener('click', () => daily.open());
+      root.append(banner);
+    }
+    const notice = lookNotice();
+    if (notice) {
+      const line = el('div', 'v2-sky-look');
+      const change = el('button', 'v2-sky-look-open');
+      change.type = 'button';
+      const copy = el('span', 'v2-sky-daily-copy');
+      copy.append(el('strong', '', notice.title), el('small', '', notice.copy));
+      change.append(copy, el('span', 'v2-sky-look-action', notice.action + ' ›'));
+      change.addEventListener('click', () => notice.open(change));
+      const close = el('button', 'v2-sky-look-close', '✕');
+      close.type = 'button';
+      close.setAttribute('aria-label', t('app.close'));
+      close.addEventListener('click', () => notice.dismiss());
+      line.append(change, close);
+      root.append(line);
     }
     const model = skyOverviewModel({
       pack,

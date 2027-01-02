@@ -61,7 +61,7 @@ menuHeader.insertBefore=function(node,before){assert.equal(before,authNodes.get(
 sessionAction.parentElement=menuHeader;
 const menuContext=vm.createContext({t:createTranslator().t,v2Shell:{active:()=>true},document:{getElementById:id=>authNodes.get(id),querySelector:selector=>{assert.equal(selector,'#mySpaceAccount .my-space-body');return accountBody}},sessionStorage:{getItem:k=>recoveryState.get(k)??null,removeItem:k=>recoveryState.delete(k)},
  gameplayDomainState,qaActive:false,cloudHydrationGeneration:0,canonicalRecoveryContext:null,
- syncAdministrationMenu(){},lumenUser:null,lumenSupabase:{},authSessionPending:true,canonicalOutboxNotice:null,cloudProfileReady:false,cloudProfileFailure:null,lumenNickname:'',cloudProfileBusy:false,cloudProfileDirty:false,navigator:{onLine:true}});
+ syncAdministrationMenu(){},voyager:null,lumenUser:null,lumenSupabase:{},authSessionPending:true,canonicalOutboxNotice:null,cloudProfileReady:false,cloudProfileFailure:null,lumenNickname:'',cloudProfileBusy:false,cloudProfileDirty:false,navigator:{onLine:true}});
 vm.runInContext(functionSource(ui,'cloudReconciliationMessage'),menuContext);
 vm.runInContext(functionSource(ui,'gameplaySyncState'),menuContext);
 menuContext.updateAccountSwitchHold=()=>{};
@@ -133,7 +133,7 @@ for(const detail of ['canonical_reward_conflict','storage_quota','backup_unverif
 }
 const verdicts=[];
 const flushContext=vm.createContext({legacyCommandInFlight:false,cloudProfileBusy:false,cloudProfileDirty:false,cloudProfileReady:true,
- lumenUser:{id:'a'},lumenSupabase:{},qaActive:false,authSessionPending:false,lumenProgress:{solved:{},badges:{}},cloudProfileBaseline:{solved:{},badges:{}},cloudProfileInFlight:null,cloudProfileFailure:null,
+ lumenUser:{id:'a'},lumenSupabase:{},qaActive:false,authSessionPending:false,lumenProgress:{solved:{},badges:{}},cloudProfileBaseline:{solved:{},badges:{}},cloudProfileInFlight:null,unconfirmedWrites:{clear(){}},cloudProfileFailure:null,
  compareAndSwapCloudProfile:async()=>({solved:{},badges:{}}),verifyLegacyProgressMirror:async()=>({ok:true}),recordCloudDiagnostic(){},
  syncMobileAuthUI(){verdicts.push(flushContext.cloudProfileBusy)}});
 vm.runInContext(functionSource(ui,'flushCloudProfile'),flushContext);

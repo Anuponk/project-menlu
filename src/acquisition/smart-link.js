@@ -17,6 +17,8 @@ import {
   rememberPendingLink,
   storeReferrer,
 } from '../analytics/attribution.js';
+import { audienceOptedOut } from '../analytics/audience.js';
+import { createInviteReceiver } from './invite-code.js';
 
 const SITE_HOST = 'lumen.nopuna.fr';
 const TRIED_KEY = 'lumenSmartLinkTriedV1';
@@ -112,6 +114,9 @@ export function pageRoute({ win = window, entry, context, locale }) {
   rememberInside(win);
   const device = smartDevice(win);
   const record = storage && captureFirstTouch({ win, entry, storage, app: device === 'inside' && /Android/i.test(win.navigator.userAgent) });
+  // #1589: a personal invitation, kept only on a device that has never played.
+  if (storage && win.navigator.webdriver !== true)
+    createInviteReceiver({ storage, optedOut: () => audienceOptedOut({ storage, navigator: win.navigator }) }).capture(win.location.href, { newPlayer: !playing });
   const route = smartRoute({ win, context, locale, touch: record?.touch, playing });
   if (storage && route.device === 'android') rememberPendingLink(route.context, { storage });
   return { ...route, playing };

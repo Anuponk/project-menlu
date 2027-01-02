@@ -3,11 +3,52 @@
 Trente compagnons donnent des repères de temps dans les listes : sur **chaque quête publiée**, et
 dans le **Défi du jour**. Ils remplacent les « Échos » de #638.
 
+## Un seul ordre, celui des temps (#1580, 2 janvier 2027)
+
+**État : migration `20270102100000_companions_equal_order_1580.sql` écrite et testée, PAS appliquée (accord du
+propriétaire). En production : `20270101111000_companions_podium_1580.sql`, appliquée le 01/01/2027, qui
+repousse encore les temps simulés derrière le 3e joueur ; les deux interrupteurs sont ouverts.** Cette
+section remplace la règle du 31/12, « Affichage » et toute règle de podium réservé ci-dessous.
+
+- **Ordre** : joueurs et temps simulés sont triés par temps, pénalités comprises, ex æquo à la même place.
+  Le podium est la tête de cet ordre, la liste en est la suite : ni doublon, ni place manquante. Vaut pour
+  une quête (bilan de victoire, bilan relu, classement complet) et pour le Défi du jour.
+- **Temps** : ceux de l'étalonnage, sans décalage. Une arrivée, un ex æquo ou un retrait n'en change aucun.
+  Défi du jour : 150 à 480 % de la médiane des joueurs classés à l'arrivée, 13 coefficients sur 15 entre 200
+  et 500 %. Les journées passées suivent la même règle.
+- **Présentation** : même ligne et même marche pour tous, sans étiquette ni phrase sous la liste. La fiche
+  ouverte au toucher ne propose qu'un duel d'entraînement et dit qu'il n'a aucun effet sur les récompenses
+  ni sur le classement officiel. L'accueil d'un duel dit toujours « compagnon virtuel ».
+- **Information** : « Aide LUMEN › Classements » (`rules.rankings`, six langues) dit que ces classements
+  peuvent inclure des temps simulés, podium compris. Ne jamais la retirer tant que des temps simulés
+  s'affichent, ni présenter la liste comme faite des seuls joueurs.
+- **Officiel, inchangé** : rang, effectif, points, badges, récompenses, récapitulatifs du Défi, semaine,
+  amis et statistiques restent humains. Si un temps simulé précède le joueur, « Ton rang officiel » est
+  écrit à part, et la tuile du bilan le dit aussi.
+- **Coût** : une lecture de 2 Ko de plus par bilan de victoire, aucune à partir de 15 joueurs classés.
+
+### Étalonnage mesuré le 02/01/2027
+
+Production, lecture seule, agrégats. « Devant le 3e » : un temps simulé entrerait dans les trois premiers ;
+avec un ou deux joueurs, il passe devant le dernier.
+
+| Joueurs classés | Grilles | Médiane humaine | Référence | 1er temps simulé (médiane) | Simulé 1er | Simulé devant le 3e |
+|---|---|---|---|---|---|---|
+| 1 | 746 | 100 s | 147 s | 193 s | 33 | 33 |
+| 2 | 158 | 89 s | 144 s | 198 s | 0 | 16 |
+| 3 | 67 | 54 s | 158 s | 211 s | 0 | 5 |
+| 4–5 | 733 | 61 s | 132 s | 195 s | 0 | 19 |
+| 6–9 | 351 | 43 s | 107 s | 170 s | 0 | 0 |
+| 10 et plus | 105 | 40 s | 61 s | aucun affiché | 0 | 0 |
+
+De 3 à 9 joueurs : 24 grilles sur 1 151 (2 %). Défi du jour, 31 journées : aucun temps simulé devant le 3e,
+premier temps à 1,87 fois la médiane. Les dix premières quêtes ont de 24 à 60 joueurs : aucun temps simulé.
+Aucune dérive : les coefficients ne changent pas.
+
 ## Complément jusqu'à 10 (#1564, 30 décembre 2026)
 
 **État : compagnons masqués en production depuis le 30/12/2026 06h13 (demande du propriétaire). Migration
-`20261230100000_companions_fill_1564.sql` préparée et testée, PAS appliquée.** Une fois appliquée, puis les
-interrupteurs rouverts, la règle ci-dessous remplace « 30 compagnons partout » et les paliers du Défi.
+`20261230100000_companions_fill_1564.sql` appliquée le 31/12/2026.** Une fois les interrupteurs rouverts, la règle ci-dessous remplace « 30 compagnons partout » et les paliers du Défi.
 
 - **Quête** : `10 − joueurs classés` compagnons, aucun à partir de 10 joueurs. Les joueurs comptés sont
   ceux de la liste affichée (inscrits, pseudo prêt, non retirés). Dix repères sont retenus aux places 2,
