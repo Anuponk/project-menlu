@@ -57,16 +57,22 @@ const SETS = { halo: HALOS, guardian: GUARDIANS, frame: FRAMES };
 const drawing = (slot, id, skyLevel) => (Object.hasOwn(SETS[slot], id ?? '') ? SETS[slot][id] : SETS[slot][DEFAULT_LOOK[slot]])(skyLevel);
 const artUrl = (slot, id, size) => new URL(`./avatars/${slot}-${id}-${size}.webp`, import.meta.url).href;
 
+const layer = (slot, wanted, skyLevel, large) => {
+  const id = itemOf(slot, wanted)?.id ?? DEFAULT_LOOK[slot];
+  return itemOf(slot, id).art
+    ? `<image data-art="${slot}:${id}" href="${artUrl(slot, id, large ? 256 : 128)}" width="100" height="100"/>`
+    : drawing(slot, id, skyLevel);
+};
+const svg = (body) => '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' + body + '</svg>';
+
 // `large`: shown above 64 px. Two sizes of file, sharp on a phone in both cases.
 export function avatarSvg(look, skyLevel = 1, { large = false } = {}) {
-  const layer = (slot) => {
-    const id = itemOf(slot, look?.[slot])?.id ?? DEFAULT_LOOK[slot];
-    return itemOf(slot, id).art
-      ? `<image data-art="${slot}:${id}" href="${artUrl(slot, id, large ? 256 : 128)}" width="100" height="100"/>`
-      : drawing(slot, id, skyLevel);
-  };
   const night = `<circle cx="50" cy="50" r="41" fill="${NIGHT}"/>`;
-  return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' + night + layer('halo') + layer('guardian') + layer('frame') + '</svg>';
+  return svg(night + ['halo', 'guardian', 'frame'].map((slot) => layer(slot, look?.[slot], skyLevel, large)).join(''));
+}
+// One item of the collection, alone: no other layer, no background. « No halo » is a dashed circle.
+export function itemSvg(slot, id, skyLevel = 1) {
+  return svg(layer(slot, id, skyLevel, false) || '<circle cx="50" cy="50" r="40" fill="none" stroke="#8fb3cf" stroke-width="2" stroke-dasharray="6 6"/>');
 }
 // A file that did not load: the drawing takes its place, the other layers stay.
 export function repairArt(event) {

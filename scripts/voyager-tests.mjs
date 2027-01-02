@@ -6,7 +6,7 @@ import test from 'node:test';
 import { DEFAULT_LOOK, GRADE_STEPS, ITEMS, SLOTS, TITLE_STEPS, celebration, roman, stepById, voyagerModel } from '../src/campaign/voyager-catalogue.js';
 import { VOYAGER_CLOSED_MS, VOYAGER_KEEP_MS, VOYAGER_OPENED_MS, VOYAGER_OPEN_MS, createVoyager } from '../src/persistence/voyager.js';
 import { INVITE_KEEP_MS, createInviteReceiver, inviteUrl } from '../src/acquisition/invite-code.js';
-import { avatarSvg, iconSvg } from '../src/ui/voyager-avatar.js';
+import { avatarSvg, iconSvg, itemSvg } from '../src/ui/voyager-avatar.js';
 import { voyagerFormHtml, voyagerPanel, voyagerPayload } from '../src/admin/voyager.js';
 import { locales } from '../src/ui/i18n.js';
 
@@ -70,6 +70,13 @@ test('drawings: every item and track, an unknown one falls back, no outside file
   for (const item of ITEMS) assert.match(avatarSvg({ ...DEFAULT_LOOK, [item.slot]: item.id }, 10), /^<svg .*aria-hidden="true".*<\/svg>$/);
   assert.equal(avatarSvg({ guardian: 'constructor', frame: '<b>', halo: null }), avatarSvg(DEFAULT_LOOK));
   assert.equal(avatarSvg(null), avatarSvg(DEFAULT_LOOK));
+  // In the collection, an item is shown alone.
+  for (const item of ITEMS) {
+    const alone = itemSvg(item.slot, item.id, 10), pictures = alone.match(/data-art="[^"]+"/g) ?? [];
+    assert.match(alone, /^<svg .*<(image|path|circle) .*<\/svg>$/, item.id);
+    assert.deepEqual(pictures, item.art ? [`data-art="${item.slot}:${item.id}"`] : []);
+    assert.doesNotMatch(alone, /r="41"/, 'no background');
+  }
   const all = ITEMS.map((i) => avatarSvg({ [i.slot]: i.id })).join('') + [...GRADE_STEPS, ...TITLE_STEPS].map((s) => iconSvg(s.track)).join('');
   assert.doesNotMatch(all, /url\(|NaN|undefined/);
   // Every illustration exists in both sizes, is used, stays light, and nothing else is kept.
