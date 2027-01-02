@@ -1,6 +1,7 @@
-// #1588: the avatar, drawn as one light inline SVG (no file, no photo). An unknown id, sent
-// by a newer server, falls back to the starting drawing. Decorative: the grade next to it is text.
-import { DEFAULT_LOOK } from '../campaign/voyager-catalogue.js';
+// #1588: the avatar, one inline SVG of three layers: halo, guardian, frame. An illustrated item is a
+// local WebP (never a photo), the others a drawing. An unknown id, sent by a newer server, or a file
+// that does not load falls back to a drawing. Decorative: the grade next to it is text.
+import { DEFAULT_LOOK, itemOf } from '../campaign/voyager-catalogue.js';
 
 const GOLD = '#f2c96b',
   CYAN = '#9be8f4',
@@ -52,17 +53,28 @@ const HALOS = {
   duel: () => glow(VIOLET, 0.55),
   beacon: () => around(12, 48, (x, y) => `<circle cx="${x}" cy="${y}" r="1.8" fill="${GOLD}"/>`),
 };
-const drawing = (set, id, fallback) => (Object.hasOwn(set, id ?? '') ? set[id] : set[fallback]);
+const SETS = { halo: HALOS, guardian: GUARDIANS, frame: FRAMES };
+const drawing = (slot, id, skyLevel) => (Object.hasOwn(SETS[slot], id ?? '') ? SETS[slot][id] : SETS[slot][DEFAULT_LOOK[slot]])(skyLevel);
+const artUrl = (slot, id, size) => new URL(`./avatars/${slot}-${id}-${size}.webp`, import.meta.url).href;
 
-export function avatarSvg(look, skyLevel = 1) {
-  return (
-    '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
-    drawing(HALOS, look?.halo, DEFAULT_LOOK.halo)() +
-    `<circle cx="50" cy="50" r="42" fill="${NIGHT}"/>` +
-    drawing(GUARDIANS, look?.guardian, DEFAULT_LOOK.guardian)() +
-    drawing(FRAMES, look?.frame, DEFAULT_LOOK.frame)(skyLevel) +
-    '</svg>'
-  );
+// `large`: shown above 64 px. Two sizes of file, sharp on a phone in both cases.
+export function avatarSvg(look, skyLevel = 1, { large = false } = {}) {
+  const layer = (slot) => {
+    const id = itemOf(slot, look?.[slot])?.id ?? DEFAULT_LOOK[slot];
+    return itemOf(slot, id).art
+      ? `<image data-art="${slot}:${id}" href="${artUrl(slot, id, large ? 256 : 128)}" width="100" height="100"/>`
+      : drawing(slot, id, skyLevel);
+  };
+  const night = `<circle cx="50" cy="50" r="41" fill="${NIGHT}"/>`;
+  return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' + night + layer('halo') + layer('guardian') + layer('frame') + '</svg>';
+}
+// A file that did not load: the drawing takes its place, the other layers stay.
+export function repairArt(event) {
+  const node = event.target, art = node?.dataset?.art;
+  if (!art) return;
+  const [slot, id] = art.split(':'), group = node.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g');
+  group.innerHTML = drawing(slot, id, 1);
+  node.replaceWith(group);
 }
 
 // Medallions of the grades and titles.

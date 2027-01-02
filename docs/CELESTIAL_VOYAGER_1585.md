@@ -70,8 +70,21 @@ Un nouveau chapitre ajoute une ligne au catalogue (`voyager-catalogue.js` et une
 
 ## Avatars (#1588)
 
-Gardien, cadre et halo en SVG, sans fichier ni photo. Le serveur refuse un élément non débloqué. Dans
-les classements, les duels et la fiche joueur, l'avatar et le grade s'ajoutent au nom ; l'ordre, les
+70 images fournies par le propriétaire (40 gardiens, 15 cadres, 15 halos), en WebP 128 et 256 px dans
+`src/ui/avatars/` ; les sources PNG restent dans le ticket. Une image manquante est remplacée par un
+dessin. Les 8 anciens dessins ne s'affichent qu'aux comptes qui les possèdent.
+
+- **Collection** : tout est visible. Un élément verrouillé est grisé, avec sa condition ; on peut l'essayer,
+  pas l'enregistrer. Le serveur refuse un élément non débloqué.
+- **Équipement automatique** : un cadre ou un halo gagné s'équipe une fois, à son déblocage, et l'écran de
+  résultat l'annonce. Un choix fait ensuite par le joueur est respecté jusqu'au prochain déblocage. Le premier
+  rattrapage ne remplit que les emplacements vides, en silence.
+- **Avatar de départ** : tout nom sans avatar, compagnons compris, reçoit le gardien de départ. Le nom d'un
+  compagnon n'est jamais envoyé au serveur.
+- **Répartition** : les niveaux qui débloquent chaque élément sont dans `voyager-catalogue.js` et la migration
+  `20270102120000_voyager_avatars_1588.sql`. Ils sont ajustables, sans retirer un élément déjà acquis.
+
+Dans les classements, les duels et la fiche joueur, l'avatar et le grade s'ajoutent au nom ; l'ordre, les
 rangs et les temps ne changent pas. Une lecture groupée de 60 noms au plus, gardée 10 minutes.
 
 ## Coût mesuré

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { DEFAULT_LOOK, GRADE_STEPS, ITEMS, TITLE_STEPS, celebration, roman, stepById, voyagerModel } from '../src/campaign/voyager-catalogue.js';
+import { DEFAULT_LOOK, GRADE_STEPS, ITEMS, SLOTS, TITLE_STEPS, celebration, roman, stepById, voyagerModel } from '../src/campaign/voyager-catalogue.js';
 import { VOYAGER_CLOSED_MS, VOYAGER_KEEP_MS, VOYAGER_OPENED_MS, VOYAGER_OPEN_MS, createVoyager } from '../src/persistence/voyager.js';
 import { INVITE_KEEP_MS, createInviteReceiver, inviteUrl } from '../src/acquisition/invite-code.js';
 import { avatarSvg, iconSvg } from '../src/ui/voyager-avatar.js';
@@ -11,6 +11,7 @@ import { voyagerFormHtml, voyagerPanel, voyagerPayload } from '../src/admin/voya
 import { locales } from '../src/ui/i18n.js';
 
 const sql = fs.readFileSync(new URL('../supabase/migrations/20270101100000_celestial_voyager_1585.sql', import.meta.url), 'utf8');
+const avatars = fs.readFileSync(new URL('../supabase/migrations/20270102120000_voyager_avatars_1588.sql', import.meta.url), 'utf8');
 const memory = () => {
   const map = new Map();
   return { map, getItem: (k) => map.get(k) ?? null, setItem: (k, v) => void map.set(k, String(v)), removeItem: (k) => void map.delete(k) };
@@ -21,11 +22,13 @@ const answer = (extra = {}) => ({
 });
 
 test('the server and the game hold the same levels and items', () => {
-  const block = sql.slice(sql.indexOf('-- BEGIN CATALOGUE'), sql.indexOf('-- END CATALOGUE'));
-  const rows = [...block.matchAll(/^ {2}\((.+?)\),?$/gm)].map((m) => m[1].split(',').map((v) => (v === 'null' ? null : v.startsWith("'") ? v.slice(1, -1) : Number(v))));
+  const read = (text) => [...text.slice(text.indexOf('-- BEGIN CATALOGUE'), text.indexOf('-- END CATALOGUE')).matchAll(/^ {2}\((.+?)\),?$/gm)].map((m) => m[1].split(',').map((v) => (v === 'null' ? null : v.startsWith("'") ? v.slice(1, -1) : Number(v))));
+  const rows = read(sql), collection = read(avatars);
   const steps = [['grade', GRADE_STEPS], ['title', TITLE_STEPS]].flatMap(([kind, list]) => list.map((s, i) => [s.id, kind, s.track, s.level, i + 1, s.metric, s.target, s.xp]));
   assert.deepEqual(rows.filter((r) => r.length === 8), steps);
-  assert.deepEqual(rows.filter((r) => r.length === 3), ITEMS.map((i) => [i.slot, i.id, i.step]));
+  assert.deepEqual(collection, ITEMS.map((i) => [i.slot, i.id, i.step, ITEMS.filter((o) => o.slot === i.slot).indexOf(i) + 1]));
+  const known = new Map(ITEMS.map((i) => [i.slot + i.id, i.step]));
+  for (const [slot, id, step] of rows.filter((r) => r.length === 3)) assert.equal(known.get(slot + id), step, 'a former item keeps its id and its level: ' + id);
   assert.ok(ITEMS.every((i) => !i.step || stepById(i.step)), 'every item opens with a known level');
 });
 test('grades rise on both conditions and XP never holds back a proven quest', () => {
@@ -44,11 +47,12 @@ test('the model shows what the server granted, never more', () => {
   assert.deepEqual(m.streak, { current: 2, best: 9 });
   assert.equal(m.items.find((i) => i.id === 'fox').unlocked, true);
   assert.equal(m.items.find((i) => i.id === 'owl').unlocked, false);
-  assert.equal(m.nextItem.id, 'starry');
+  assert.equal(m.nextItem.id, 'moon');
+  assert.deepEqual(SLOTS.map((slot) => ITEMS.filter((i) => i.slot === slot && i.art).length), [40, 15, 15]);
   const top = voyagerModel(answer({ steps: GRADE_STEPS.map((s) => ({ id: s.id })) }));
   assert.equal(top.next, null);
   // A newer server: unknown levels, items and metrics change nothing and break nothing.
-  const later = voyagerModel(answer({ steps: [{ id: 'sky_master-11' }, { id: 'guardian-1' }], look: { guardian: 'dragon', frame: 'celestial', halo: null, title: 'later' }, fresh: ['sky_master-11'] }));
+  const later = voyagerModel(answer({ steps: [{ id: 'sky_master-11' }, { id: 'guardian-1' }], look: { guardian: 'unicorn', frame: 'celestial', halo: null, title: 'later' }, fresh: ['sky_master-11'] }));
   assert.equal(later.grade.id, 'guardian-1');
   assert.deepEqual(later.look, { ...DEFAULT_LOOK, frame: 'celestial' });
   assert.deepEqual(later.fresh, []);
@@ -59,7 +63,7 @@ test('one announcement: the highest new grade, else a title', () => {
   const say = (...ids) => celebration(voyagerModel(answer({ fresh: ids })));
   assert.equal(say(), null);
   const many = say('guardian-1', 'guardian-3', 'podium-1');
-  assert.deepEqual([many.step.id, many.grade, many.items.map((i) => i.id)], ['guardian-3', true, ['fox', 'celestial', 'starry', 'podium']]);
+  assert.deepEqual([many.step.id, many.grade, many.items.map((i) => i.id)], ['guardian-3', true, ['fox', 'ice', 'lunar_veil', 'celestial', 'starry']]);
   assert.deepEqual([say('duelist-1').step.id, say('duelist-1').grade], ['duelist-1', false]);
 });
 test('drawings: every item and track, an unknown one falls back, no outside file', () => {
@@ -67,7 +71,14 @@ test('drawings: every item and track, an unknown one falls back, no outside file
   assert.equal(avatarSvg({ guardian: 'constructor', frame: '<b>', halo: null }), avatarSvg(DEFAULT_LOOK));
   assert.equal(avatarSvg(null), avatarSvg(DEFAULT_LOOK));
   const all = ITEMS.map((i) => avatarSvg({ [i.slot]: i.id })).join('') + [...GRADE_STEPS, ...TITLE_STEPS].map((s) => iconSvg(s.track)).join('');
-  assert.doesNotMatch(all, /href|url\(|NaN|undefined/);
+  assert.doesNotMatch(all, /url\(|NaN|undefined/);
+  // Every illustration exists in both sizes, is used, stays light, and nothing else is kept.
+  const folder = new URL('../src/ui/avatars/', import.meta.url), wanted = ITEMS.filter((i) => i.art).flatMap((i) => [128, 256].map((size) => `${i.slot}-${i.id}-${size}.webp`));
+  assert.deepEqual(fs.readdirSync(folder).sort(), wanted.sort());
+  for (const name of wanted) assert.ok(fs.statSync(new URL(name, folder)).size < (name.includes('-128') ? 12e3 : 30e3), name);
+  for (const [, href] of all.matchAll(/href="([^"]+)"/g)) assert.ok(fs.existsSync(new URL(href)), href);
+  assert.doesNotMatch(avatarSvg(DEFAULT_LOOK), /data-art="(frame|halo)/, 'the starting avatar: a guardian alone');
+  assert.match(avatarSvg({ guardian: 'owl' }, 1, { large: true }), /guardian-owl-256\.webp/);
 });
 test('every level, item and condition has its words in six languages', async () => {
   const words = [...new Set([...GRADE_STEPS, ...TITLE_STEPS].flatMap((s) => ['name.' + s.track, 'need.' + s.metric, (GRADE_STEPS.includes(s) ? 'tip.' : 'goal.') + s.track])), ...ITEMS.map((i) => 'item.' + i.id)];

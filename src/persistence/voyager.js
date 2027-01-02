@@ -37,7 +37,7 @@ export function createVoyager({ storage, owner, rpc, now = () => Date.now(), onC
     if (!data) looks.clear();
     try {
       // « fresh » is announced once: it is never read back from the memory.
-      storage?.setItem(VOYAGER_KEY, JSON.stringify(data ? { ...known, data: { ...data, fresh: [] } } : known));
+      storage?.setItem(VOYAGER_KEY, JSON.stringify(data ? { ...known, data: { ...data, fresh: [], equipped: {} } } : known));
     } catch {
       /* A full storage only costs one more read at the next opening. */
     }
@@ -83,7 +83,7 @@ export function createVoyager({ storage, owner, rpc, now = () => Date.now(), onC
         p_expected_user_id: id, p_guardian: look.guardian, p_frame: look.frame, p_halo: look.halo, p_title: look.title ?? null,
       });
       const entry = mine();
-      if (entry?.data) keep({ ...entry.data, look: saved, fresh: [] });
+      if (entry?.data) keep({ ...entry.data, look: saved, fresh: [], equipped: {} });
       return saved;
     },
     // One stable code per account: asked at the first share of a visit, then remembered.
