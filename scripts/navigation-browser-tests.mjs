@@ -28,6 +28,8 @@ const extra = `
     if(name==='lumen_voyager_career'){const all=Array.from({length:20},(_,i)=>({position:i+1,place:i+1,nickname:'Voyageur '+(i+1),xp:(args.p_month?700:args.p_scope==='month'?500:9000)-i*20,mine:i===14}));
      (window.__months??=[]).push(args.p_month??null);
      return {data:{scoringVersion:2,scope:args.p_scope,since:'2026-10-18T00:00:00Z',month:args.p_scope==='month'?args.p_month??'2026-11-01':null,firstMonth:args.p_scope==='month'?'2026-10-01':null,from:args.p_scope==='month'?'2026-11-01T00:00:00Z':null,participants:20,top:all.slice(0,3),personal:all[14],rows:all.slice(args.p_offset,args.p_offset+args.p_limit),more:args.p_offset+args.p_limit<20}}}
+    if(name==='lumen_my_sky_places'){(window.__places??=[]).push(1);if(window.__placesFail)return {error:{code:'PGRST202'},status:404};
+     return {data:{v:1,places:{'chapter-01':[4,30],'base-real-sky':[2,30],'real-adventure-02':[null,6],'real-01':[1,27],'real-02':[3,24],'real-03':[null,16]}}}}
     if(name==='lumen_friend_list')return {data:[{nickname:'Lyra',state:'friends'},{nickname:'Nova Longue-Traîne',state:'friends'},{nickname:'Sirius',state:'incoming'}]};
     if(name==='lumen_challenge_inbox')return {data:{received:[1,2].map(n=>({challenge_id:n===1?'${ID(1)}':'${ID(2)}',sender:n===1?'Lyra':'Sirius',status:'pending',created_at:'2026-11-27T10:00:00Z',...${JSON.stringify(grid)}})),sent:[]}};
     if(name==='lumen_player_card')return {data:{ref:'ref-1',nickname:args.p_nickname,friend:'friends',duel:'open',blocked:false}};
@@ -169,6 +171,64 @@ try {
     assert.deepEqual(await layout('#socialHub'), fine, 'friends ' + width);
   }
   results.push('layout');
+
+  // #1617: « Mon ciel » in the rankings: the chapter, its adventures, then one of them.
+  const rank = (id) => text(`#v2Competition [data-sky-rank="${id}"]`);
+  for (const [width, height, locale] of [[390, 844, 'fr'], [320, 568, 'fr'], [1440, 900, 'fr'], [320, 568, 'de'], [320, 568, 'pt']]) {
+    await open({ width, height, locale });
+    await nav('rankings');
+    await tab('rankings');
+    if (locale === 'fr') assert.deepEqual(await evaluate("[...document.querySelectorAll('.is-rankings [data-competition-tab]')].map(n=>n.textContent)"), ['Semaine(défis)', 'Mois(XP)', 'Carrière(XP)', 'Mon ciel']);
+    assert.equal(await evaluate('window.__places?.length??0'), 0, 'nothing read before the tab');
+    await tab('sky');
+    await wait("document.querySelector('[data-sky-rank=\"base-real-sky\"] [data-place]')?.dataset.place==='2'", 'my places');
+    await shot('ciel-' + locale + '-' + width);
+    assert.deepEqual(await layout('#v2Competition'), fine, 'sky ' + locale + width);
+    assert.equal(await evaluate("[...document.querySelectorAll('#v2Competition .v2-ranking-tabs button')].every(b=>b.scrollWidth<=b.clientWidth+1)"), true, 'tabs fit ' + locale + width);
+    await click('[data-sky-rank="base-real-sky"]');
+    await wait("document.querySelectorAll('#v2Competition .lumen-step').length===3", 'the adventure');
+    await shot('ciel-aventure-' + locale + '-' + width);
+    assert.deepEqual(await layout('#v2Competition'), fine, 'sky adventure ' + locale + width);
+    await click('[data-sky-part="constellations"]');
+    await wait("document.querySelector('[data-sky-rank=\"real-01\"] [data-place]')?.dataset.place==='1'", 'constellations');
+    await shot('ciel-constellations-' + locale + '-' + width);
+    assert.deepEqual(await layout('#v2Competition'), fine, 'sky constellations ' + locale + width);
+    assert.equal(await evaluate('window.__places.length'), 1, 'one grouped read');
+  }
+  await open();
+  await nav('rankings');
+  await tab('rankings');
+  await tab('sky');
+  await wait("!!document.querySelector('[data-sky-rank] [data-place]')", 'my places');
+  assert.match(await text('.v2-sky-rank-chapter'), /Tout le chapitre4e sur 30 joueurs/);
+  assert.match(await rank('base-real-sky'), /^2ePremières lueurssur 30/);
+  assert.equal(await evaluate("document.querySelectorAll('[data-sky-rank]').length"), 9);
+  assert.equal(await evaluate("[...document.querySelectorAll('[data-sky-rank][data-locked]')].every(n=>n.tagName==='DIV'&&/Verrouillée/.test(n.textContent))"), true, 'a locked adventure is said, not opened');
+  // A constellation and the chapter open the ranking known from Mon ciel; closing comes back here.
+  await click('.v2-sky-rank-chapter');
+  await wait("!document.getElementById('groupRankingModal').hidden&&/QA 1/.test(document.getElementById('groupRankingModal').textContent)", 'the chapter');
+  assert.deepEqual(await evaluate("document.elementFromPoint(innerWidth/2,innerHeight/2).closest('#groupRankingModal')?.id??null"), 'groupRankingModal', 'above the tab');
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await wait("document.getElementById('groupRankingModal').hidden", 'closed');
+  await click('[data-sky-rank="base-real-sky"]');
+  await wait("document.querySelector('#v2HeaderContext .v2-competition-back')?.textContent==='‹ Mon ciel'", 'the way back');
+  assert.equal(await has('#v2Competition [data-competition-tab]'), false, 'one level at a time');
+  await click('[data-sky-part="constellations"]');
+  await click('[data-sky-rank="real-02"]');
+  await wait("!document.getElementById('groupRankingModal').hidden", 'a constellation');
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await wait("document.getElementById('groupRankingModal').hidden", 'closed');
+  await click('#v2HeaderContext .v2-competition-back');
+  await wait("document.querySelector('[data-competition-tab=\"sky\"]')?.getAttribute('aria-pressed')==='true'", 'the list again');
+  // Without the places, every ranking still opens.
+  await open({ keep: 'window.__placesFail=true;' });
+  await nav('rankings');
+  await tab('rankings');
+  await tab('sky');
+  await wait("/Découvrir le classement/.test(document.querySelector('.v2-sky-rank-chapter')?.textContent)", 'no places');
+  await click('[data-sky-rank="base-real-sky"]');
+  await wait("document.querySelectorAll('#v2Competition .lumen-step').length===3", 'the ranking opens');
+  results.push('sky');
 
   await open();
   // « Défier » goes to the grid and the time; nothing is sent before the last button.

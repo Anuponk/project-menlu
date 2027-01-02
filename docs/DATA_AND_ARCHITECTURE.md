@@ -3780,4 +3780,6 @@ Migration `20270102150000_voyager_career_months_1598.sql` (applied on 02/01/2027
 
 Migration `20270102160000_voyager_default_title_1585.sql`: `voyager_looks.title_chosen` (false: the server shows the title of highest level, then a fixed order of families; true: the player's own choice, a title taken off included). `lumen_voyager` is completed in place from its current source: a later migration must do the same, never start again from an older file, or it loses what was added since (`career`, #1598).
 
+Migration `20270102170000_my_sky_places_1617.sql`: `lumen_my_sky_places` gives the caller's place and the number of ranked players for every chapter, adventure and constellation, from the totals of `lumen_group_ranking`. Read only, no name nor score; one request when « Classements › Mon ciel » opens, kept one minute.
+
 Navigation (#1598): opening « Amis » reads the friend list, the inbox and the sent challenges; the badge may read the first two again; the duels themselves are read by « Compétition › Duels » only.
