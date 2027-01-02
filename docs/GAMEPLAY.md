@@ -104,6 +104,11 @@ Undo after a guided conflict restores the preceding board and clears the pending
 
 ## Mobile input
 
+Mouse right click (#1608): on a manually marked cell of an interactive board, it clears the mark at once,
+without the Guardian step. It does nothing on an empty cell, a Guardian or an automatic mark, and the browser's
+own menu stays everywhere else. It is a board mutation like an erasing swipe: one undo step, same save. Clearing a
+mark is never a mistake; a wrong Guardian already left on the board is counted exactly as with any other next move.
+
 Touch-only long press (#531): after constrained learning has finished, holding
 a cell for 500 ms places a Guardian directly from empty/manual exclusion,
 or removes a Guardian to the neutral stored state. It uses the same cell-action

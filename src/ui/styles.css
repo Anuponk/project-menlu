@@ -3465,3 +3465,47 @@ html[data-lumen-still] :is(*,*::before,*::after){animation-duration:.01ms!import
 /* #1547: the row of « Défier un ami » fits a 568 px screen without a scroll. */
 @media (max-height:600px){html[data-ux="v2"] .quest-review:has(#skyRevealShare:not([hidden])) #skyRevealName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .quest-review .sky-reveal-actions #skyRevealShare:not([hidden]){min-height:44px;font-size:14px;padding:4px 8px}}
+
+/* #1598: new navigation, in preview (html[data-nav="preview"]) or only drawn by it. */
+.v2-nav .v2-nav-icon svg{display:block}
+.v2-competition .v2-ranking-tabs.is-hub{grid-template-columns:repeat(3,minmax(0,1fr));flex:none}
+.v2-competition .v2-ranking-tabs.is-hub button{min-height:44px;padding:4px 2px;font-size:clamp(12px,3.5vw,15px);line-height:1.15;overflow-wrap:anywhere}
+.v2-competition .v2-ranking-tabs.is-hub button[aria-pressed="true"]{background:#173e50;box-shadow:inset 0 0 0 1.5px #67cfe0;color:#a5f0fa}
+.v2-competition .v2-ranking-tabs.is-rankings button{min-height:40px}
+.v2-tab-count{display:inline-block;box-sizing:border-box;min-width:20px;margin-left:6px;padding:1px 5px;border-radius:10px;background:#f3ce7a;color:#241a0b;font-size:12px;font-weight:900;text-align:center}
+.v2-tab-count:empty{display:none}
+html[data-nav="preview"] .v2-competition .v2-period{justify-content:space-between;font-size:16px}
+html[data-nav="preview"] .v2-competition .v2-period-label{flex:1;text-align:center}
+html[data-nav="preview"] .v2-competition-heading{justify-content:space-between}
+.v2-week-link{min-height:44px;padding:0 4px;border:0;background:none;color:#8fe3f0;font:inherit;font-weight:800}
+.v2-daily-personal.is-done{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:14px;border-color:#3f9a72;border-radius:16px;background:linear-gradient(150deg,#174a3c,#122c3a)}
+.v2-daily-personal.is-done h3,.v2-daily-personal.is-done button{grid-column:1/-1}
+.v2-daily-personal.is-done strong,.v2-daily-personal.is-done span{color:#f3ce7a;font-weight:900}
+.v2-duels-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 14px;border:1px solid #36516a;border-radius:14px;background:#14283c;color:#eafaff;font:inherit;text-align:left}
+.v2-duels{display:grid;gap:12px}
+.v2-duels-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.v2-duels-new,.friend-challenge-button{min-height:44px;padding:6px 14px;border:0;border-radius:12px;background:linear-gradient(100deg,#61d9f6,#9985ff);color:#07182a;font:inherit;font-weight:900}
+.v2-sky-daily{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-height:56px;margin:0 0 6px;padding:8px 12px;border:1px solid #c9a24b;border-radius:16px;background:linear-gradient(100deg,#3a2c0e,#1a2236 80%);color:#fff;font:inherit;text-align:left}
+.v2-sky-daily-star{color:#f2c96b;font-size:22px}
+.v2-sky-daily-copy{display:grid;gap:1px}
+.v2-sky-daily-copy strong{color:#ffe29a;line-height:1.2}
+.v2-sky-daily-copy small{color:#c9d6e6;font-size:12px}
+.v2-sky-daily-action{padding:8px 12px;border-radius:11px;background:#f3ce7a;color:#241a0b;font-weight:900;white-space:nowrap}
+.v2-sky-daily[data-state="done"]{border-color:#3f9a72;background:linear-gradient(100deg,#174a3c,#1a2236 80%)}
+.v2-sky-daily[data-state="done"] .v2-sky-daily-action{background:#1d3550;color:#a5f0fa}
+html[data-nav="preview"] #socialHubMenu>:is(.v2-group,#openFriends,#openMyChallenges,#socialRankings,#socialDaily,#socialNotifications){display:none}
+html[data-nav="preview"] #socialHubMenu>:is(#friendsAccountRequired,#friendsBody){order:0}
+html[data-nav="preview"] #friendsBody>:is(h3[data-game-text="friends.received"],h3[data-game-text="friends.sent"],#friendChallengesReceived,#friendChallengesSent){display:none}
+html[data-nav="preview"] .friend-row{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 0}
+html[data-nav="preview"] .friend-row[data-nickname]:has(.friend-challenge-button) .friend-state{display:none}
+html[data-nav="preview"] .friend-row .friend-state{grid-row:2;font-size:12px}
+html[data-nav="preview"] .friend-row .friend-actions{grid-column:2;grid-row:1/span 2;flex-wrap:wrap;justify-content:flex-end}
+html[data-nav="preview"] .friend-row .friend-actions button{min-height:44px}
+html[data-nav="preview"] .friend-name:has(>.voyager-avatar){position:relative;display:flow-root;min-height:44px;padding-left:54px;align-content:center}
+html[data-nav="preview"] .friend-name>.voyager-avatar{position:absolute;left:0;top:50%;margin-top:-22px}
+html[data-nav="preview"] .friend-name>.voyager-rank-grade{display:block}
+html[data-nav="preview"] .voyager-links button:last-child{grid-column:auto}
+@media(max-width:380px){html[data-nav="preview"] .friend-row{grid-template-columns:minmax(0,1fr)}html[data-nav="preview"] .friend-row .friend-actions{grid-column:1;grid-row:auto;justify-content:flex-start}}
+/* #1608: the mouse shortcut is only described where there is a mouse. */
+.help-mouse{display:none}
+@media(any-hover:hover) and (any-pointer:fine){.help-mouse{display:block}}

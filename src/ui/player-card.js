@@ -302,7 +302,10 @@ export function createPlayerCard({
     show({ title: target.nickname, lines: [t('ranking.loading')] });
     try {
       const data = await duels.card(target.nickname, target.quest);
-      if (current === token) playerView(target, data);
+      if (current !== token) return;
+      playerView(target, data);
+      // #1598: « Défier » beside a friend goes straight to the grid and the time, then asks.
+      if (target.intent === 'challenge' && data.ref && !data.blocked && data.duel === 'open') void prepare(target, data);
     } catch (error) {
       if (current === token) show({ title: target.nickname, lines: [t(duelErrorKey(error))] });
     }

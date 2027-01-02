@@ -163,6 +163,8 @@ export function createV2Shell({
   onOpenSky = null,
   onCloseMap = null,
   dailyState = () => null,
+  // #1598: other names and icons for « Défis » and « Social » (preview), or null.
+  tabLabels = () => null,
   // #1078: told the navigation state at each render (screens opened, counted elsewhere).
   onState = null,
 } = {}) {
@@ -429,12 +431,23 @@ export function createV2Shell({
     }
     nav.hidden = !state.navVisible;
     root.dataset.v2Nav = state.navVisible ? 'on' : 'off';
+    const renamed = tabLabels();
     for (const button of nav.querySelectorAll('[data-v2-tab]')) {
+      const [, icon, label] = TABS.find(([tab]) => tab === button.dataset.v2Tab);
+      const key = renamed?.[button.dataset.v2Tab]?.[0] ?? label;
+      const text = button.querySelector('[data-game-text]');
+      if (text.dataset.gameText !== key) {
+        text.dataset.gameText = key;
+        text.textContent = t(key);
+        const mark = button.querySelector('.v2-nav-icon');
+        if (renamed) mark.innerHTML = renamed[button.dataset.v2Tab][1];
+        else mark.textContent = icon;
+      }
       if (button.dataset.v2Tab === state.tab) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
       if (button.dataset.v2Tab === 'rankings') {
         button.classList.toggle('has-daily', state.dailyDot);
-        button.setAttribute('aria-label', t('v2.compChallenges'));
+        button.setAttribute('aria-label', t(key));
       }
     }
     syncSound();

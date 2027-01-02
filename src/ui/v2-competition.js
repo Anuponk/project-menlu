@@ -48,6 +48,9 @@ export function createV2Competition({
   nicknameInvite = () => null,
   // #1512: whether this device has already opened a weekly ranking from this screen.
   weekSeen = { read: () => true, write: () => {} },
+  // #1598 (preview): « Compétition » in three tabs, or null for the screen as it is.
+  // { duels: { count, mount(host) }, career: () => false | (scope) => ranking }
+  hub: readHub = () => null,
 }) {
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -84,6 +87,8 @@ export function createV2Competition({
     monday: null,
     weekly: false,
     before: null,
+    tab: 'day',
+    ranking: 'week',
   };
   let opener = null;
   let account = null,
@@ -191,6 +196,8 @@ export function createV2Competition({
   // general one of the selected week, shown only once read; never the day's rank.
   function weekCard(monday, current) {
     const card = button('v2-week-select v2-week-card', '', () => {
+      state.tab = 'rankings';
+      state.ranking = 'week';
       state.weekly = true;
       render();
     });
@@ -238,7 +245,11 @@ export function createV2Competition({
   }
   function header() {
     const target = headerTarget() || sheet;
-    if (state.mode === 'challenges') return;
+    if (state.mode === 'challenges') {
+      if (readHub() && target !== sheet)
+        target.replaceChildren(el('strong', '', t('nav.competition')));
+      return;
+    }
     const back = button('v2-competition-back', '\u2039 ' + t('sky.title'), () => {
       close();
       onBack();
@@ -330,12 +341,112 @@ export function createV2Competition({
     render();
     return true;
   }
+  // #1598: « Défi du jour · Duels · Classements », then « Semaine · XP du mois · Carrière ».
+  function tabs(level, label, items, selected, choose) {
+    const group = el('div', 'v2-ranking-tabs');
+    group.classList.add('is-hub', level);
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', t(label));
+    for (const [key, text, count] of items) {
+      const tab = button('', t(text), () => {
+        if (key !== selected) choose(key);
+      });
+      tab.dataset.competitionTab = key;
+      tab.setAttribute('aria-pressed', String(key === selected));
+      if (count !== undefined) tab.append(el('span', 'v2-tab-count', count ? String(count) : ''));
+      group.append(tab);
+    }
+    return group;
+  }
+  function choose(tab, ranking = 'week') {
+    // « Défi du jour » always comes back to today, where it can be played.
+    if (tab === 'day') state.day = state.monday = null;
+    state.tab = tab;
+    state.ranking = ranking;
+    state.before = null;
+    render();
+    sheet.querySelector(`[data-competition-tab="${tab}"]`)?.focus({ preventScroll: true });
+  }
+  // Draws the tabs; true when the tab is not one of the two drawn by challenges().
+  function hubPage(hub) {
+    const career = hub.career();
+    if (!career) state.ranking = 'week';
+    state.weekly = state.tab === 'rankings' && state.ranking === 'week';
+    sheet.append(
+      tabs(
+        'is-pages',
+        'nav.competition',
+        [
+          ['day', 'daily.title'],
+          ['duels', 'nav.duels', hub.duels.count()],
+          ['rankings', 'v2.compRankings'],
+        ],
+        state.tab,
+        (tab) => choose(tab),
+      ),
+    );
+    if (state.tab === 'day') return false;
+    if (state.tab === 'rankings') {
+      if (career)
+        sheet.append(
+          tabs(
+            'is-rankings',
+            'v2.compRankings',
+            [
+              ['week', 'nav.week'],
+              ['month', 'voyager.careerMonth'],
+              ['career', 'nav.career'],
+            ],
+            state.ranking,
+            (ranking) => {
+              choose('rankings', ranking);
+              sheet
+                .querySelector(`[data-competition-tab="${ranking}"]`)
+                ?.focus({ preventScroll: true });
+            },
+          ),
+        );
+      if (state.ranking === 'week') return false;
+    }
+    const title = el('h2', 'visually-hidden', t('nav.competition'));
+    title.id = 'v2CompetitionTitle';
+    sheet.append(title);
+    if (state.tab === 'duels') {
+      const host = el('section', 'v2-duels');
+      sheet.append(host);
+      hub.duels.mount(host);
+      return true;
+    }
+    const scope = state.ranking,
+      key = 'career:' + scope;
+    if (!boards.has(key)) {
+      const view = career(scope);
+      boards.set(key, view);
+      void view.load();
+    }
+    const host = el('div', 'voyager-career');
+    host.append(boards.get(key).root);
+    sheet.append(
+      el('h3', '', t(scope === 'month' ? 'voyager.careerMonth' : 'voyager.career')),
+      el('p', 'v2-competition-note', t('voyager.careerNote')),
+      host,
+    );
+    return true;
+  }
+  function duelsRow(count) {
+    const row = button('v2-duels-row', '', () => choose('duels'));
+    row.append(el('strong', '', t('nav.duelsWaiting', { count })), el('span', '', '›'));
+    row.lastChild.setAttribute('aria-hidden', 'true');
+    return row;
+  }
   async function challenges() {
     const invite = guestInvite();
     if (invite) {
       invite(sheet);
       return;
     }
+    const hub = readHub();
+    if (hub && hubPage(hub)) return;
     const request = generation,
       captured = account;
     const current = () => request === generation && context().owner === captured && !root.hidden;
@@ -367,7 +478,7 @@ export function createV2Competition({
         if (delta < 0) period.append(step, weekLabel(state.monday));
         else period.append(step);
       }
-      (headerTarget() || sheet).replaceChildren(period);
+      if (!hub) (headerTarget() || sheet).replaceChildren(period);
       const reusable = dailyCache?.monday === state.monday && Date.now() - dailyCache.at < 30000;
       const week = reusable ? dailyCache.week : await loadWeek(state.monday);
       if (!current()) return;
@@ -412,7 +523,8 @@ export function createV2Competition({
           new Date(day + 'T12:00:00Z'),
         );
       const selector = el('div', 'v2-dates');
-      selector.append(weekCard(state.monday, current));
+      if (hub) selector.append(period);
+      else selector.append(weekCard(state.monday, current));
       const dates = el('div', 'v2-date-days');
       for (const item of view.days) {
         const day = item.day;
@@ -449,7 +561,13 @@ export function createV2Competition({
         dates.append(date);
       }
       selector.append(dates);
-      sheet.append(selector);
+      const isToday = state.day === today.day;
+      if (!hub) sheet.append(selector);
+      else if (!state.weekly) {
+        if (!done || !isToday) selector.append(weekCard(state.monday, current));
+        sheet.append(selector);
+        if (isToday && !done && hub.duels.count()) sheet.append(duelsRow(hub.duels.count()));
+      }
       const selected = view.days.find((d) => d.day === state.day);
       const heading = el('div', 'v2-competition-heading');
       heading.append(
@@ -495,6 +613,9 @@ export function createV2Competition({
         applyDailySkinHeading(heading, skin && { ...skin, name: t(skin.nameKey) }, { document });
       }
       sheet.append(heading);
+      if (hub && state.weekly) sheet.append(period);
+      if (hub && !state.weekly && done && isToday)
+        heading.append(button('v2-week-link', t('nav.week') + ' ›', () => choose('rankings')));
       if (future) {
         // #1152: not an error to retry. No ranking, no attempt; same week and filters.
         const notice = el('section', 'v2-competition-future');
@@ -617,6 +738,11 @@ export function createV2Competition({
         own.append(training);
       }
       if (own.childElementCount) sheet.append(own);
+      if (hub && own.childElementCount && isToday && !state.weekly && run?.status === 'completed') {
+        own.classList.add('is-done');
+        own.prepend(el('h3', '', t('nav.dayDone')));
+        selector.before(own);
+      }
       sheet.append(scopeButtons(render));
       if (state.weekly && !chrono)
         sheet.append(
@@ -686,6 +812,8 @@ export function createV2Competition({
         pack: null,
         scope: 'general',
         quest: null,
+        tab: state.tab,
+        ranking: state.ranking,
       };
     }
   }
@@ -704,6 +832,8 @@ export function createV2Competition({
     origin = null,
     day = null,
     week = null,
+    tab = null,
+    ranking = null,
   } = {}) {
     syncContext();
     if (!preserve) opener = origin ?? document.activeElement;
@@ -719,6 +849,8 @@ export function createV2Competition({
       // Défis opens on today's challenge (or the given day), where it can be played;
       // the week's ranking only when a week is asked for (« Ma semaine », #1151).
       state.weekly = !!week && !day;
+      state.tab = tab ?? (state.weekly ? 'rankings' : 'day');
+      state.ranking = ranking ?? 'week';
       if (day) {
         state.day = day;
         state.monday = weekMonday(day);
@@ -761,5 +893,11 @@ export function createV2Competition({
       boards.clear();
     },
     state: () => ({ ...state }),
+    // #1598: the number of duels to play, once it is known or has changed.
+    refreshCount() {
+      const hub = root.hidden || state.mode !== 'challenges' ? null : readHub();
+      const badge = hub && sheet.querySelector('.v2-tab-count');
+      if (badge) badge.textContent = hub.duels.count() ? String(hub.duels.count()) : '';
+    },
   };
 }

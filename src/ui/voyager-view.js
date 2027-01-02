@@ -8,7 +8,7 @@ import { createCompetitionRanking } from './competition-ranking.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
-const ROWS = '.lumen-podium .lumen-step,.lumen-rank-row,.lumen-my-position,.duel-player';
+const ROWS = '.lumen-podium .lumen-step,.lumen-rank-row,.lumen-my-position,.duel-player,html[data-nav="preview"] .friend-row[data-nickname]';
 
 export function voyagerStyles(document) {
   const href = new URL('./voyager.css', import.meta.url).href;
@@ -25,7 +25,7 @@ export function voyagerStyles(document) {
   return ready;
 }
 
-export function createVoyagerView({ document: doc, t, locale, voyager, nickname, online, hold, onInvite }) {
+export function createVoyagerView({ document: doc, t, locale, voyager, nickname, online, hold, onInvite, career = { inCompetition: () => false, open() {} } }) {
   const win = doc.defaultView;
   const $ = (id) => doc.getElementById(id);
   const word = (group, id, values) => t('voyager.' + group + '.' + id, values);
@@ -64,7 +64,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
         : button('grades', '<span>' + esc(t('voyager.top')) + '</span>', { cls: 'voyager-line' })) +
       (won.length ? '<div class="voyager-medals">' + won.slice(0, 3).map((title) => medal(title.current)).join('') + '</div>' : '') +
       '<p class="voyager-streak"><span>' + esc(t('voyager.streak')) + '</span> <b>' + esc(t('voyager.streakDays', { count: current, best })) + '</b></p>' +
-      '<div class="voyager-links">' + button('grades', esc(t('voyager.grades'))) + button('titles', esc(t('voyager.titles'))) + button('avatar', esc(t('voyager.avatar'))) + '</div>'
+      '<div class="voyager-links">' + button('grades', esc(t('voyager.grades'))) + button('titles', esc(t('voyager.titles'))) + button('avatar', esc(t('voyager.avatar'))) + (model.career && career.inCompetition() ? button('career', esc(t('voyager.career'))) : '') + '</div>'
     );
   }
   const medal = (step, state = 'won') =>
@@ -210,18 +210,21 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       '<div class="voyager-tabs" data-two="true">' + [['career', 'careerAll'], ['month', 'careerMonth']].map(([key, label]) => button('scope:' + key, esc(t('voyager.' + label)), { attrs: ' aria-pressed="' + (scope === key) + '"' })).join('') + '</div>' +
       '<p class="voyager-note">' + esc(t('voyager.careerNote')) + '</p><div class="voyager-career"></div>',
   });
-  function careerBoard() {
-    if (!boards.has(scope)) {
-      const shown = scope;
+  // A new ranking: the dialog keeps its own, « Compétition » (#1598) another.
+  function createCareer(shown) {
       const day = (at) => new Intl.DateTimeFormat(locale(), { dateStyle: 'long', timeZone: 'Europe/Paris' }).format(new Date(at));
-      const board = createCompetitionRanking({
+      return createCompetitionRanking({
         document: doc, t,
         owner: () => voyager.active(),
         value: (row) => xp(row.xp),
         loadPage: (offset, limit) => voyager.career(shown, offset, limit),
         caption: (page) => [page.from ?? page.since ? t('voyager.careerSince', { date: day(page.from ?? page.since) }) : '', page.personal ? '' : t('voyager.careerOut')].join(' ').trim(),
       });
-      boards.set(shown, board);
+  }
+  function careerBoard() {
+    if (!boards.has(scope)) {
+      const board = createCareer(scope);
+      boards.set(scope, board);
       void board.load();
     }
     return boards.get(scope).root;
@@ -233,7 +236,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
   // The way in, under the days of « Défis »: that page is drawn by v2-competition.js.
   function placeCareer() {
     const days = doc.querySelector('#v2Competition .v2-dates'), known = $('voyagerCareer');
-    if (!days || !voyager.model()?.career) return known?.remove();
+    if (!days || !voyager.model()?.career || career.inCompetition()) return known?.remove();
     if (known?.previousElementSibling === days) return;
     known?.remove();
     const entry = doc.createElement('button');
@@ -432,6 +435,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     if (!node || node.disabled) return;
     event.stopPropagation();
     const [what, value] = node.dataset.voyagerDo.split(':');
+    if (what === 'career' && career.inCompetition()) return career.open();
     if (what === 'close') return leave();
     if (what === 'discard') return close();
     if (what === 'stay') return stay();
@@ -478,7 +482,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     const simulated = row.querySelector('[data-companion-name]');
     if (simulated) return { simulated: simulated.dataset.companionName };
     const link = row.querySelector('[data-player]');
-    return { who: link?.dataset.player ?? plain(row.querySelector('.duel-name,.ranking-name,.lumen-rank-name')) };
+    return { who: link?.dataset.player ?? plain(row.querySelector('.duel-name,.ranking-name,.lumen-rank-name,.friend-name')) };
   }
   function dress(row, look, step, sky) {
     row.dataset.voyager = 'on';
@@ -490,7 +494,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     const label = doc.createElement('small');
     label.className = 'voyager-rank-grade';
     label.textContent = step ? name(step) : '';
-    const holder = row.querySelector('.ranking-name,.lumen-rank-name,.duel-name') ?? row;
+    const holder = row.querySelector('.ranking-name,.lumen-rank-name,.duel-name,.friend-name') ?? row;
     if (medalNode) medalNode.prepend(face);
     else holder.prepend(face);
     holder.append(label);
@@ -561,6 +565,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
   }
   return {
     open,
+    createCareer,
     update({ fresh = [], equipped = {} } = {}) {
       const model = voyager.model();
       if (!model) return;

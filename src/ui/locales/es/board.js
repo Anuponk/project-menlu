@@ -72,6 +72,7 @@ export default Object.freeze({
   'rules.markTitle': "Marca lo imposible",
   'rules.mark': "Un toque descarta una casilla, dos toques colocan un Guardián y tres toques la dejan libre.",
   'rules.touch': "En pantalla táctil, después del aprendizaje guiado, mantén pulsada una casilla medio segundo para colocar o quitar directamente un Guardián. Desliza desde una casilla vacía para marcar descartes. Empieza en una casilla marcada para borrar las marcas que atravieses. Vuelve a tocar un Guardián para quitarlo.",
+  'rules.mouse': "Con un ratón, haz clic derecho en una casilla marcada para borrar su marca directamente.",
   'rules.time': "El tiempo oficial suma 15 segundos por pista y 5 segundos por comprobación o intervención del Control guiado.",
   'rules.rankingsTitle': "Clasificaciones",
   'rules.rankings': "La clasificación de una misión o del Reto del día puede incluir tiempos simulados, para que te compares cuando hay pocos jugadores. Se ordenan como los demás, también en el podio. Tu puesto oficial, tus insignias y tus recompensas solo tienen en cuenta a los jugadores reales.",
