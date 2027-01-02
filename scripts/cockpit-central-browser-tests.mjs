@@ -97,6 +97,9 @@ const fixture = `(() => {
         list:[{id:'00000000-0000-4000-8000-000000000001',name:'Gardien-4821',createdAt:asOf,lastAt:asOf,quests:2,questsWon:1,lastQuest:'base-q002',
           cause:'interrupted',seconds:310,merged:null,signupWaiting:false,d1:null,d7:null}] });
       // #1507: two publications of one campaign, an unknown origin.
+      if (name==='lumen_admin_store_review_1606') return respond({v:1,today:'2027-01-09',since:'2027-01-03',rows:[
+        {place:'android-browser',action:'web_shown',version:'abc',guest:true,d7:4,d30:10,all:10},{place:'android-browser',action:'web_play',version:'abc',guest:true,d7:1,d30:3,all:3},
+        {place:'android-app',action:'native_asked',version:'1.0.20+21',guest:false,d7:2,d30:6,all:6}]});
       if (name==='lumen_admin_acquisition_1507') {
         const body=(key,parent,players,more={})=>({key,parent,players,q1:players-2,q6:4,q7:3,guests:players,converted:2,d1Due:players,d1Returned:3,d7Due:0,d7Returned:0,...more});
         return respond({ from:args.p_from,to:args.p_to,measuredSince:asOf,unmeasured:5,mergedExisting:1,hiddenInternal:2,total:body(null,null,36),
@@ -383,6 +386,18 @@ try {
   if (process.env.LUMEN_SHOT) {
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 1900, deviceScaleFactor: 1, mobile: true });
     writeFileSync(process.env.LUMEN_SHOT + '-sources.png', Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
+    await send('Emulation.clearDeviceMetricsOverride');
+  }
+
+  // #1606: Business › Avis Google Play.
+  await click('[data-action="business-tab"][data-value="reviews"]');
+  await wait("document.querySelector('#business-detail')?.innerText.includes('Fenêtres affichées')");
+  const reviews = await evaluate("document.querySelector('#business-detail').innerText");
+  assert.match(reviews, /3 \/ 10 · 30 %/);
+  assert.match(reviews, /Google Play ne dit ni/);
+  if (process.env.LUMEN_SHOT) {
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 1900, deviceScaleFactor: 1, mobile: true });
+    writeFileSync(process.env.LUMEN_SHOT + '-reviews.png', Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
     await send('Emulation.clearDeviceMetricsOverride');
   }
 

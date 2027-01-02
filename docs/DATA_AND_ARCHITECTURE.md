@@ -3732,7 +3732,7 @@ read but never displayed still counts as unseen.
 `src/ui/store-review.js` keeps one local record per installation,
 `lumenStoreReviewV1` (`quests`, `sessions`, `lastSession`, `lastAttempt`, `askedAt`,
 `webAskedAt`, `optOut`, `appSeen`),
-and a per-tab session marker `lumenStoreReviewSessionV1` in sessionStorage. Nothing is
+and a per-tab session marker `lumenStoreReviewSessionV1` in sessionStorage. This record is never
 sent to the server, synced, exported or tied to an account; it is not player
 progress and an account change leaves it as is. In the Android app (TWA, native code
 ≥ 13) it opens `lumen-app://review`, handled by `ReviewActivity`
@@ -3745,6 +3745,11 @@ leads to the Play listing; its date is `webAskedAt`, so it never delays the nati
 The browser and the application share localStorage on the same phone: `appSeen` stops the
 window once the application was opened. iOS and desktop ask nothing. `optOut` is the
 « Ne plus demander d’avis » choice of the help window. Older records stay valid.
+
+#1606: migration `20270102190000_store_review_measure_1606.sql` adds `store_review_daily`, daily totals
+without account, device or identifier (day, place, action, version, guest or account; erasure:
+`retain-rule`). `lumen_store_review_signal` adds one, `lumen_admin_store_review_1606` reads it for the
+cockpit. See [ANALYTICS_1606](ANALYTICS_1606.md).
 
 ### Database hygiene of the #1430 audit (#1435, #1437, #1438, #1443)
 

@@ -48,6 +48,7 @@ import {
   renderReleases,
 } from './operations.js';
 import { voyagerFormHtml, voyagerPayload } from './voyager.js';
+import { storeReviewView } from './store-review.js';
 import {
   overview,
   playerDetail,
@@ -360,6 +361,7 @@ const tabs = [
   ['signup', 'Conversion volontaire'],
   ['guests', 'Parcours invités'],
   ['sources', 'Sources des joueurs'],
+  ['reviews', 'Avis Google Play'],
 ];
 function nav() {
   q('#main-nav').innerHTML = ['Pilotage', 'Exploitation', 'Administration']
@@ -714,6 +716,7 @@ async function readView(expected) {
           .then((sources) => ({ sources }))
           .catch(() => ({ failed: true }));
       }
+      if (current.tab === 'reviews') return rpc('lumen_admin_store_review_1606').catch(() => ({ failed: true }));
       const names = {
         conversion: 'lumen_admin_conversion',
         acquisition: 'lumen_admin_engagement',
@@ -1267,9 +1270,12 @@ async function renderBusiness(data, expected) {
             ? 'Profils temporaires · dernier état connu, cause seulement si elle a été observée'
             : t === 'sources'
               ? 'Première arrivée mesurable · origine nommée seulement avec une preuve'
+            : t === 'reviews'
+              ? 'Sollicitations et réponses, sans aucun identifiant de joueur'
             : 'Fenêtre du rapport existant · 30 jours',
       '<div id="business-detail"></div>',
     );
+  if (t === 'reviews') results.querySelector('#business-detail').innerHTML = storeReviewView(data);
   if (t === 'conversion') {
     const f = data.funnelShop ?? {},
       q = data.funnelBlocked ?? {},

@@ -112,6 +112,10 @@
     "20270102170000_my_sky_places_1617.sql": {
       "older_client": "works",
       "why": "Une lecture de plus, qu'un client plus ancien n'appelle pas. Un client plus récent sans la migration ouvre les mêmes classements, sans afficher les places."
+    },
+    "20270102190000_store_review_measure_1606.sql": {
+      "older_client": "works",
+      "why": "Une table et deux fonctions nouvelles. Un client plus ancien n'appelle rien ; un client plus récent sans la migration voit son signal refusé, sans effet pour le joueur, et le cockpit dit que la mesure est absente."
     }
   }
 }
