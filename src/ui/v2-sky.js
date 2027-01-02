@@ -200,6 +200,8 @@ export function createV2Sky({
   lockedBanner = null,
   // The chapter page offers the same banner (label or null) and opens the shop with it.
   premiumBanner = () => null,
+  // #1598 (preview): the Défi du jour above the adventure, { state, title, copy, action, open } or null.
+  dailyBanner = () => null,
   onPremium = () => {},
   questInfo = () => ({ state: 'locked' }),
   // #1101: the caller's place on this quest's ranking (bounded grouped read), or null.
@@ -1020,6 +1022,19 @@ export function createV2Sky({
       paintChapters(catalogue);
       onRender();
       return;
+    }
+    const daily = dailyBanner();
+    if (daily) {
+      const banner = el('button', 'v2-sky-daily');
+      banner.type = 'button';
+      banner.dataset.state = daily.state;
+      const star = el('span', 'v2-sky-daily-star', daily.state === 'done' ? '✓' : '✦');
+      star.setAttribute('aria-hidden', 'true');
+      const copy = el('span', 'v2-sky-daily-copy');
+      copy.append(el('strong', '', daily.title), el('small', '', daily.copy));
+      banner.append(star, copy, el('span', 'v2-sky-daily-action', daily.action + ' ›'));
+      banner.addEventListener('click', () => daily.open());
+      root.append(banner);
     }
     const model = skyOverviewModel({
       pack,

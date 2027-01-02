@@ -8,7 +8,7 @@ const extract=(name,next)=>source.slice(source.indexOf('function '+name+'('),sou
 test('#1566: only the capability shows Cockpit Central and the previews; a QA profile keeps its tools',()=>{
  const run=({capability,qa})=>{
   const nodes={adminTools:{},qaAccountTools:{},adminDesktopCockpit:{},adminPreviewTools:{}};
-  const context=vm.createContext({syncAdministrationMenu:()=>{},hasInternalCapability:name=>capability&&name==='analytics_cockpit',qaActive:qa,document:{getElementById:id=>nodes[id]}});
+  const context=vm.createContext({syncAdministrationMenu:()=>{},navPreview:{sync(){}},hasInternalCapability:name=>capability&&name==='analytics_cockpit',qaActive:qa,document:{getElementById:id=>nodes[id]}});
   vm.runInContext(extract('updateAdminTools','cloudReconciliationMessage')+';updateAdminTools()',context);
   return Object.fromEntries(Object.entries(nodes).map(([id,node])=>[id,node.hidden]));
  };

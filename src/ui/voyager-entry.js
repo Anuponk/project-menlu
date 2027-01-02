@@ -8,7 +8,7 @@ import { createInviteReceiver, inviteUrl } from '../acquisition/invite-code.js';
 const loadScreens = (name = 'view') => import(`./voyager-${name}.js`);
 
 export function createVoyagerEntry({
-  document: doc, storage, owner, rpc, t, locale, nickname, hold, invite, optedOut,
+  document: doc, storage, owner, rpc, t, locale, nickname, hold, invite, optedOut, career,
   allowed = () => true, online = () => globalThis.navigator?.onLine !== false, load = loadScreens, now,
 }) {
   let view = null,
@@ -45,7 +45,7 @@ export function createVoyagerEntry({
     load()
       .then(async ({ createVoyagerView, voyagerStyles }) => {
         await voyagerStyles(doc);
-        if (signature()) view = createVoyagerView({ document: doc, t, locale, voyager: state, nickname, online, hold, onInvite });
+        if (signature()) view = createVoyagerView({ document: doc, t, locale, voyager: state, nickname, online, hold, onInvite, career });
       })
       .catch(() => {
         /* Offline before the first visit: the page stays as it is, next opening tries again. */
@@ -76,6 +76,12 @@ export function createVoyagerEntry({
     link,
     forgetInvite: receiver.forget,
     invited: receiver.pending,
+    // #1598: the career ranking shown in « Compétition », once its screens are loaded.
+    careerRanking: () => (signature() && state.model()?.career && view ? view.createCareer : null),
+    redraw() {
+      shown = null;
+      sync();
+    },
     sendInvite: (client) => receiver.send(client),
     account() {
       sync();

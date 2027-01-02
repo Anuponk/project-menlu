@@ -2,6 +2,7 @@ import {createPodium} from './podium.js';
 import {createV2Competition} from './v2-competition.js';
 import {createCompetitionRanking} from './competition-ranking.js';
 import {mayHaveCompanions,readCompanions} from './companions.js';
+import {PREVIEW_TABS,createDuelCenter,createNavPreview} from './nav-preview.js';
 import {createPlayerDuels,createVirtualDuels,virtualDuelId,rankingTarget,rememberTarget,takeTarget,duelErrorKey} from '../campaign/player-duels.js';
 import {createPlayerCard} from './player-card.js';
 import {createDailyAttemptStorage} from '../persistence/daily-attempt-storage.js';
@@ -2268,6 +2269,7 @@ function updateAdminTools(){
  if(desktopCockpit)desktopCockpit.hidden=!analytics;
  const previews=document.getElementById("adminPreviewTools");
  if(previews)previews.hidden=!analytics;
+ navPreview.sync();
 }
 function cloudReconciliationMessage(failure){
  if(failure?.reason==='partial_reconciliation'){
@@ -2311,7 +2313,38 @@ const v2ChapterPosition=createAdventurePosition({
 let socialHub=null;
 // #1078: screens opened by the signed-in account, counted per day (created with the commerce journal).
 let screenJournal=null;
-const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
+// #1598: the new navigation, for the administrator's account only and when it asks for it.
+let duelsToPlay={owner:null,count:0};
+// Counted from the inbox the page already reads (bell, badge): no other request.
+function noteDuelsToPlay(inbox){
+ duelsToPlay={owner:lumenUser?.id||null,count:(inbox?.received||[]).filter(r=>['pending','started'].includes(r.status||'pending')).length};
+ v2Rankings?.refreshCount();return inbox;
+}
+const navPreview=createNavPreview({document,storage:localStorage,owner:()=>lumenUser?.id||null,
+ allowed:()=>v2Shell.active()&&!qaActive&&hasInternalCapability('analytics_cockpit'),onChange:applyNavPreview});
+const duelCenter=createDuelCenter({document,t,history:()=>challengeHistory,load:()=>loadMyChallenges({history:true}),
+ render:part=>renderChallengeHistory(part,challengeHistoryContext()),onClick:event=>onChallengeHistoryClick(event),
+ renderTraining:host=>renderVirtualDuels(host),onChallenge:()=>v2Shell.go.social(),
+ onShown:()=>{void markChallengeInboxSeen();const unread=myChallengeRows.filter(r=>Number(r.unread_count)>0);if(unread.length)void Promise.all(unread.map(r=>challengeClient.markRead(r.challenge_id))).then(()=>loadMyChallenges()).catch(()=>{})}});
+const duelCount=()=>historyReads?.owner===(lumenUser?.id||null)&&challengeHistory?challengeHistory.play.length:duelsToPlay.owner===lumenUser?.id?duelsToPlay.count:0;
+const competitionHub=()=>navPreview.active()?{duels:{count:duelCount,mount:host=>duelCenter.mount(host)},career:()=>voyager?.careerRanking()||false}:null;
+// « Mes amis » takes the place of the Social menu: the same list and search, moved, never copied.
+function applyNavPreview(on){
+ const menu=document.getElementById('socialHubMenu'),modal=document.querySelector('#friendsModal .social-card'),parts=['friendsAccountRequired','friendsBody'].map(id=>document.getElementById(id));
+ for(const id of ['friendsModal','socialHub'])document.getElementById(id).hidden=true;
+ if(on)menu.prepend(...parts);else for(const part of parts)modal.insertBefore(part,document.getElementById('friendsOpenMyChallenges'));
+ const button=document.getElementById('adminPreviewNavigation');if(button)button.setAttribute('aria-pressed',String(on));
+ if(v2Rankings&&!v2Rankings.root.hidden)v2Rankings.close();
+ voyager?.redraw();if(v2Sky&&!document.getElementById('mapModal').hidden)v2Sky.render();v2Shell.render();
+}
+// The Défi du jour above Mon ciel: one tap to its grid, or to the day's ranking once played.
+function skyDailyBanner(){
+ const today=dailyQuestToday;if(!navPreview.active()||!today?.enabled||socialChallenge)return null;
+ const state=dailyChipState(today.day,lumenUser?.id)==='done'?'done':dailyMark(DAILY_STARTED_KEY,today.day,lumenUser?.id)?'started':'open';
+ const [title,copy,action]={open:['nav.dayOpen','nav.dayOpenCopy','nav.dayPlay'],started:['nav.dayStarted','nav.dayStartedCopy','duel.resume'],done:['nav.dayDone','nav.dayDoneCopy','v2.weekCardSee']}[state];
+ return {state,title:t(title),copy:t(copy),action:t(action),open:()=>state==='done'?openChallengesAt(today.day):void openV2Daily(false,today.day)};
+}
+const v2Shell=createV2Shell({document,t,tabLabels:()=>navPreview.active()?PREVIEW_TABS:null,onRankings:()=>openV2Rankings(),
  onState:state=>{
   if(!lumenUser)guestJourney.view(screenFor(state,{competitionMode:v2Rankings&&!v2Rankings.root.hidden?v2Rankings.state().mode:null,
    accountOpen:isV2Visible(document.getElementById('mobileAuthPopover'))}));
@@ -2345,7 +2378,7 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
   if(isV2Visible(document.getElementById('skyReveal'))&&document.getElementById('skyReveal').classList.contains('quest-review')){
    const back=document.getElementById('skyRevealSky');return {label:back.textContent,back:()=>back.click()};
   }
-  if(isV2Visible(document.getElementById('socialHub')))return {label:t('v2.navSocial')};
+  if(isV2Visible(document.getElementById('socialHub')))return {label:t(navPreview.active()?'nav.friends':'v2.navSocial')};
   if(!document.getElementById('mapModal').hidden)return {label:t('sky.title')};
   if(socialChallenge?.daily)return {label:t(socialChallenge.training?'v2.compTraining':'daily.title')};
   const q=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
@@ -2372,7 +2405,7 @@ installV2Dismiss({document,active:()=>v2Shell.active()});
 function ensureV2Competition(){
  if(v2Rankings)return v2Rankings;
  const model=()=>mapCatalogueOverride||playerMapModel();
- v2Rankings=createV2Competition({document,t,getContext:rankingContext,
+ v2Rankings=createV2Competition({document,t,hub:competitionHub,getContext:rankingContext,
   guestInvite:()=>!lumenUser&&!qaActive&&!authSessionPending?renderDailyGuestInvite:null,nicknameInvite,
   weekSeen:{read:()=>{try{return localStorage.getItem(qaKey('lumenWeekRankingSeenV1'))==='1'}catch{return true}},write:()=>{try{localStorage.setItem(qaKey('lumenWeekRankingSeenV1'),'1')}catch{}}},
   getPacks:()=>(model().skies||[]).flatMap(sky=>sky.packs||[]),getPackId:()=>skySelection(model(),{},currentQuestPosition()).adventure?.id,
@@ -3166,8 +3199,8 @@ async function rematchCompanion(duel){
  catch(e){console.warn("rematch",e);showRewardToast(t(duelErrorKey(e)))}
 }
 // Own history of training duels, under « Mes défis » and never mixed with friends.
-async function renderVirtualDuels(){
- const host=document.getElementById('myVirtualDuels');if(!host)return;host.replaceChildren();
+async function renderVirtualDuels(host=document.getElementById('myVirtualDuels')){
+ if(!host)return;host.replaceChildren();
  if(!lumenUser||qaActive)return;const owner=lumenUser.id;
  let rows=[];try{rows=await virtualDuels.list()}catch{return}
  if(!rows.length||lumenUser?.id!==owner)return;
@@ -3247,10 +3280,12 @@ function celebrateSocialChallengeSuccess(){
 // boot and focus refreshes keep reading the sent list alone, for the unread badge.
 const challengeArchive=createChallengeArchive({storage:localStorage,owner:()=>lumenUser?.id||null});
 let challengeHistory=null,historyReads=null,historyFinishedLimit=FINISHED_PAGE;
+const challengeHistoryContext=()=>duelContext({canSendFriend:!!lumenUser,finishedLimit:historyFinishedLimit,when:at=>historyWhen(at,{t,locale:contentLocale()})});
 function renderChallengeHistoryList(){
+ duelCenter.refresh();v2Rankings?.refreshCount();
  const list=document.getElementById("myChallengesList");if(!list||!challengeHistory)return;
  const archivedOpen=!!list.querySelector('.history-archived')?.open;
- list.innerHTML=renderChallengeHistory(challengeHistory,duelContext({canSendFriend:!!lumenUser,finishedLimit:historyFinishedLimit,when:at=>historyWhen(at,{t,locale:contentLocale()})}));
+ list.innerHTML=renderChallengeHistory(challengeHistory,challengeHistoryContext());
  const archived=list.querySelector('.history-archived');if(archived&&archivedOpen)archived.open=true;
 }
 function rebuildChallengeHistory(){
@@ -3260,7 +3295,7 @@ function rebuildChallengeHistory(){
  // Without the taken-up reader (older server), a finished targeted duel needs its get (#896), cached.
  for(const id of challengeHistory.missing.slice(0,12)){
   receivedDuels.set(id,'loading');
-  challengeClient.get(id).then(data=>{receivedDuels.set(id,data||'error')}).catch(()=>{receivedDuels.set(id,'error')}).finally(()=>{if(!document.getElementById("myChallengesModal")?.hidden)rebuildChallengeHistory()});
+  challengeClient.get(id).then(data=>{receivedDuels.set(id,data||'error')}).catch(()=>{receivedDuels.set(id,'error')}).finally(()=>{if(!document.getElementById("myChallengesModal")?.hidden||duelCenter.shown())rebuildChallengeHistory()});
  }
 }
 async function readChallengeHistory(owner){
@@ -3640,6 +3675,7 @@ function renderDailyChip(today,owner){
  const enabled=!!today?.enabled&&!socialChallenge;
  if(!enabled){dailyEntry=null;v2Shell.render();return}
  const state=dailyChipState(today.day,owner);
+ if(navPreview.active()&&dailyEntry?.state!==state&&v2Sky&&!document.getElementById('mapModal').hidden)queueMicrotask(()=>v2Sky.render());
  dailyEntry={hidden:false,state,day:today.day,label:t(state==='done'?'daily.chipDoneLabel':'daily.chipOpenLabel',{date:dailyDate(today.day)})};
  v2Shell.render();
 }
@@ -4059,7 +4095,7 @@ async function refreshFriendsBadge(){
  const badge=document.getElementById("friendsBadge");if(!badge)return;
  if(!lumenUser||friendsBadgeLoading){if(!lumenUser)badge.hidden=true;return}
  friendsBadgeLoading=true;
- try{const [list,inbox]=await Promise.all([friendsClient.list(),friendsClient.inbox()]);const count=list.filter(r=>r.state==='incoming').length+inbox.received.filter(r=>r.status==='pending').length;badge.hidden=!count;badge.textContent=count||""}
+ try{const [list,inbox]=await Promise.all([friendsClient.list(),friendsClient.inbox()]);noteDuelsToPlay(inbox);const count=list.filter(r=>r.state==='incoming').length+inbox.received.filter(r=>r.status==='pending').length;badge.hidden=!count;badge.textContent=count||""}
  catch{badge.hidden=true}finally{friendsBadgeLoading=false}
 }
 async function refreshFriends(){
@@ -4071,7 +4107,7 @@ async function refreshFriends(){
   myChallengeRows=mine||[];lastFriendInbox=inbox;
   // #1035: received challenges shown here are read for the push too (no later notification).
   if(!document.getElementById("friendsModal").hidden&&inbox.received.some(r=>(r.status||'pending')==='pending'))void markChallengeInboxSeen();
-  document.getElementById("friendsList").innerHTML=renderFriendRows(list,t);
+  document.getElementById("friendsList").innerHTML=navPreview.active()?renderFriendRows([...list].sort((a,b)=>(b.state==='incoming')-(a.state==='incoming')),t,{challenge:true}):renderFriendRows(list,t);
   renderFriendDuels();
   // #896: finished received duels need both performances (read-only get, cached).
   for(const row of inbox.received.filter(r=>["completed","abandoned"].includes(r.status)&&!receivedDuels.has(r.challenge_id)).slice(0,12)){
@@ -4112,7 +4148,8 @@ async function runFriendSearch(raw,page){
  catch(e){status.textContent=friendErrorMessage(e,t)}
  finally{if(friendSearchFlight===key)friendSearchFlight=null}
 }
-function openFriends(){friendSearch=null;friendSearchCache=new Map();renderFriendSearch();document.getElementById("friendStatus").textContent="";document.getElementById("friendsModal").hidden=false;void refreshFriends();playerCard().mountPreference(document.querySelector("#friendsModal .social-card"))}
+function openFriends(){if(navPreview.active()){v2Shell.go.social();return}prepareFriends();document.getElementById("friendsModal").hidden=false;void refreshFriends();playerCard().mountPreference(document.querySelector("#friendsModal .social-card"))}
+function prepareFriends(){friendSearch=null;friendSearchCache=new Map();renderFriendSearch();document.getElementById("friendStatus").textContent=""}
 async function openFriendPicker(challengeId){
  const modal=document.getElementById("friendPickerModal"),list=document.getElementById("friendPickerList"),status=document.getElementById("friendPickerStatus");
  status.textContent="";list.innerHTML="";modal.hidden=false;modal.dataset.challengeId=challengeId;
@@ -4121,6 +4158,7 @@ async function openFriendPicker(challengeId){
   list.innerHTML=friends.length?friends.map(f=>'<button type="button" data-pick-friend="'+escapeHtml(f.nickname)+'">'+escapeHtml(f.nickname)+'</button>').join(''):'<p class="social-note">Ajoute d’abord des amis dans « Amis et défis ».</p>';
  }catch(e){status.textContent=friendErrorMessage(e,t)}
 }
+function onChallengeHistoryClick(event){const send=event.target.closest("[data-send-friend]");if(send){openFriendPicker(send.dataset.sendFriend);return}if(handleChallengeHistoryAction(event))return;handleDuelAction(event)}
 function setupFriends(){
  const open=document.getElementById("openFriends");if(!open)return;
  open.onclick=openFriends;
@@ -4130,7 +4168,10 @@ function setupFriends(){
   event.preventDefault();void runFriendSearch(document.getElementById("friendNicknameInput").value,0);
  };
  document.getElementById("friendSearchMore").onclick=()=>{if(friendSearch?.more)void runFriendSearch(friendSearch.query,friendSearch.page+1)};
- document.getElementById("friendsModal").addEventListener("click",async event=>{
+ // On the list itself: it is shown in « Amis et défis » or, in the preview (#1598), in « Amis ».
+ document.getElementById("friendsBody").addEventListener("click",async event=>{
+  const duel=event.target.closest("[data-friend-challenge]");
+  if(duel){openRankingTarget({kind:'player',nickname:duel.closest("[data-nickname]").dataset.nickname,quest:null,intent:'challenge',origin:duel});return}
   const friendAction=event.target.closest("[data-friend-action]"),challengeAction=event.target.closest("[data-challenge-action]");
   if(friendAction){
    const nickname=friendAction.closest("[data-nickname]")?.dataset.nickname,action=friendAction.dataset.friendAction,status=document.getElementById("friendStatus");
@@ -4148,7 +4189,7 @@ function setupFriends(){
    if(id)location.href=socialChallengeUrl(id)}
   handleDuelAction(event);
  });
- document.getElementById("myChallengesList")?.addEventListener("click",event=>{const send=event.target.closest("[data-send-friend]");if(send){openFriendPicker(send.dataset.sendFriend);return}if(handleChallengeHistoryAction(event))return;handleDuelAction(event)});
+ document.getElementById("myChallengesList")?.addEventListener("click",onChallengeHistoryClick);
  const sendFriend=document.getElementById("challengeSendFriend");if(sendFriend)sendFriend.onclick=()=>{if(pendingChallengeId)openFriendPicker(pendingChallengeId)};
  document.getElementById("friendPickerClose").onclick=()=>document.getElementById("friendPickerModal").hidden=true;
  document.getElementById("friendPickerList").addEventListener("click",async event=>{
@@ -5367,6 +5408,7 @@ function setupAdminPreviews(){
  const chapter=document.getElementById('adminPreviewChapter');
  if(chapter)chapter.onclick=run(previewChapterTransition,()=>t('admin.previewChapterUnavailable'));
 }
+{const button=document.getElementById('adminPreviewNavigation');if(button)button.onclick=()=>{navPreview.toggle()}}
 setupAdminPreviews();
 
 function setupBetaFeedback(){
@@ -6154,12 +6196,14 @@ function clearWinStar(){
  document.querySelectorAll('.win-flight').forEach(node=>node.remove());
 }
 let dragCross=null,dragCrossSuppressClick=false;
-function longPressGuardianAllowed(cell){
+function boardInteractive(cell){
  return !!cell?.isConnected&&board.contains(cell)&&!celebrated&&!guidedPending&&!verifyPending&&
   document.getElementById('hintCard').hidden&&
-  !scriptedLearningActive()&&
-  attemptEngine.snapshot()?.state===ATTEMPT_STATES.RUNNING&&document.visibilityState==='visible'&&
+  !scriptedLearningActive()&&document.visibilityState==='visible'&&
   document.getElementById('attemptMask')?.hidden!==false&&!board.hasAttribute('aria-disabled');
+}
+function longPressGuardianAllowed(cell){
+ return boardInteractive(cell)&&attemptEngine.snapshot()?.state===ATTEMPT_STATES.RUNNING;
 }
 const guardianLongPress=createLongPressGuardian({allowed:longPressGuardianAllowed,clickScope:cell=>cell.closest('.learning-board-wrap'),activate:cell=>{
  dragCross=null;
@@ -6172,7 +6216,25 @@ document.addEventListener('pointercancel',()=>guardianLongPress.cancel());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)guardianLongPress.cancel()});
 window.addEventListener('blur',()=>guardianLongPress.cancel());
 document.addEventListener('click',e=>{if(guardianLongPress.consumeClick(e)){e.preventDefault();e.stopImmediatePropagation()}},true);
-board.addEventListener('contextmenu',e=>{if(e.pointerType==='touch'||guardianLongPress.active())e.preventDefault()});
+// #1608: with a mouse, the right button clears one mark at once, without the Guardian step.
+// A Guardian, an empty cell or an automatic mark is left alone. Only a right press that began
+// on a cell counts: a finger held down, which some browsers also report here, never does.
+let rightPressed=null;
+document.addEventListener('pointerdown',e=>{rightPressed=e.pointerType==='mouse'&&(e.button===2||e.button===0&&e.ctrlKey)&&board.contains(e.target)?e.target.closest('.cell'):null},true);
+board.addEventListener('contextmenu',e=>{
+ if(e.pointerType==='touch'||guardianLongPress.active()){e.preventDefault();return}
+ const cell=rightPressed;rightPressed=null;
+ if(!boardInteractive(cell))return;
+ e.preventDefault();dragCross=null;
+ eraseMark(Number(cell.dataset.row),Number(cell.dataset.col));
+});
+// The same path as a swipe that erases: one undo step, the same save, the same rules.
+function eraseMark(r,c){
+ if(state[r]?.[c]!==1||attemptEngine.snapshot()?.state!==ATTEMPT_STATES.RUNNING)return;
+ if(attemptEngine.snapshot()?.wrongGuardianPending)attemptEngine.commitMistake();
+ hist.push(state.map(x=>x.slice()));state[r][c]=0;persistAttemptBoard();
+ clearHintDisplay();msg.textContent="";paintBoardState();
+}
 function dragCrossCellAt(x,y){
  const el=document.elementFromPoint(x,y)?.closest?.(".cell");
  if(!el||!board.contains(el))return null;
@@ -7658,7 +7720,7 @@ function ensureV2Sky(){
  const v2SkyModel=()=>mapCatalogueOverride||playerMapModel();
  // #1241: « Bienvenue dans Mon ciel » points at the real quest 1 (then quest 2 once).
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
-  accountBanner:skyAccountBanner,
+  accountBanner:skyAccountBanner,dailyBanner:skyDailyBanner,
  adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
  // #1315: the constellation's own rank and ranking (#974 totals, same eligibility).
  constellationRank:id=>v2ConstellationPosition.load(id),
@@ -8446,7 +8508,7 @@ async function bootGame(){
    }
   }}
  // #1035: a grouped push « several new challenges » opens the friends' challenges once.
- {const url=new URL(location.href);if(url.searchParams.get('friends')==='challenges'){url.searchParams.delete('friends');history.replaceState(history.state,'',url.pathname+url.search+url.hash);if(lumenUser)openFriends()}}
+ {const url=new URL(location.href);if(url.searchParams.get('friends')==='challenges'){url.searchParams.delete('friends');history.replaceState(history.state,'',url.pathname+url.search+url.hash);if(lumenUser){if(navPreview.sync())ensureV2Competition().open({tab:'duels'});else openFriends()}}}
  // #1013: « Mon ciel » at the end of the Défi du jour opens Mon ciel once.
  const bootUrl=new URL(location.href);
  if(bootUrl.searchParams.get('sky')==='1'){bootUrl.searchParams.delete('sky');history.replaceState(history.state,'',bootUrl.pathname+bootUrl.search+bootUrl.hash);if(!socialChallenge&&!firstWelcome?.active)openJourneyMap(true)}
@@ -8459,6 +8521,7 @@ sevenDays=createSevenDays({document,section:document.getElementById('mySpaceSeve
  rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:new Error('cloud_unavailable')})});
 // #1585: « Voyageur céleste », closed unless the server says this account is eligible.
 voyager=createVoyagerEntry({document,storage:qaActive||previewDay?null:localStorage,owner:()=>lumenUser?.id||null,
+ career:{inCompetition:()=>navPreview.active(),open:()=>{document.getElementById('mobileAuthPopover').hidden=true;document.getElementById('mobileAccount').setAttribute('aria-expanded','false');ensureV2Competition().open({tab:'rankings',ranking:'career',origin:document.getElementById('mobileAccount')})}},
  rpc:(name,args)=>lumenSupabase.rpc(name,args),t,locale:contentLocale,nickname:()=>lumenNickname,hold:()=>menuPause.hold(),
  invite:shareLumen,optedOut:()=>audienceOptedOut(),allowed:()=>!!lumenUser&&!!lumenSupabase&&!qaActive&&!previewDay&&!automatedBrowser()});
 document.addEventListener('lumen:profile-ready',()=>{sevenDays.account(lumenUser?.id||null);void voyager.account()});v2Play?.apply(true);
@@ -8552,7 +8615,7 @@ const adventurePodium=createAdventurePodiumClient({win:window,
  rpc:(name,args)=>lumenSupabase?.rpc(name,args)||Promise.resolve({error:true})});
 const podiumAdventure=id=>CONTENT_PACKS.find(pack=>pack.id===id);
 const socialNotifications=createSocialNotifications({t,getOwner:()=>lumenUser?.id||null,
- fetchFriends:()=>friendsClient.list(),fetchInbox:()=>friendsClient.inbox(),fetchSent:()=>challengeClient.sent(),
+ fetchFriends:()=>friendsClient.list(),fetchInbox:()=>friendsClient.inbox().then(noteDuelsToPlay),fetchSent:()=>challengeClient.sent(),
  fetchPodium:({force})=>adventurePodium.events(force),
  // #1415: the answer to a report, from the summary « Mes signalements » already reads.
  reportReply:()=>myReports?.summary()??null,
@@ -8563,7 +8626,7 @@ const socialNotifications=createSocialNotifications({t,getOwner:()=>lumenUser?.i
  // #1101: V2 only — consulted or swiped notifications leave the active list and the bell.
  dismissible:()=>v2Shell.active(),
  open:event=>{if(event.target.type==='challenge')location.href=socialChallengeUrl(event.target.id);else if(event.target.type==='my-challenges')openMyChallenges(event.target.id,{duel:true});else if(event.target.type==='adventure-podium'){const pack=podiumAdventure(event.target.id);if(pack)groupRanking?.open({adventureId:pack.id,adventureName:adventureDisplayName(pack,t)})}else if(event.target.type==='chapter-podium'){const chapter=chapterById(event.target.id);if(chapter)groupRanking?.open({chapterId:chapter.id,chapterName:t(chapter.titleKey)})}else if(event.target.type==='my-reports')myReports?.open({origin:document.getElementById('v2Bell')||document.getElementById('mobileAccount')});else document.getElementById("openFriends")?.click()}});
-socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,menuTitleKey:()=>'v2.navSocial',returnFocusFallback:()=>document.querySelector('#v2Nav [data-v2-tab="social"]'),onSignIn:()=>openAccountFrom('social','signup'),notifications:socialNotifications,onOpen:()=>{void refreshFriendsBadge();void loadMyChallenges();void circles?.refreshBadge()}});
+socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,menuTitleKey:()=>navPreview.active()?'nav.friends':'v2.navSocial',returnFocusFallback:()=>document.querySelector('#v2Nav [data-v2-tab="social"]'),onSignIn:()=>openAccountFrom('social','signup'),notifications:socialNotifications,onOpen:()=>{void refreshFriendsBadge();void loadMyChallenges();void circles?.refreshBadge();if(navPreview.active()){prepareFriends();void refreshFriends();playerCard().mountPreference(document.getElementById('friendsBody'))}}});
 document.getElementById("openFriends")?.addEventListener("click",()=>socialNotifications.markKindSeen("friend-accepted"));
 // #929 (EPIC #928 V1): private circles behind « Mes cercles ». The server owns
 // every rule; a ?circle= link stays in the URL until it is used or declined.

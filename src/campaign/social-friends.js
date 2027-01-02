@@ -73,11 +73,11 @@ const button=(action,label,attr)=>'<button type="button" '+attr+'="'+action+'">'
 const FRIEND_COPY=Object.freeze({empty:'Aucun ami pour le moment. Ajoute un joueur avec son pseudonyme exact.',accept:'Accepter',decline:'Refuser',remove:'Retirer',cancel:'Annuler'});
 const FRIEND_KEYS=Object.freeze({empty:'friends.empty',accept:'friends.accept',decline:'friends.decline',remove:'friends.remove',cancel:'friends.cancel',
  friends:'friends.state.friends',incoming:'friends.state.incoming',outgoing:'friends.state.outgoing'});
-export function renderFriendRows(list=[],t=null){
+export function renderFriendRows(list=[],t=null,{challenge=false}={}){
  const copy=key=>escapeSocialHtml(t?t(FRIEND_KEYS[key]):FRIEND_COPY[key]);
  if(!list.length)return '<p class="social-note">'+copy('empty')+'</p>';
  return list.map(row=>{
-  const name=escapeSocialHtml(row.nickname),actions=row.state==='incoming'?button('accept',copy('accept'),'data-friend-action')+button('decline',copy('decline'),'data-friend-action'):row.state==='friends'?button('remove',copy('remove'),'data-friend-action'):button('remove',copy('cancel'),'data-friend-action');
+  const name=escapeSocialHtml(row.nickname),actions=row.state==='incoming'?button('accept',copy('accept'),'data-friend-action')+button('decline',copy('decline'),'data-friend-action'):row.state==='friends'?(challenge?button('challenge',escapeSocialHtml(t('playerCard.challenge')),'class="friend-challenge-button" data-friend-challenge'):'')+button('remove',copy('remove'),'data-friend-action'):button('remove',copy('cancel'),'data-friend-action');
   const state=Object.hasOwn(FRIEND_STATE_LABELS,row.state)?(t?t(FRIEND_KEYS[row.state]):FRIEND_STATE_LABELS[row.state]):'';
   return '<div class="friend-row" data-nickname="'+name+'"><span class="friend-name">'+name+'</span><span class="friend-state">'+escapeSocialHtml(state)+'</span><span class="friend-actions">'+actions+'</span></div>';
  }).join('');
