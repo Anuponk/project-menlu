@@ -12,9 +12,10 @@ begin
   insert into auth.users(id, created_at, is_anonymous) values (me, now() - interval '90 days', false);
   insert into lumen.profiles(user_id, nickname, nickname_ready) values (me, 'Titre Defaut', true)
    on conflict (user_id) do update set nickname = excluded.nickname, nickname_ready = true;
-  update lumen_commands.voyager_control set mode = 'all';
+  update lumen_commands.voyager_control set mode = 'all', career = true;
   perform set_config('request.jwt.claim.sub', me::text, true), set_config('request.jwt.claims', json_build_object('sub', me, 'role', 'authenticated')::text, true);
   assert pg_temp.shown() is null, 'nothing won, nothing shown';
+  assert public.lumen_voyager(me)->>'career' = 'true', 'what earlier migrations added stays (#1598)';
   perform pg_temp.give(me, 'first_light-1');
   assert pg_temp.shown() = 'first_light';
   -- The level first, then the order of the families.
