@@ -45,3 +45,8 @@ Aucune migration, aucune règle, sauvegarde ou droit modifié.
 - Cockpit : les écrans « Défis » et « Social » portent les nouveaux noms ; leurs codes de mesure ne changent pas.
 
 Test : `scripts/navigation-browser-tests.mjs`.
+
+## Barre du bas
+
+La hauteur réelle de la barre est mesurée (`--v2-nav-space`) et chaque écran s'arrête juste au-dessus, zone de geste
+comprise : la dernière ligne d'une liste reste toujours entière (#1610).

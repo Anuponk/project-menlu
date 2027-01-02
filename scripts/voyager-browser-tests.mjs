@@ -356,6 +356,46 @@ try {
   await wait("!document.querySelector('.v2-sky-look')", 'closed with the cross');
   results.push('dressed');
 
+  // #1614: congratulations wait for a calm screen, never cover another celebration, and are said once.
+  const win = (...ids) => evaluate(`(()=>{for(const id of ${JSON.stringify(ids)})window.voyage.steps.push({id,at:'${at}'});window.voyage.fresh=${JSON.stringify(ids)};
+    const r=document.getElementById('skyReveal');r.hidden=false;document.getElementById('skyRevealResults').hidden=false;r.dispatchEvent(new CustomEvent('lumen:celebration-end'))})()`);
+  const praise = () => evaluate("!document.getElementById('voyagerModal')?.hidden&&!!document.querySelector('.voyager-praise')");
+  for (const [width, height, locale] of [[390, 844, 'fr'], [320, 568, 'de']]) {
+    await open({ width, height, locale });
+    await click('#v2Nav [data-v2-tab="sky"]');
+    await win('guardian-3', 'watcher-1', 'star_master-1', 'explorer-2');
+    await wait("!!document.getElementById('voyagerNews')", 'the line of the result');
+    await sleep(1800);
+    assert.equal(await praise(), false, 'not over the result screen');
+    await evaluate("document.getElementById('skyReveal').hidden=true");
+    await sleep(500);
+    assert.equal(await praise(), false, 'not at once');
+    await wait("!!document.querySelector('#voyagerModal:not([hidden]) .voyager-praise')", 'congratulations');
+    await shot('praise-' + locale + '-' + width);
+    assert.deepEqual(await layout('#voyagerModal'), fine, 'praise ' + locale);
+    if (locale === 'fr') assert.match(await textOf('#voyagerModal'), /Félicitations !.*Nouveau grade.*Tu deviens Veilleur I !.*Maître des étoiles I.*Explorateur céleste II.*Continuer.*Voir mes grades/s);
+    await act('close');
+    await click('#v2Nav [data-v2-tab="rankings"]');
+    await sleep(1800);
+    assert.equal(await praise(), false, 'said once');
+  }
+  // The application closed before the card: it comes at the next calm screen. Never over a grid.
+  await open();
+  await click('#v2Nav [data-v2-tab="play"]');
+  await win('podium-2');
+  await wait("!!document.getElementById('voyagerNews')", 'won');
+  await evaluate("document.getElementById('skyReveal').hidden=true");
+  await sleep(1800);
+  assert.equal(await praise(), false, 'not over the board');
+  await evaluate("(()=>{const k=JSON.parse(localStorage.getItem('lumenVoyagerV1'));k.at=0;localStorage.setItem('lumenVoyagerV1',JSON.stringify(k))})()");
+  await open({ keep: true });
+  await click('#v2Nav [data-v2-tab="sky"]');
+  await wait("!!document.querySelector('#voyagerModal:not([hidden]) .voyager-praise')", 'after a restart');
+  assert.match(await textOf('#voyagerModal'), /Nouvelle distinction.*Étoile du podium II.*Voir la distinction/s);
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await wait("document.getElementById('voyagerModal').hidden", 'closed');
+  results.push('praise');
+
   // #1586, the owner's case: 25 135 XP, one chapter of two; no other XP figure anywhere.
   await open();
   await evaluate(`(()=>{window.voyage.xp=25135;window.voyage.metrics.masteredChapters=1;window.voyage.steps.push(...['watcher-1','watcher-2','watcher-3','astronomer-1','astronomer-2','astronomer-3','constellation_master-1','constellation_master-2','constellation_master-3','sky_master-1'].map(id=>({id,at:null})));
