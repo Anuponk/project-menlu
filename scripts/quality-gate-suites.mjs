@@ -101,6 +101,7 @@ export const nodeSuites=[
  'cockpit-acceptance-tests.mjs',
  'cockpit-sessions-tests.mjs',
  'cockpit-dates-tests.mjs',
+ 'cockpit-players-sort-tests.mjs',
  'ux-lot-tests.mjs',
  'first-welcome-tests.mjs',
  'locale-tests.mjs',

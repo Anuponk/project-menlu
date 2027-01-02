@@ -207,6 +207,8 @@ export function playerRows(data, premium) {
       daily = (value) => (measured.daily ? value : null);
     return {
       key: p.user_id,
+      // #1596: the two date columns sort on the server instant, never on the French text.
+      dates: { 2: p.created_at, 3: a.last },
       values: [
         visiblePlayerName(p),
         planLabel(p),
