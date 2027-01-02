@@ -339,11 +339,11 @@ try {
   await shot('sky-390');
   results.push('owner case');
 
-  // #1601: over every tab, « Défis » included; the cross, Escape and Back return to the same place.
+  // #1601: over every tab, « Compétition » included; the cross, Escape and Back return to the same place.
   await open();
   await wait("!!document.querySelector('#voyagerCard')");
   const touched = () => evaluate("!!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#voyagerModal')");
-  const place = () => evaluate("JSON.stringify([document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab,!document.getElementById('v2Competition').hidden,document.querySelector('#v2Competition [data-daily-day][aria-pressed=true]')?.dataset.dailyDay,document.querySelector('#v2Competition [data-competition-week]')?.getAttribute('aria-pressed')])");
+  const place = () => evaluate("JSON.stringify([document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab,!document.getElementById('v2Competition').hidden,document.querySelector('#v2Competition [data-daily-day][aria-pressed=true]')?.dataset.dailyDay,document.querySelector('#v2Competition [data-competition-tab=\"rankings\"]')?.getAttribute('aria-pressed')])");
   const leave = [() => act('close'), () => send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }), () => evaluate('history.back()')];
   for (const tab of ['rankings', 'week', 'sky', 'social', 'play']) {
     await click(tab === 'week' ? '#v2Nav [data-v2-tab="rankings"]' : `#v2Nav [data-v2-tab="${tab}"]`);
@@ -367,23 +367,24 @@ try {
   }
   results.push('over every tab');
 
-  // #1598: the career ranking, from « Défis ».
-  const challenges = async () => {
+  // #1598: the career ranking, in « Compétition » › « Classements ».
+  const rankingTab = (name) => click(`#v2Competition [data-competition-tab="${name}"]`);
+  const openCareer = async () => {
     await click('#v2Nav [data-v2-tab="rankings"]');
-    await wait("!!document.querySelector('#v2Competition .v2-dates')", 'challenges');
+    await wait("!!document.querySelector('#v2Competition .v2-dates')", 'the day');
+    await rankingTab('rankings');
+    await wait("!!document.querySelector('#v2Competition [data-competition-tab=career]')", 'way in');
+    await rankingTab('career');
   };
-  const careerText = () => textOf('#voyagerModal .voyager-career');
+  const careerText = () => textOf('#v2Competition .voyager-career');
   for (const [width, height] of [[390, 844], [320, 568]]) {
     await open({ width, height });
     await wait("!!document.querySelector('#voyagerCard')");
-    await challenges();
-    await wait("!!document.getElementById('voyagerCareer')", 'way in');
-    await shot('career-entry-' + width);
-    await click('#voyagerCareer');
+    await openCareer();
     await wait("document.querySelectorAll('.voyager-career .voyager-avatar').length===14", 'career avatars ' + width);
     await shot('career-' + width);
-    assert.deepEqual(await layout('#voyagerModal'), fine, 'career ' + width);
-    assert.equal(await evaluate("(()=>{const m=document.querySelector('.social-card.voyager-card').getBoundingClientRect(),b=document.querySelector('.voyager-career .lumen-my-position').getBoundingClientRect();return b.top>=m.top&&b.bottom<=m.bottom+1})()"), true, 'my place stays in view');
+    assert.deepEqual(await layout('#v2Competition'), fine, 'career ' + width);
+    assert.equal(await evaluate("(()=>{const m=document.querySelector('.v2-competition-sheet').getBoundingClientRect(),b=document.querySelector('.voyager-career .lumen-my-position').getBoundingClientRect();return b.top>=m.top&&b.bottom<=m.bottom+1})()"), true, 'my place stays in view');
     const rows = await evaluate("[...document.querySelectorAll('.voyager-career .lumen-rank-row')].map(li=>{const v=li.querySelector('.lumen-rank-value'),n=li.querySelector('.lumen-rank-name').getBoundingClientRect(),b=v.getBoundingClientRect();return {place:li.dataset.place,clear:n.right<=b.left+1&&b.right<=innerWidth&&v.scrollWidth<=v.clientWidth+1}})");
     assert.deepEqual(rows.map((r) => r.place), ['4', '5', '5', '7', '8', '9', '10', '11', '12', '13'], 'equal XP, equal place');
     assert.ok(rows.every((r) => r.clear), 'names and XP never overlap ' + JSON.stringify(rows));
@@ -393,24 +394,29 @@ try {
   await evaluate("[...document.querySelectorAll('.voyager-career .v2-competition-pages button')].at(-1).click()");
   await wait("document.querySelector('.voyager-career .lumen-rank-row')?.dataset.place==='14'", 'second page');
   assert.equal(await evaluate("document.querySelectorAll('.voyager-career .is-mine').length"), 1, 'my own row');
-  await act('scope:month');
+  await rankingTab('month');
   await wait("/1 janvier 2027/.test(document.querySelector('.voyager-career').textContent)", 'month');
   assert.match(await careerText(), /Tu n’y figures pas encore/);
   assert.equal(await evaluate("document.querySelector('.voyager-months .v2-period').hidden"), true, 'a server without past months: no arrows');
   await shot('career-month-320');
-  assert.deepEqual(await layout('#voyagerModal'), fine, 'month');
+  assert.deepEqual(await layout('#v2Competition'), fine, 'month');
   const readings = await count('lumen_voyager_career');
-  await act('scope:career');
+  await rankingTab('career');
   await wait("document.querySelector('.voyager-career .lumen-rank-row')?.dataset.place==='14'", 'the first tab is kept');
   assert.equal(await count('lumen_voyager_career'), readings, 'no second read');
+  // A failure is said; without the server's switch, only the week is ranked.
   await evaluate('window.careerFails=true');
-  await act('close');
-  assert.equal(await evaluate("document.activeElement.id"), 'voyagerCareer', 'focus given back');
-  await click('#voyagerCareer');
+  await click('#v2Nav [data-v2-tab="play"]');
+  await openCareer();
   await wait("!!document.querySelector('.voyager-career [data-unavailable]')", 'failure said');
-  await act('close');
   await evaluate("window.voyage.career=false;document.getElementById('skyReveal').dispatchEvent(new CustomEvent('lumen:celebration-end'))");
-  await wait("!document.getElementById('voyagerCareer')", 'closed by the server');
+  await sleep(600);
+  await click('#v2Nav [data-v2-tab="play"]');
+  await click('#v2Nav [data-v2-tab="rankings"]');
+  await wait("!!document.querySelector('#v2Competition .v2-dates')", 'the day');
+  await rankingTab('rankings');
+  await sleep(300);
+  assert.equal(await has('#v2Competition [data-competition-tab=career]'), false, 'closed by the server');
   results.push('career');
 
   for (const locale of ['en', 'es', 'de', 'it', 'pt']) {
@@ -423,11 +429,9 @@ try {
     assert.deepEqual(await layout('#voyagerModal'), fine, 'grades ' + locale);
     await shot('grades-' + locale);
     await act('close');
-    await challenges();
-    await wait("!!document.getElementById('voyagerCareer')");
-    await click('#voyagerCareer');
+    await openCareer();
     await wait("document.querySelectorAll('.voyager-career .voyager-avatar').length===14", 'career ' + locale);
-    assert.deepEqual(await layout('#voyagerModal'), fine, 'career ' + locale);
+    assert.deepEqual(await layout('#v2Competition'), fine, 'career ' + locale);
     await shot('career-' + locale);
   }
   results.push('languages');

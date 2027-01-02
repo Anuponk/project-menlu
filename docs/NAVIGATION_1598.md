@@ -1,14 +1,8 @@
-# Navigation « Compétition » et « Amis » (#1598), en aperçu
+# Navigation « Compétition » et « Amis » (#1598)
 
-Arbitrage du propriétaire du 02/01/2027 et neuf maquettes dans le ticket. **État : aperçu réservé à un compte,
-aucune ouverture générale.** L'ouvrir à tous demande un accord séparé.
-
-## Aperçu
-
-- Deux conditions (`src/ui/nav-preview.js`) : la capacité `analytics_cockpit`, lue sur le serveur, et l'interrupteur
-  « Aperçu : nouvelle navigation » de Mon espace › Administration. Le choix est gardé sur l'appareil, pour ce compte.
-- Sans les deux, aucun écran ne change. Aucune migration, aucune règle, sauvegarde ou droit modifié.
-- Retour arrière : le même interrupteur, sans recharger la page.
+Arbitrage du propriétaire du 02/01/2027 et neuf maquettes dans le ticket. Essayée en aperçu sur son compte, puis
+**ouverte à tous le 02/01/2027 à sa demande**. L'interrupteur d'aperçu est supprimé ; retour arrière : annuler la PR.
+Aucune migration, aucune règle, sauvegarde ou droit modifié.
 
 ## Écrans
 
@@ -31,12 +25,19 @@ aucune ouverture générale.** L'ouvrir à tous demande un accord séparé.
 
 ## Écarts avec les maquettes
 
-- **Mois précédents** : pas de flèches, le serveur ne sait lire que le mois en cours.
 - **Temps à battre** sur un duel reçu : absent, la liste du serveur ne le donne pas avant la partie.
 - **Défi terminé** : les jours de la semaine restent au-dessus du podium, pour consulter un autre jour.
 - Les couleurs, cartes et textes existants sont gardés quand la maquette n'apporte pas de fonction.
 
-## Avant d'ouvrir à tous
+## Invité
 
-Essai du propriétaire sur téléphone ; écran d'un invité ; repères « nouveauté » et textes qui citent « Défis » et
-« Social » ; mesure des écrans. Test : `scripts/nav-preview-browser-tests.mjs`.
+- Compétition : l'invitation à créer un compte (#1355), sans sous-onglets. Le bandeau de Mon ciel y mène.
+- Amis : le message « Les amis demandent un compte », et l'invitation à partager LUMEN.
+
+## Ce qui a changé de place
+
+- « Défis » devient « Compétition », « Social » devient « Amis ». L'ancienne fenêtre « Amis et défis » est supprimée.
+- Notifications : la cloche seulement. Classement par aventure : Mon ciel, comme avant.
+- Cockpit : les écrans « Défis » et « Social » portent les nouveaux noms ; leurs codes de mesure ne changent pas.
+
+Test : `scripts/navigation-browser-tests.mjs`.

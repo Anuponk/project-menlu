@@ -51,5 +51,5 @@ test('returning to the app refreshes social at most every 3 minutes per account'
   f.ctx.lumenUser = { id: 'b' }; f.ctx.refreshSocialOnFocus();
   assert.equal(f.calls.length, 3, 'another account reads immediately');
   assert.match(source, /document\.addEventListener\("visibilitychange",\(\)=>\{if\(document\.visibilityState==="hidden"\)\{pauseGameClock\(\);menuPause\.release\(\)\}else refreshSocialOnFocus\(\)\}\);/);
-  assert.match(source, /onOpen:\(\)=>\{void refreshFriendsBadge\(\);void loadMyChallenges\(/, 'opening Social still reads immediately');
+  assert.match(source, /onOpen:\(\)=>\{prepareFriends\(\);void refreshFriends\(\);void loadMyChallenges\(/, 'opening Social still reads immediately');
 });

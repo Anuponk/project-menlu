@@ -55,7 +55,7 @@ async function open({send,evaluate},url,{signedIn,daily=false,width=390,height=n
  await acknowledgeLearningMilestones(evaluate);
 }
 const key=async(send,k,code,vk,shift=false)=>{const modifiers=shift?8:0,text=k==='Enter'?{text:String.fromCharCode(13),unmodifiedText:String.fromCharCode(13)}:{};await send('Input.dispatchKeyEvent',{type:'keyDown',key:k,code,windowsVirtualKeyCode:vk,modifiers,...text});await send('Input.dispatchKeyEvent',{type:'keyUp',key:k,code,windowsVirtualKeyCode:vk,modifiers})};
-const visibleItems=`[...document.querySelectorAll('#socialHubMenu .social-hub-item')].filter(b=>!b.hidden).map(b=>b.querySelector('strong').textContent)`;
+const visibleItems=`[...document.querySelectorAll('#socialHubMenu .social-hub-item')].filter(b=>b.getClientRects().length).map(b=>b.querySelector('strong').textContent)`;
 const capture=async(send,dir,name)=>{if(dir)fs.writeFileSync(dir+'/'+name+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'))};
 
 // #1115: the shipped V2 entries. The Social tab opens the same panel (a second tap returns
@@ -75,7 +75,7 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').focus()`);
  await key(send,'Enter','Enter',13);
  await until(evaluate,`!document.getElementById('socialHub').hidden`,'keyboard opens the panel');
- assert.deepEqual(await evaluate(visibleItems),['Mes défis','Classements','Mes amis','Notifications','Inviter des amis'],'Daily row hidden while the daily challenge is unavailable (#928: no Mes cercles row while circles are off)');
+ assert.deepEqual(await evaluate(visibleItems),['Inviter des amis'],'Challenges, rankings and notifications live in « Compétition » and the bell (#1598); no Mes cercles row while circles are off (#928)');
  assert.equal(await evaluate(`!document.getElementById('socialGuestNote').hidden&&!document.getElementById('socialSignIn').hidden`),true,'Guests learn what needs an account');
  const fit=await evaluate(`(()=>{const c=document.querySelector('#socialHub .social-card').getBoundingClientRect();return {inside:c.top>=0&&c.bottom<=innerHeight&&c.left>=0&&c.right<=innerWidth,noHScroll:document.documentElement.scrollWidth<=innerWidth}})()`);
  assert.deepEqual(fit,{inside:true,noHScroll:true},'Panel fits a 360×640 screen');
@@ -88,10 +88,7 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
  await until(evaluate,`document.getElementById('socialHub').hidden`,'Jouer closes the panel');
  // Guests still reach friends (explanation) and the invitation.
  await evaluate(socialTab);
- await evaluate(`document.getElementById('openFriends').click()`);
- await until(evaluate,`!document.getElementById('friendsModal').hidden&&document.getElementById('socialHub').hidden`,'Mes amis from the panel');
  assert.equal(await evaluate(`!document.getElementById('friendsAccountRequired').hidden`),true);
- await evaluate(`document.getElementById('friendsClose').click()`);
  await evaluate(`Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__shared=data}});document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('inviteLumenFriends').click()`);
  await until(evaluate,`!!window.__shared`,'invitation from the panel');
  assert.equal(await evaluate(`!document.getElementById('socialHub').hidden`),true,'The panel stays behind the share sheet');
@@ -132,7 +129,7 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
   assert.equal(await evaluate(`document.getElementById('friendsBadge').textContent+'/'+document.getElementById('challengeUnreadBadge').textContent`),'2/1','#35 counters unchanged');
   assert.equal(await evaluate(`document.querySelector('#v2Bell .v2-bell-count').textContent`),'4','the bell carries the same count');
   await until(evaluate,"!document.getElementById('socialDaily').hidden",'authorized daily preview '+width);
-  assert.deepEqual(await evaluate(visibleItems),['Défi du jour','Mes défis','Classements','Mes amis','Notifications','Inviter des amis'],'Six sections in the agreed order (#929), Mes cercles withheld while circles are off (#928)');
+  assert.deepEqual(await evaluate(visibleItems),['Inviter des amis'],'Only the friends and the invitation (#1598), Mes cercles withheld while circles are off (#928)');
   assert.match(await evaluate(`document.getElementById('socialDailyState').textContent`),/fin dans/,'Daily state mirrors « Mes quêtes »');
   assert.equal(await evaluate(`document.getElementById('socialGuestNote').hidden`),true);
   assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true,'No horizontal scroll at '+width);
@@ -177,9 +174,8 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
   await until(evaluate,`document.getElementById('socialNotificationsError').hidden&&window.__socialCalls.filter(n=>n==='lumen_friend_list').length>`+listCalls,'reconnection refresh');
   await key(send,'Escape','Escape',27);
   // Mes amis keeps the #35 screen.
-  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('openFriends').click()`);
-  await until(evaluate,`!document.getElementById('friendsModal').hidden&&!document.getElementById('friendsBody').hidden`,'Mes amis signed in');
-  await evaluate(`document.getElementById('friendsClose').click()`);
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click()`);
+  await until(evaluate,`!document.getElementById('socialHub').hidden&&!document.getElementById('friendsBody').hidden`,'Mes amis signed in');
   // Défi du jour keeps its own route (#882).
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('socialDaily').click()`);
   await until(evaluate,`new URL(location.href).searchParams.get('daily')==='1'`,'daily route');

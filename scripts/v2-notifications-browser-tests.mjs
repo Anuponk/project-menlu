@@ -94,9 +94,8 @@ try {
   // A tap opens the destination (friends screen) and leaves the active list.
   await evaluate(`document.querySelector('#socialNotificationsList [data-kind="friend-request"]').click()`);
   await sleep(400);
-  assert.equal(await evaluate(`!document.getElementById('friendsModal')?.hidden`), true, 'tap opens the friends screen');
+  assert.equal(await evaluate(`!document.getElementById('socialHub').hidden&&!document.getElementById('friendsBody').hidden&&!!document.getElementById('friendsBody').getClientRects().length`), true, 'tap opens the friends screen');
   assert.equal((await bell()).count, '2');
-  await evaluate(`document.getElementById('friendsClose')?.click()`);
   await openBell();
   assert.deepEqual((await rows()).sort(), ['challenge-received', 'challenge-result']);
   // A horizontal swipe sets the received challenge aside unopened.
@@ -137,8 +136,7 @@ try {
   assert.equal((await bell()).lit, false, 'history entries are never counted on the bell');
   await evaluate(`document.querySelector('#socialNotificationsHistory [data-kind="friend-request"]').click()`);
   await sleep(400);
-  assert.equal(await evaluate(`!document.getElementById('friendsModal')?.hidden`), true, 'an entry read opens its destination again');
-  await evaluate(`document.getElementById('friendsClose')?.click()`);
+  assert.equal(await evaluate(`!document.getElementById('socialHub').hidden&&!document.getElementById('friendsBody').hidden&&!!document.getElementById('friendsBody').getClientRects().length`), true, 'an entry read opens its destination again');
   await open({ keep: true });
   await openBell();
   assert.equal((await history())?.text, 'Déjà lues (3)', 'the history survives a reload');

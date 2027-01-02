@@ -10,7 +10,7 @@ const int=value=>value===null||value===undefined||value===''||!Number.isFinite(N
 const french=createTranslator({locale:'fr'}).t;
 const KEYS='admin.activity.';
 // Screen names are the navigation's own labels, so the cockpit says what the player sees.
-export const SCREEN_KEYS=Object.freeze({play:'v2.navPlay',sky:'v2.navSky',constellation:KEYS+'svConstellation',challenges:'v2.compChallenges',rankings:'v2.compRankings',social:'v2.navSocial',account:'mySpace.title'});
+export const SCREEN_KEYS=Object.freeze({play:'v2.navPlay',sky:'v2.navSky',constellation:KEYS+'svConstellation',challenges:'nav.competition',rankings:'v2.compRankings',social:'nav.friends',account:'mySpace.title'});
 export const SCREEN_ADOPTION_MAX_DAYS=90;
 // The cockpit period (1, 7, 30 days or « history ») bounded to what the read accepts.
 export const screenAdoptionDays=days=>Math.min(SCREEN_ADOPTION_MAX_DAYS,Math.max(1,int(days)??30));

@@ -44,7 +44,15 @@ const capture = async (name) => {
   fs.writeFileSync(dir + '/' + name + '.png', Buffer.from(data, 'base64'));
 };
 const tab = () => evaluate(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
+// #1598: « Classements » is the week; « Défi du jour » shows the days again.
+const WEEKLY = `document.querySelector('#v2Competition [data-competition-tab="rankings"]')?.getAttribute('aria-pressed')`;
+const toDay = async () => {
+  if ((await evaluate(WEEKLY)) !== 'true') return;
+  await evaluate(`document.querySelector('#v2Competition [data-competition-tab="day"]').click()`);
+  await waitFor(`!!document.querySelector('#v2Competition [data-daily-day]')`);
+};
 const openToday = async () => {
+  await toDay();
   await evaluate(`document.querySelector('[data-daily-day="${DAY}"]').click()`);
   await settled();
 };
@@ -115,7 +123,7 @@ try {
     true,
     'unplayed daily has its dot',
   );
-  assert.equal(await evaluate("document.querySelectorAll('[data-competition-tab]').length"), 0);
+  assert.equal(await evaluate("document.querySelectorAll('[data-competition-tab]').length"), 3);
   assert.equal(await evaluate("Number(localStorage.getItem('__dailyBegins')||0)"), 0);
   await capture('01-challenges-before-390');
   await assertPages('#v2Competition .v2-competition-board', 27);
@@ -125,12 +133,13 @@ try {
   // #1512: the card already read this week's general ranking; opening it reads nothing more.
   assert.deepEqual(
     await evaluate(
-      "[window.__competitionRequests.filter(a=>a.p_kind==='week'&&a.p_scope==='general').length,document.querySelector('[data-competition-week]').getAttribute('aria-pressed')]",
+      "[window.__competitionRequests.filter(a=>a.p_kind==='week'&&a.p_scope==='general').length," +
+        WEEKLY +
+        ']',
     ),
     [1, 'true'],
   );
-  await click('[data-daily-day="' + DAY + '"]');
-  await settled();
+  await openToday();
   await click('[data-competition-play]');
   await waitFor("document.body.classList.contains('daily-mode')");
   await evaluate("document.getElementById('dailyIntro').click()");
@@ -207,13 +216,7 @@ try {
   await tab();
   await settled();
   // Défis opens on today's challenge (where it is played); the week is one tap away.
-  assert.equal(
-    await evaluate(
-      "document.querySelector('[data-competition-week]').getAttribute('aria-pressed')",
-    ),
-    'false',
-    'Défis opens on the day, not the week',
-  );
+  assert.equal(await evaluate(WEEKLY), 'false', 'Défis opens on the day, not the week');
   assert.equal(
     await evaluate('!!document.querySelector(\'[data-daily-day][aria-pressed="true"]\')'),
     true,
@@ -557,11 +560,10 @@ try {
       await capture('midpoint-hint-' + width);
     }
   }
-  // #1133 follow-up: the week period in the V2 header is never cut next to the sound,
-  // bell and account buttons on small phones.
+  // #1133 follow-up: the week period is never cut on small phones.
   await open();
   await tab();
-  await waitFor("document.querySelector('#v2HeaderContext .v2-period-label')");
+  await waitFor("document.querySelector('#v2Competition .v2-period-label')");
   for (const width of [320, 360, 390]) {
     await send('Emulation.setDeviceMetricsOverride', {
       width,
@@ -571,7 +573,7 @@ try {
     });
     await sleep(300);
     const header =
-      await evaluate(`(()=>{const ctx=document.getElementById('v2HeaderContext'),p=ctx?.querySelector('.v2-period'),l=p?.querySelector('.v2-period-label');
+      await evaluate(`(()=>{const ctx=document.querySelector('.v2-competition-sheet'),p=ctx?.querySelector('.v2-period'),l=p?.querySelector('.v2-period-label');
       return p?{fits:p.scrollWidth<=ctx.clientWidth+0.5&&[...p.children].reduce((a,e)=>a+e.getBoundingClientRect().width,0)<=ctx.clientWidth+0.5,cut:l.scrollWidth>l.clientWidth+0.5,
         sound:!!document.getElementById('v2Sound')?.getClientRects().length,overflowX:document.documentElement.scrollWidth>innerWidth}:null})()`);
     assert.ok(header, 'week selector is present');
@@ -613,8 +615,9 @@ try {
     await acknowledgeLearningMilestones(evaluate);
     await click('#v2Nav [data-v2-tab="rankings"]');
     await settled();
-    const look = (day) =>
-      evaluate(
+    const look = async (day) => {
+      if (day) await toDay();
+      return evaluate(
         `(async()=>{${day ? `document.querySelector('[data-daily-day="${day}"]').click();` : `document.querySelector('[data-competition-week]').click();`}
         await new Promise(r=>setTimeout(r,500));const h=document.querySelector('.v2-competition-heading'),chip=h?.querySelector('.v2-advent-chip'),sheet=document.querySelector('.v2-competition-sheet');
         const deco=h?getComputedStyle(h,'::before').backgroundImage:'none',step=document.querySelector('.v2-competition-sheet .ranking-step-1');
@@ -623,6 +626,7 @@ try {
           scrollX:document.documentElement.scrollWidth>innerWidth,filters:document.querySelectorAll('.v2-competition-sheet [aria-pressed]').length}})()`,
         true,
       );
+    };
     await evaluate(`document.body.dataset.seasonal='winter-stars'`);
     const advent = await look('2026-12-02');
     assert.equal(advent.advent, 'day');
