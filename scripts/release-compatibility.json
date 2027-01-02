@@ -61,7 +61,7 @@
       "older_client": "works",
       "why": "Nouveau RPC facultatif, retour au RPC historique sur PGRST202. Colonnes nullables; les preuves historiques ne sont pas déduites."
     },
-    "20270101091000_logic_page_measurement_1526.sql": {
+    "20270102190500_logic_page_measurement_1526.sql": {
       "older_client": "works",
       "why": "Deux booléens facultatifs dans le JSON d’attribution existant; anciens clients et lignes historiques non mesurés. Lecture agrégée additive."
     },

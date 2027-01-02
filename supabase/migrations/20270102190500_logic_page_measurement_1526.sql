@@ -1,4 +1,5 @@
 -- #1526: bounded first-touch evidence for same-storage journeys that reach the game.
+-- Comes after #1582 and #1600: the reading keeps their single definition of a test journey.
 -- No anonymous write endpoint, identifier, new table or demo game command. Old rows stay null.
 begin;
 set local lock_timeout = '5s';
@@ -135,7 +136,7 @@ begin
     and (case when coalesce(u.is_anonymous, false) then lumen_commands.guest_identity_known(u.id)
       and not exists(select 1 from lumen_commands.guest_merges m where m.guest = u.id)
      else exists(select 1 from lumen.profiles p where p.user_id = u.id) end)
-    and (p_include_internal or not exists(select 1 from lumen.internal_capabilities i where i.user_id = u.id))
+    and (p_include_internal or not lumen_commands.test_journey(u.id))
     and not exists(select 1 from lumen_commands.acquisition_sources a where a.identity = u.id)),
   'total', (select body from grouped where dim = 'total'),
   'logicPage', (select jsonb_build_object(

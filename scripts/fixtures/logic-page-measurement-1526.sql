@@ -7,6 +7,7 @@ declare
  r jsonb;
 begin
  assert current_database()='lumen_test';
+ assert (select strpos(prosrc,'lumen_commands.test_journey(u.id)')>0 and strpos(prosrc,'internal_capabilities i')=0 from pg_proc where oid='public.lumen_admin_acquisition_1507(date,date,text,text,text,text,boolean)'::regprocedure),'#1582 is kept';
  insert into auth.users(id,created_at,is_anonymous) values(player,now(),false),(unknown_player,now(),false),(admin,now()-interval '10 days',false),(guest,now()-interval '1 hour',true),(account,now(),false);
  insert into lumen.internal_capabilities(user_id,capability) values(admin,'analytics_cockpit');
  perform set_config('request.jwt.claim.sub',player::text,true);
