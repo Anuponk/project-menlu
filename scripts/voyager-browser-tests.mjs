@@ -396,6 +396,7 @@ try {
   await act('scope:month');
   await wait("/1 janvier 2027/.test(document.querySelector('.voyager-career').textContent)", 'month');
   assert.match(await careerText(), /Tu n’y figures pas encore/);
+  assert.equal(await evaluate("document.querySelector('.voyager-months .v2-period').hidden"), true, 'a server without past months: no arrows');
   await shot('career-month-320');
   assert.deepEqual(await layout('#voyagerModal'), fine, 'month');
   const readings = await count('lumen_voyager_career');

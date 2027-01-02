@@ -88,6 +88,10 @@
     "20270102100000_companions_equal_order_1580.sql": {
       "older_client": "works",
       "why": "Même lecture, même forme de réponse : les temps simulés ne sont plus repoussés derrière le 3e joueur. Un client plus ancien les affiche dans la liste, son podium reste humain dès 3 joueurs ; un client plus récent sans la migration trie les temps reçus."
+    },
+    "20270102150000_voyager_career_months_1598.sql": {
+      "older_client": "works",
+      "why": "Un paramètre facultatif de plus et deux champs de plus dans la réponse. Un client plus ancien garde ses quatre arguments nommés et ignore les champs ; un client plus récent sans la migration ne reçoit pas `firstMonth` et n'affiche aucune flèche."
     }
   }
 }

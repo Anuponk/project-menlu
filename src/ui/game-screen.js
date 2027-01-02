@@ -2342,7 +2342,7 @@ function skyDailyBanner(){
  const today=dailyQuestToday;if(!navPreview.active()||!today?.enabled||socialChallenge)return null;
  const state=dailyChipState(today.day,lumenUser?.id)==='done'?'done':dailyMark(DAILY_STARTED_KEY,today.day,lumenUser?.id)?'started':'open';
  const [title,copy,action]={open:['nav.dayOpen','nav.dayOpenCopy','nav.dayPlay'],started:['nav.dayStarted','nav.dayStartedCopy','duel.resume'],done:['nav.dayDone','nav.dayDoneCopy','v2.weekCardSee']}[state];
- return {state,title:t(title),copy:t(copy),action:t(action),open:()=>state==='done'?openChallengesAt(today.day):void openV2Daily(false,today.day)};
+ return {state,title:t(title),copy:t(copy),action:t(action),open:()=>state==='done'?v2Shell.go.rankings():void openV2Daily(false,today.day)};
 }
 const v2Shell=createV2Shell({document,t,tabLabels:()=>navPreview.active()?PREVIEW_TABS:null,onRankings:()=>openV2Rankings(),
  onState:state=>{
@@ -8521,7 +8521,7 @@ sevenDays=createSevenDays({document,section:document.getElementById('mySpaceSeve
  rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:new Error('cloud_unavailable')})});
 // #1585: « Voyageur céleste », closed unless the server says this account is eligible.
 voyager=createVoyagerEntry({document,storage:qaActive||previewDay?null:localStorage,owner:()=>lumenUser?.id||null,
- career:{inCompetition:()=>navPreview.active(),open:()=>{document.getElementById('mobileAuthPopover').hidden=true;document.getElementById('mobileAccount').setAttribute('aria-expanded','false');ensureV2Competition().open({tab:'rankings',ranking:'career',origin:document.getElementById('mobileAccount')})}},
+ career:{inCompetition:()=>navPreview.active(),open:()=>{document.getElementById('mobileAuthPopover').hidden=true;document.getElementById('mobileAccount').setAttribute('aria-expanded','false');v2Shell.go.play();ensureV2Competition().open({tab:'rankings',ranking:'career',origin:document.getElementById('mobileAccount')})}},
  rpc:(name,args)=>lumenSupabase.rpc(name,args),t,locale:contentLocale,nickname:()=>lumenNickname,hold:()=>menuPause.hold(),
  invite:shareLumen,optedOut:()=>audienceOptedOut(),allowed:()=>!!lumenUser&&!!lumenSupabase&&!qaActive&&!previewDay&&!automatedBrowser()});
 document.addEventListener('lumen:profile-ready',()=>{sevenDays.account(lumenUser?.id||null);void voyager.account()});v2Play?.apply(true);

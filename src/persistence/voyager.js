@@ -87,7 +87,9 @@ export function createVoyager({ storage, owner, rpc, now = () => Date.now(), onC
       return saved;
     },
     // #1598: one page of the career ranking. Never kept on the device, never computed here.
-    career: (scope, offset, limit) => call('lumen_voyager_career', { p_expected_user_id: owner(), p_scope: scope, p_offset: offset, p_limit: limit }),
+    // `month` (« 2026-12-01 »): a past month; a server that does not know it never offers one.
+    career: (scope, offset, limit, month = null) =>
+      call('lumen_voyager_career', { p_expected_user_id: owner(), p_scope: scope, p_offset: offset, p_limit: limit, ...(month ? { p_month: month } : {}) }),
     // One stable code per account: asked at the first share of a visit, then remembered.
     async inviteCode() {
       const id = owner();

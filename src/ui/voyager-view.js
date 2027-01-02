@@ -210,17 +210,78 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       '<div class="voyager-tabs" data-two="true">' + [['career', 'careerAll'], ['month', 'careerMonth']].map(([key, label]) => button('scope:' + key, esc(t('voyager.' + label)), { attrs: ' aria-pressed="' + (scope === key) + '"' })).join('') + '</div>' +
       '<p class="voyager-note">' + esc(t('voyager.careerNote')) + '</p><div class="voyager-career"></div>',
   });
-  // A new ranking: the dialog keeps its own, « Compétition » (#1598) another.
-  function createCareer(shown) {
-      const day = (at) => new Intl.DateTimeFormat(locale(), { dateStyle: 'long', timeZone: 'Europe/Paris' }).format(new Date(at));
-      return createCompetitionRanking({
-        document: doc, t,
-        owner: () => voyager.active(),
-        value: (row) => xp(row.xp),
-        loadPage: (offset, limit) => voyager.career(shown, offset, limit),
-        caption: (page) => [page.from ?? page.since ? t('voyager.careerSince', { date: day(page.from ?? page.since) }) : '', page.personal ? '' : t('voyager.careerOut')].join(' ').trim(),
-      });
+  function careerPages(shown, month, onPage) {
+    const day = (at) => new Intl.DateTimeFormat(locale(), { dateStyle: 'long', timeZone: 'Europe/Paris' }).format(new Date(at));
+    // A past month is over: its name says it. The first one only starts with the first proof.
+    const since = (page) =>
+      month && month !== page.firstMonth ? t('voyager.careerMonthOf', { month: monthName(month) })
+      : month ? t('voyager.careerSince', { date: day(page.since) })
+      : page.from ?? page.since ? t('voyager.careerSince', { date: day(page.from ?? page.since) }) : '';
+    return createCompetitionRanking({
+      document: doc, t,
+      owner: () => voyager.active(),
+      value: (row) => xp(row.xp),
+      loadPage: (offset, limit) => voyager.career(shown, offset, limit, month),
+      caption: (page) => [since(page), page.personal ? '' : t('voyager.careerOut')].join(' ').trim(),
+      onPage,
+    });
   }
+  const monthName = (month) => new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(month + 'T12:00:00Z'));
+  const monthAfter = (month, delta) => {
+    const date = new Date(month + 'T12:00:00Z');
+    date.setUTCMonth(date.getUTCMonth() + delta);
+    return date.toISOString().slice(0, 10);
+  };
+  // « ‹ décembre 2026 › » above the XP of the month. The months come from the server's answer:
+  // without them (older server), the current month is shown alone.
+  function careerMonths() {
+    const root = doc.createElement('div'), bar = doc.createElement('div'), label = doc.createElement('strong');
+    root.className = 'voyager-months';
+    bar.className = 'v2-period';
+    bar.hidden = true;
+    label.className = 'v2-period-label';
+    label.setAttribute('aria-live', 'polite');
+    let current = null, first = null, month = null, board = null;
+    const arrows = [[-1, '‹', 'voyager.prevMonth'], [1, '›', 'voyager.nextMonth']].map(([delta, text, key]) => {
+      const arrow = doc.createElement('button');
+      arrow.type = 'button';
+      arrow.className = 'v2-sky-step';
+      arrow.textContent = text;
+      arrow.setAttribute('aria-label', t(key));
+      arrow.onclick = () => {
+        const next = monthAfter(month ?? current, delta);
+        show(next === current ? null : next);
+      };
+      return arrow;
+    });
+    bar.append(arrows[0], label, arrows[1]);
+    function draw() {
+      const at = month ?? current;
+      bar.hidden = !at || first === current;
+      if (!at) return;
+      label.textContent = monthName(at);
+      arrows[0].disabled = at <= first;
+      arrows[1].disabled = at >= current;
+    }
+    function show(next) {
+      month = next;
+      const before = board;
+      before?.clear();
+      board = careerPages('month', month, (page) => {
+        if (!month) current = page.month ?? null;
+        first = page.firstMonth ?? null;
+        draw();
+      });
+      // The bar stays in place: the arrow keeps the focus.
+      if (before) before.root.replaceWith(board.root);
+      else root.replaceChildren(bar, board.root);
+      draw();
+      void board.load();
+    }
+    return { root, load: () => show(null), clear: () => board?.clear() };
+  }
+  // A new ranking: the dialog keeps its own, « Compétition » (#1598) another.
+  const createCareer = (shown) => (shown === 'month' ? careerMonths() : careerPages(shown, null));
   function careerBoard() {
     if (!boards.has(scope)) {
       const board = createCareer(scope);

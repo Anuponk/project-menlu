@@ -523,8 +523,9 @@ export function createV2Competition({
           new Date(day + 'T12:00:00Z'),
         );
       const selector = el('div', 'v2-dates');
+      // #1598: always shown, right under the challenge or its result, above the days.
+      if (!hub || !state.weekly) selector.append(weekCard(state.monday, current));
       if (hub) selector.append(period);
-      else selector.append(weekCard(state.monday, current));
       const dates = el('div', 'v2-date-days');
       for (const item of view.days) {
         const day = item.day;
@@ -564,7 +565,6 @@ export function createV2Competition({
       const isToday = state.day === today.day;
       if (!hub) sheet.append(selector);
       else if (!state.weekly) {
-        if (!done || !isToday) selector.append(weekCard(state.monday, current));
         sheet.append(selector);
         if (isToday && !done && hub.duels.count()) sheet.append(duelsRow(hub.duels.count()));
       }
@@ -614,8 +614,6 @@ export function createV2Competition({
       }
       sheet.append(heading);
       if (hub && state.weekly) sheet.append(period);
-      if (hub && !state.weekly && done && isToday)
-        heading.append(button('v2-week-link', t('nav.week') + ' ›', () => choose('rankings')));
       if (future) {
         // #1152: not an error to retry. No ranking, no attempt; same week and filters.
         const notice = el('section', 'v2-competition-future');
