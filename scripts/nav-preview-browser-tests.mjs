@@ -25,8 +25,9 @@ const extra = `
     if(name==='lumen_get_internal_capabilities')return {data:window.__admin?['analytics_cockpit']:[]};
     if(name==='lumen_voyager')return {data:${JSON.stringify(voyage)}};
     if(name==='lumen_voyager_looks')return {data:args.p_nicknames.map(nickname=>({nickname,guardian:'owl',frame:'podium',halo:'soft',grade:'astronomer-1',title:null}))};
-    if(name==='lumen_voyager_career'){const all=Array.from({length:20},(_,i)=>({position:i+1,place:i+1,nickname:'Voyageur '+(i+1),xp:(args.p_scope==='month'?500:9000)-i*20,mine:i===14}));
-     return {data:{scoringVersion:2,scope:args.p_scope,since:'2026-10-18T00:00:00Z',from:args.p_scope==='month'?'2026-11-01T00:00:00Z':null,participants:20,top:all.slice(0,3),personal:all[14],rows:all.slice(args.p_offset,args.p_offset+args.p_limit),more:args.p_offset+args.p_limit<20}}}
+    if(name==='lumen_voyager_career'){const all=Array.from({length:20},(_,i)=>({position:i+1,place:i+1,nickname:'Voyageur '+(i+1),xp:(args.p_month?700:args.p_scope==='month'?500:9000)-i*20,mine:i===14}));
+     (window.__months??=[]).push(args.p_month??null);
+     return {data:{scoringVersion:2,scope:args.p_scope,since:'2026-10-18T00:00:00Z',month:args.p_scope==='month'?args.p_month??'2026-11-01':null,firstMonth:args.p_scope==='month'?'2026-10-01':null,from:args.p_scope==='month'?'2026-11-01T00:00:00Z':null,participants:20,top:all.slice(0,3),personal:all[14],rows:all.slice(args.p_offset,args.p_offset+args.p_limit),more:args.p_offset+args.p_limit<20}}}
     if(name==='lumen_friend_list')return {data:[{nickname:'Lyra',state:'friends'},{nickname:'Nova Longue-Traîne',state:'friends'},{nickname:'Sirius',state:'incoming'}]};
     if(name==='lumen_challenge_inbox')return {data:{received:[1,2].map(n=>({challenge_id:n===1?'${ID(1)}':'${ID(2)}',sender:n===1?'Lyra':'Sirius',status:'pending',created_at:'2026-11-27T10:00:00Z',...${JSON.stringify(grid)}})),sent:[]}};
     if(name==='lumen_player_card')return {data:{ref:'ref-1',nickname:args.p_nickname,friend:'friends',duel:'open',blocked:false}};
@@ -144,6 +145,21 @@ try {
       assert.match(await text('#v2Competition .lumen-my-position'), /15/, 'my place');
     }
     assert.equal(await has('#voyagerCareer'), false, 'no second way in');
+    // XP of the month: back to the first month, and forward again.
+    const months = () => evaluate("[...document.querySelectorAll('.voyager-months .v2-period>*')].map(n=>n.tagName==='BUTTON'?n.disabled:n.textContent)");
+    const myXp = (xp) => wait(`document.querySelector('#v2Competition .voyager-months .lumen-my-position')?.textContent.includes('${xp}')`, 'XP ' + xp);
+    await tab('month');
+    await myXp(220);
+    assert.deepEqual(await months(), [false, 'novembre 2026', true], 'nothing after this month');
+    await click('.voyager-months .v2-sky-step');
+    await myXp(420);
+    assert.deepEqual(await months(), [true, 'octobre 2026', false], 'nothing before the first month');
+    assert.equal(await evaluate('window.__months.at(-1)'), '2026-10-01');
+    await shot('past-month-' + width);
+    assert.deepEqual(await layout('#v2Competition'), fine, 'past month ' + width);
+    await click('.voyager-months .v2-sky-step:last-child');
+    await myXp(220);
+    assert.equal(await evaluate('window.__months.at(-1)'), null, 'this month is read as before');
     await nav('social');
     await wait("document.querySelectorAll('#socialHub .friend-challenge-button').length===2", 'friends');
     await wait("document.querySelectorAll('#socialHub .friend-row .voyager-avatar').length===3", 'their avatars');
@@ -205,7 +221,10 @@ try {
   await shot('done-390');
   assert.match(await text('.v2-daily-personal.is-done'), /Défi du jour terminé !.*2:08.*20/);
   assert.equal(await has('[data-competition-play]'), false);
-  await click('.v2-week-link');
+  // The week's ranking stays in sight once the challenge is played: under the result, above the days.
+  await wait("document.querySelector('.v2-week-card [data-week-rank]')?.dataset.weekRank==='ranked'", 'my rank of the week');
+  assert.equal(await evaluate("(()=>{const y=s=>document.querySelector('#v2Competition '+s).getBoundingClientRect();return y('.is-done').bottom<=y('.v2-week-card').top&&y('.v2-week-card').bottom<=y('.v2-date-days').top&&y('.v2-week-card').bottom<document.getElementById('v2Nav').getBoundingClientRect().top})()"), true);
+  await click('.v2-week-card');
   await wait("document.querySelector('[data-competition-tab=\"week\"]')?.getAttribute('aria-pressed')==='true'", 'the week');
   // Another week, then « Défi du jour »: today again.
   await click('#v2Competition .v2-period button');

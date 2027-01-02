@@ -21,6 +21,10 @@ aucune ouverture générale.** L'ouvrir à tous demande un accord séparé.
 | Amis | invitations reçues d'abord, recherche, « Défier » par ami | `#friendsBody`, déplacé et non copié |
 | Mon espace | raccourci « Classement de carrière » | carte du Voyageur |
 
+- Le bandeau « Classement de la semaine », avec le rang du joueur, reste toujours dans l'onglet Défi du jour : sous le
+  défi ou son résultat, au-dessus des jours. Il mène à Classements › Semaine (demande du propriétaire, 02/01/2027).
+- XP du mois : ‹ et › parcourent les mois, du premier reçu au mois en cours (`lumen_voyager_career`, `p_month`).
+  Sans la migration `20270102150000`, le mois en cours s'affiche seul, sans flèche.
 - « Défier » ouvre la grille et le temps ; rien n'est envoyé avant le dernier bouton.
 - Le nombre de duels vient de la boîte de réception déjà lue pour la cloche : aucune requête de plus.
 - XP du mois et Carrière suivent l'accès au classement de carrière ; sans lui, seule la semaine est montrée.

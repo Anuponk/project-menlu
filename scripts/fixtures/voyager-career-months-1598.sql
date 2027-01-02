@@ -1,0 +1,66 @@
+-- #1598 : un mois passé du classement d'XP. Identités fictives ; tout est annulé.
+begin;
+create or replace function pg_temp.p(n integer) returns uuid language sql immutable as $$
+ select ('00000000-0000-4000-8000-0000001598'||lpad(n::text,2,'0'))::uuid $$;
+create or replace function pg_temp.act(n integer) returns void language sql as $$
+ select set_config('request.jwt.claim.sub',pg_temp.p(n)::text,true),
+  set_config('request.jwt.claims',json_build_object('sub',pg_temp.p(n),'role','authenticated')::text,true) $$;
+-- One server receipt: first win or not, hint or not, bonus or not.
+create or replace function pg_temp.win(n integer,p_quest text,p_at timestamptz,p_first boolean default true,p_hint boolean default false,p_bonus boolean default false,p_legacy boolean default false)
+returns void language plpgsql as $$
+declare op text:='r1598-'||n||'-'||p_quest||'-'||extract(epoch from p_at)::bigint||'-'||p_first;
+ rq jsonb:=jsonb_build_object('questId',p_quest,'facts',jsonb_build_object('hintUsed',p_hint)); ou jsonb:=jsonb_build_object('firstCompletion',p_first,'questPassed',p_bonus);
+begin
+ if p_legacy then insert into lumen_commands.legacy_receipts(user_id,operation_id,request,outcome,recorded_at) values(pg_temp.p(n),op,rq,ou,p_at);
+ else insert into lumen_commands.canonical_receipts(user_id,operation_id,request,outcome,recorded_at) values(pg_temp.p(n),op,rq,ou,p_at); end if;
+end $$;
+create or replace function pg_temp.board(p_month date default null,p_limit integer default 13,p_offset integer default 0) returns jsonb language sql as $$
+ select public.lumen_voyager_career(auth.uid(),'month',p_offset,p_limit,p_month) $$;
+create or replace function pg_temp.xp(b jsonb,p_name text) returns text language sql as $$
+ select (r->>'place')||':'||(r->>'xp') from jsonb_array_elements(b->'rows') r where r->>'nickname'=p_name $$;
+delete from lumen_commands.canonical_receipts; delete from lumen_commands.legacy_receipts; delete from lumen_commands.career_merged_xp;
+insert into auth.users(id,is_anonymous) select pg_temp.p(n),n=9 from generate_series(1,9) n;
+insert into lumen.profiles(user_id,nickname,nickname_ready) select pg_temp.p(n),'Carriere'||n,true from generate_series(1,9) n
+ on conflict(user_id) do update set nickname=excluded.nickname,nickname_ready=true,ranking_opted_out=false;
+insert into lumen_commands.ranking_members(user_id,nickname,participating) select pg_temp.p(n),'Carriere'||n,n<>7 from generate_series(1,9) n
+ on conflict(user_id) do update set participating=excluded.participating;
+update lumen.profiles set ranking_opted_out=true where user_id=pg_temp.p(7);
+update auth.users set raw_app_meta_data='{"lumen_qa":"true"}' where id=pg_temp.p(6);
+insert into lumen.internal_capabilities(user_id,capability) values(pg_temp.p(1),'analytics_cockpit'),(pg_temp.p(8),'analytics_test_account');
+insert into lumen.profile_snapshots(user_id,payload) values(pg_temp.p(4),'{"xp":999999}') on conflict(user_id) do update set payload=excluded.payload;
+update lumen_commands.voyager_control set mode='pilot',pilot_user=pg_temp.p(1),career=false;
+
+do $$
+declare
+ v_now date:=date_trunc('month',now() at time zone 'Europe/Paris')::date; v_one date:=(v_now-interval '1 month')::date; v_two date:=(v_now-interval '2 months')::date;
+ a timestamptz:=v_now::timestamp at time zone 'Europe/Paris'; z timestamptz:=v_one::timestamp at time zone 'Europe/Paris'; b jsonb; d date;
+begin
+ -- The last second of a month and the first of the next, in Paris, whatever the season.
+ perform pg_temp.win(2,'q-a',z-interval '1 second'),pg_temp.win(2,'q-b',z),pg_temp.win(2,'q-c',a-interval '1 second',true,false,true),pg_temp.win(2,'q-d',a);
+ perform pg_temp.win(3,'q-a',z),pg_temp.win(3,'q-a',a,true),pg_temp.win(6,'q-a',z),pg_temp.win(7,'q-a',z),pg_temp.win(8,'q-a',z);
+ perform pg_temp.act(1);
+ b:=pg_temp.board();
+ assert pg_temp.xp(b,'Carriere2')='1:15' and (b->>'participants')::integer=1,'this month: a win already proven counts once: '||b::text;
+ assert (b->>'month')::date=v_now and (b->>'firstMonth')::date=v_two,b::text;
+ assert pg_temp.board(v_now)=b,'the current month by its name is the same page';
+ b:=pg_temp.board(v_one);
+ assert pg_temp.xp(b,'Carriere2')='1:55' and pg_temp.xp(b,'Carriere3')='2:15' and (b->>'participants')::integer=2,b::text;
+ assert (b->>'month')::date=v_one and (b->>'from')::timestamptz=z,b::text;
+ assert pg_temp.board((v_one+14))=b,'any day names its month';
+ assert pg_temp.xp(pg_temp.board(v_two),'Carriere2')='1:15' and (pg_temp.board(v_two)->>'participants')::integer=1;
+ assert jsonb_array_length(pg_temp.board(v_one,1,1)->'rows')=1 and pg_temp.board(v_one,1,1)->>'more'='false' and jsonb_array_length(pg_temp.board(v_one,1,1)->'top')=2,'pages';
+ foreach d in array array[(v_now+interval '1 month')::date,(v_two-1)] loop
+  begin perform pg_temp.board(d); assert false,'outside the months: '||d; exception when invalid_parameter_value then null; end;
+ end loop;
+ begin perform public.lumen_voyager_career(auth.uid(),'career',0,13,v_one); assert false,'a career has no month'; exception when invalid_parameter_value then null; end;
+ -- An older client: four named arguments.
+ b:=public.lumen_voyager_career(p_expected_user_id=>auth.uid(),p_scope=>'career',p_offset=>0,p_limit=>13);
+ assert pg_temp.xp(b,'Carriere2')='1:85' and b->'month'='null' and b->'firstMonth'='null',b::text;
+ perform pg_temp.act(2);
+ begin perform pg_temp.board(v_one); assert false,'not the pilot'; exception when insufficient_privilege then null; end;
+ assert (select count(*) from pg_proc where proname='lumen_voyager_career')=1
+  and has_function_privilege('authenticated','public.lumen_voyager_career(uuid,text,integer,integer,date)','EXECUTE')
+  and not has_function_privilege('anon','public.lumen_voyager_career(uuid,text,integer,integer,date)','EXECUTE');
+end $$;
+rollback;
+\echo 'voyager career months 1598: ok'

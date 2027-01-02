@@ -3477,7 +3477,6 @@ html[data-lumen-still] :is(*,*::before,*::after){animation-duration:.01ms!import
 html[data-nav="preview"] .v2-competition .v2-period{justify-content:space-between;font-size:16px}
 html[data-nav="preview"] .v2-competition .v2-period-label{flex:1;text-align:center}
 html[data-nav="preview"] .v2-competition-heading{justify-content:space-between}
-.v2-week-link{min-height:44px;padding:0 4px;border:0;background:none;color:#8fe3f0;font:inherit;font-weight:800}
 .v2-daily-personal.is-done{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:14px;border-color:#3f9a72;border-radius:16px;background:linear-gradient(150deg,#174a3c,#122c3a)}
 .v2-daily-personal.is-done h3,.v2-daily-personal.is-done button{grid-column:1/-1}
 .v2-daily-personal.is-done strong,.v2-daily-personal.is-done span{color:#f3ce7a;font-weight:900}
@@ -3509,3 +3508,8 @@ html[data-nav="preview"] .voyager-links button:last-child{grid-column:auto}
 /* #1608: the mouse shortcut is only described where there is a mouse. */
 .help-mouse{display:none}
 @media(any-hover:hover) and (any-pointer:fine){.help-mouse{display:block}}
+.voyager-months>.v2-period{justify-content:space-between;margin:4px 0 8px;font-size:17px}
+.voyager-months>.v2-period[hidden]{display:none}
+.voyager-months .v2-period-label{flex:1;text-align:center}
+.voyager-months .v2-period-label::first-letter{text-transform:uppercase}
+.voyager-months .v2-sky-step:disabled{opacity:.4}
