@@ -89,6 +89,8 @@ export function createVoyager({ storage, owner, rpc, now = () => Date.now(), onC
     // One stable code per account: asked at the first share of a visit, then remembered.
     async inviteCode() {
       const id = owner();
+      // No code leaves the pilot: the ordinary invitation is used instead (#1590).
+      if (!open() || mine().data.invites !== true) return null;
       if (invite?.owner !== id) invite = { owner: id, code: await call('lumen_voyager_invite', { p_expected_user_id: id }) };
       return invite.code;
     },

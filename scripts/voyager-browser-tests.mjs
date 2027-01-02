@@ -132,6 +132,23 @@ try {
   await click('#voyagerCard [data-voyager-do=grades]');
   assert.equal(await evaluate("document.getElementById('mobileAuthPopover').hidden&&document.activeElement.id==='voyagerTitle'"), true, 'focus enters');
   assert.match(await textOf('#voyagerModal [aria-current=step]'), /Gardien.*Actuel/);
+  // #1586: only the XP owned is written; each family explains itself, one at a time.
+  const xpSaid = async () => (await textOf('#voyagerModal .voyager-body')).match(/[\d\s]+XP/g).map((s) => s.trim());
+  assert.deepEqual(await xpSaid(), ['130 XP']);
+  const tips = () => evaluate("[...document.querySelectorAll('.voyager-tip:not([hidden])')].map(n=>n.textContent)");
+  assert.deepEqual(await tips(), []);
+  for (const [track, text] of [['scout', 'Réussis tes premières quêtes.'], ['guardian', 'Réussis 3, 5 puis 7 quêtes distinctes.'], ['watcher', 'Termine 1, 3 puis 5 constellations.'],
+    ['astronomer', 'Termine 1, 2 puis 3 aventures.'], ['constellation_master', 'Maîtrise entièrement 1, 3 puis 5 aventures.'], ['sky_master', 'Maîtrise entièrement un chapitre par niveau.']]) {
+    await act('tip:' + track);
+    assert.deepEqual(await tips(), [text]);
+    assert.equal(await evaluate(`(()=>{const b=document.getElementById('voyagerTip-${track}').getBoundingClientRect(),c=document.querySelector('.voyager-card').getBoundingClientRect();return b.top>=c.top&&b.bottom<=c.bottom+1})()`), true, track + ' explanation in view');
+  }
+  await shot('tip-390');
+  await act('tip:sky_master');
+  assert.deepEqual(await tips(), [], 'the same button closes it');
+  await act('tip:watcher');
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  assert.deepEqual([await tips(), await evaluate("document.getElementById('voyagerModal').hidden")], [[], false], 'Escape closes the explanation first');
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   assert.equal(await evaluate("document.getElementById('voyagerModal').hidden&&document.activeElement.id==='mobileAccount'"), true, 'Escape gives the focus back');
 
@@ -154,7 +171,14 @@ try {
   await act('close');
   await menu();
   await click('#voyagerCard [data-voyager-do=titles]');
+  // #1587: the level held and what is counted; the next level only in the detail.
+  const line = (track) => textOf(`[data-voyager-do="title:${track}"]`);
+  assert.equal(await line('duelist'), 'Duelliste IGagne des duels contre de vrais joueurs.2 / 5 duels remportés');
+  assert.equal(await line('star_master'), 'Maître des étoilesÀ débloquerMaîtrise des quêtes distinctes (badge Maîtrise obtenu).2 / 10 quêtes maîtrisées');
+  assert.match(await line('explorer'), /sans exiger la maîtrise\.1 \/ 5 constellations terminées$/);
+  assert.equal(await has('[data-voyager-do="title:ambassador"]'), false, 'invitations wait for the opening to all');
   await act('title:duelist');
+  assert.match(await textOf('#voyagerModal'), /Prochain niveau : Duelliste II/);
   await act('wear:duelist');
   await wait("window.voyage.look.title==='duelist'&&/Retirer/.test(document.querySelector('#voyagerModal').textContent)", 'title worn');
   // Offline: read only, and said.
@@ -202,6 +226,18 @@ try {
   await wait("!document.querySelector('#voyagerCard,#voyagerModal,.voyager-avatar,link[data-voyager]')", 'closed');
   assert.equal(await evaluate("getComputedStyle(document.querySelector('#mobileAccount>svg')).display!=='none'"), true, 'the former icon is back');
   results.push('win');
+
+  // #1586, the owner's case: 25 135 XP, one chapter of two; no other XP figure anywhere.
+  await open();
+  await evaluate(`(()=>{window.voyage.xp=25135;window.voyage.metrics.masteredChapters=1;window.voyage.steps.push(...['watcher-1','watcher-2','watcher-3','astronomer-1','astronomer-2','astronomer-3','constellation_master-1','constellation_master-2','constellation_master-3','sky_master-1'].map(id=>({id,at:null})));
+    document.getElementById('skyReveal').dispatchEvent(new CustomEvent('lumen:celebration-end'))})()`);
+  await wait("/Maître du ciel I/.test(document.querySelector('#voyagerCard')?.textContent)", 'sky master');
+  await menu();
+  await click('#voyagerCard [data-voyager-do=grades]');
+  assert.match(await textOf('.voyager-next'), /^Prochain niveau : Maître du ciel II1 \/ 2 chapitres maîtrisés$/);
+  assert.deepEqual(await xpSaid(), ['25\u202f135 XP']);
+  await shot('sky-390');
+  results.push('owner case');
 
   for (const locale of ['en', 'es', 'de', 'it', 'pt']) {
     await open({ width: 320, height: 568, locale });

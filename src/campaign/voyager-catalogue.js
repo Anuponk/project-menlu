@@ -93,7 +93,9 @@ export function voyagerModel(data) {
     needXp: step.xp,
   });
   const nextStep = GRADE_STEPS[GRADE_STEPS.indexOf(grade) + 1] ?? null;
-  const titles = TITLE_TRACKS.map((id) => {
+  // Invitations wait for the opening to all (#1590); a level already earned stays visible.
+  const invites = data.invites === true;
+  const titles = TITLE_TRACKS.filter((id) => id !== 'ambassador' || invites || earned.has('ambassador-1')).map((id) => {
     const steps = stepsOf(id);
     const current = steps.findLast((s) => earned.has(s.id)) ?? null;
     const next = steps.find((s) => s.level > (current?.level ?? 0)) ?? null;
@@ -111,6 +113,7 @@ export function voyagerModel(data) {
     titles,
     earned,
     look,
+    invites,
     streak: { current: count(data.streak?.current), best: count(metrics.dailyStreak) },
     items: ITEMS.map((entry) => ({ ...entry, unlocked: open(entry) })),
     nextItem: nextItem(grade, earned),

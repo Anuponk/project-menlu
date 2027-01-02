@@ -51,6 +51,10 @@
 .voyager-journey li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:9px 10px;border:1px solid #24384f;border-radius:13px;background:#0f1e33}
 .voyager-journey svg{width:36px;height:36px;color:#8fa6c9}
 .voyager-journey strong{font-size:14px}
+.voyager-body .voyager-tip-open{display:flex;align-items:center;gap:8px;min-height:40px;max-width:100%;padding:0;border:0;background:none;box-shadow:none;text-align:left}
+.voyager-info{display:grid;place-items:center;flex:none;width:18px;height:18px;border:1.5px solid #b9c8e0;border-radius:50%;color:#eafaff;font-size:11px;font-weight:800;line-height:1}
+.voyager-tip-open[aria-expanded=true] .voyager-info{border-color:#68e7ff;background:#17395a}
+.voyager-tip{grid-column:1/-1;margin:0;padding:8px 10px;border:1px solid #68e7ff;border-radius:10px;background:#12324a;color:#eafaff;font-size:13px;line-height:1.4}
 .voyager-journey em{display:inline-block;padding:1px 7px;border-radius:99px;background:var(--lumen-gold,#f2c96b);color:#1c1503;font-size:11px;font-style:normal;font-weight:800}
 .voyager-journey small{display:block;color:#b9c8e0;font-size:12px}
 .voyager-journey [data-state=now]{border-color:var(--lumen-gold,#f2c96b)}
