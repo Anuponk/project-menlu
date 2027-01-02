@@ -96,6 +96,10 @@
     "20270102160000_voyager_default_title_1585.sql": {
       "older_client": "works",
       "why": "Mêmes appels et mêmes réponses ; `look.title` est rempli par défaut. Un client plus ancien renvoie le titre reçu en enregistrant un avatar, ce qui n'est pas un choix. Un client plus récent sans la migration garde l'affichage sans titre par défaut."
+    },
+    "20270102170000_my_sky_places_1617.sql": {
+      "older_client": "works",
+      "why": "Une lecture de plus, qu'un client plus ancien n'appelle pas. Un client plus récent sans la migration ouvre les mêmes classements, sans afficher les places."
     }
   }
 }

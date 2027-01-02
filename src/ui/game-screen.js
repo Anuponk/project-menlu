@@ -3,6 +3,7 @@ import {createV2Competition} from './v2-competition.js';
 import {createCompetitionRanking} from './competition-ranking.js';
 import {mayHaveCompanions,readCompanions} from './companions.js';
 import {createDuelCenter} from './duel-center.js';
+import {createSkyPlaces,createSkyRankings} from './sky-rankings.js';
 import {createPlayerDuels,createVirtualDuels,virtualDuelId,rankingTarget,rememberTarget,takeTarget,duelErrorKey} from '../campaign/player-duels.js';
 import {createPlayerCard} from './player-card.js';
 import {createDailyAttemptStorage} from '../persistence/daily-attempt-storage.js';
@@ -102,7 +103,7 @@ import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,EXPANSION_CONTENT,contentMapModel,h
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
 import {SKY_GUIDE_KEY,readSkyGuide,writeSkyGuide,skyGuideModel,renderSkyGuide} from "./v2-sky-guide.js";
-import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey,chapterOfSky,chapterById} from '../campaign/chapters.js';
+import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey,chapterOfSky,chapterById,modelChapters} from '../campaign/chapters.js';
 import {chapterEnding,celestialEnding} from './chapter-ending.js';
 import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
 import {createChapterCelebration} from './chapter-celebration.js';
@@ -2324,7 +2325,13 @@ const duelCenter=createDuelCenter({document,t,history:()=>challengeHistory,load:
  renderTraining:host=>renderVirtualDuels(host),onChallenge:()=>v2Shell.go.social(),
  onShown:()=>{void markChallengeInboxSeen();const unread=myChallengeRows.filter(r=>Number(r.unread_count)>0);if(unread.length)void Promise.all(unread.map(r=>challengeClient.markRead(r.challenge_id))).then(()=>loadMyChallenges()).catch(()=>{})}});
 const duelCount=()=>historyReads?.owner===(lumenUser?.id||null)&&challengeHistory?challengeHistory.play.length:duelsToPlay.owner===lumenUser?.id?duelsToPlay.count:0;
-const competitionHub=()=>({duels:{count:duelCount,mount:host=>duelCenter.mount(host)},career:()=>voyager?.careerRanking()||false});
+// #1617: the rankings of the player's own sky: the chapters reached, their adventures and constellations.
+const skyRankings=createSkyRankings({document,t,places:createSkyPlaces({rpc:(name,args)=>rankingContext().client.rpc(name,args),owner:()=>{const c=rankingContext();return c.qa||!c.client?null:c.owner},online:()=>navigator.onLine!==false}),
+ chapters:()=>modelChapters(mapCatalogueOverride||playerMapModel()).map(item=>({...item,name:t(item.chapter.titleKey)})),
+ currentPackId:()=>skySelection(mapCatalogueOverride||playerMapModel(),{},currentQuestPosition()).adventure?.id,packName:pack=>adventureDisplayName(pack,t),constellationName:entry=>skyNavigation.displayName(entry),
+ onChapter:(chapter,origin)=>groupRanking?.open({chapterId:chapter.id,chapterName:chapter.name,origin}),
+ onConstellation:(entry,origin)=>groupRanking?.open({constellationId:entry.id,constellationName:skyNavigation.displayName(entry),origin})});
+const competitionHub=()=>({duels:{count:duelCount,mount:host=>duelCenter.mount(host)},career:()=>voyager?.careerRanking()||false,sky:skyRankings});
 // The Défi du jour above Mon ciel: one tap to its grid, or to the day's ranking once played.
 function skyDailyBanner(){
  const today=dailyQuestToday;if(!today?.enabled||socialChallenge)return null;

@@ -49,7 +49,7 @@ export function createV2Competition({
   // #1512: whether this device has already opened a weekly ranking from this screen.
   weekSeen = { read: () => true, write: () => {} },
   // #1598 (preview): « Compétition » in three tabs, or null for the screen as it is.
-  // { duels: { count, mount(host) }, career: () => false | (scope) => ranking }
+  // { duels: { count, mount(host) }, career: () => false | (scope) => ranking, sky: sky-rankings.js }
   hub: readHub = () => null,
 }) {
   const el = (tag, cls, text) => {
@@ -243,10 +243,25 @@ export function createV2Competition({
       getPacks().find((p) => p.accessible)
     );
   }
+  // #1617: « Mon ciel » draws its own pages; the boards stay those of this screen.
+  const skyUi = () => ({
+    sheet,
+    render,
+    trophy: TROPHY,
+    scopes: () => scopeButtons(render),
+    board: (id) => board({ p_kind: 'adventure', p_id: id, p_scope: state.scope }),
+  });
+  const inSky = (hub) =>
+    !!hub.sky && state.tab === 'rankings' && state.ranking === 'sky' && hub.sky.detail();
   function header() {
     const target = headerTarget() || sheet;
     if (state.mode === 'challenges') {
-      if (readHub() && target !== sheet)
+      const hub = readHub();
+      if (hub && inSky(hub))
+        target.replaceChildren(
+          button('v2-competition-back', '\u2039 ' + t('sky.title'), () => hub.sky.back(skyUi())),
+        );
+      else if (hub && target !== sheet)
         target.replaceChildren(el('strong', '', t('nav.competition')));
       return;
     }
@@ -341,18 +356,19 @@ export function createV2Competition({
     render();
     return true;
   }
-  // #1598: « Défi du jour · Duels · Classements », then « Semaine · XP du mois · Carrière ».
+  // #1598: « Défi du jour · Duels · Classements », then « Semaine · Mois · Carrière · Mon ciel » (#1617).
   function tabs(level, label, items, selected, choose) {
     const group = el('div', 'v2-ranking-tabs');
     group.classList.add('is-hub', level);
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', t(label));
-    for (const [key, text, count] of items) {
+    for (const [key, text, count, hint] of items) {
       const tab = button('', t(text), () => {
         if (key !== selected) choose(key);
       });
       tab.dataset.competitionTab = key;
       tab.setAttribute('aria-pressed', String(key === selected));
+      if (hint) tab.append(el('small', '', t(hint)));
       if (count !== undefined) tab.append(el('span', 'v2-tab-count', count ? String(count) : ''));
       group.append(tab);
     }
@@ -370,8 +386,16 @@ export function createV2Competition({
   // Draws the tabs; true when the tab is not one of the two drawn by challenges().
   function hubPage(hub) {
     const career = hub.career();
-    if (!career) state.ranking = 'week';
+    if (!career && state.ranking !== 'sky') state.ranking = 'week';
+    if (!hub.sky && state.ranking === 'sky') state.ranking = 'week';
     state.weekly = state.tab === 'rankings' && state.ranking === 'week';
+    if (inSky(hub)) {
+      const name = el('h2', 'visually-hidden', t('v2.compRankings'));
+      name.id = 'v2CompetitionTitle';
+      sheet.append(name);
+      hub.sky.draw(skyUi());
+      return true;
+    }
     sheet.append(
       tabs(
         'is-pages',
@@ -387,15 +411,20 @@ export function createV2Competition({
     );
     if (state.tab === 'day') return false;
     if (state.tab === 'rankings') {
-      if (career)
+      if (career || hub.sky)
         sheet.append(
           tabs(
             'is-rankings',
             'v2.compRankings',
             [
-              ['week', 'nav.week'],
-              ['month', 'voyager.careerMonth'],
-              ['career', 'nav.career'],
+              ['week', 'nav.week', undefined, 'nav.hintChallenges'],
+              ...(career
+                ? [
+                    ['month', 'nav.month', undefined, 'nav.hintXp'],
+                    ['career', 'nav.career', undefined, 'nav.hintXp'],
+                  ]
+                : []),
+              ...(hub.sky ? [['sky', 'sky.title']] : []),
             ],
             state.ranking,
             (ranking) => {
@@ -415,6 +444,10 @@ export function createV2Competition({
       const host = el('section', 'v2-duels');
       sheet.append(host);
       hub.duels.mount(host);
+      return true;
+    }
+    if (state.ranking === 'sky') {
+      hub.sky.draw(skyUi());
       return true;
     }
     const scope = state.ranking,
@@ -814,6 +847,7 @@ export function createV2Competition({
         tab: state.tab,
         ranking: state.ranking,
       };
+      readHub()?.sky?.reset();
     }
   }
   function render() {
@@ -850,6 +884,7 @@ export function createV2Competition({
       state.weekly = !!week && !day;
       state.tab = tab ?? (state.weekly ? 'rankings' : 'day');
       state.ranking = ranking ?? 'week';
+      readHub()?.sky?.reset();
       if (day) {
         state.day = day;
         state.monday = weekMonday(day);
