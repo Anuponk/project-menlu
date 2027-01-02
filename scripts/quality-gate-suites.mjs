@@ -135,6 +135,7 @@ export const nodeSuites=[
  'cloud-sync-presentation-tests.mjs',
  'cloud-victory-notification-tests.mjs',
  'cloud-outbox-health-tests.mjs',
+ 'device-kind-tests.mjs',
  'native-version-tests.mjs',
  'cloud-pending-navigation-tests.mjs',
 

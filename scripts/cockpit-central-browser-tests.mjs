@@ -23,7 +23,7 @@ const fixture = `(() => {
     days: [0,0,0,0,0,4,0].map((minutes,i)=>({day:'d'+i,minutes})),
     daily: { started: 1, abandoned: 0 },
     commerce: { shop_open: 2, limit_block_new: 1, limit_block_replay: 0, checkout_start: 0 },
-    android: '1.11.1+921' };
+    android: '1.11.1+921', device: {computer:true, mobile:true, computerAt:asOf, mobileAt:asOf, at:asOf, last:'mobile'} };
   const sources = { campaign: '2025-01-01', commerce: '2025-01-01', daily: '2025-01-01', native: '2025-01-01' };
   let revoked = false;
   const respond = (data) => Promise.resolve({ data });
@@ -97,6 +97,9 @@ const fixture = `(() => {
         list:[{id:'00000000-0000-4000-8000-000000000001',name:'Gardien-4821',createdAt:asOf,lastAt:asOf,quests:2,questsWon:1,lastQuest:'base-q002',
           cause:'interrupted',seconds:310,merged:null,signupWaiting:false,d1:null,d7:null}] });
       // #1507: two publications of one campaign, an unknown origin.
+      if (name==='lumen_admin_store_review_1606') return respond({v:1,today:'2027-01-09',since:'2027-01-03',rows:[
+        {place:'android-browser',action:'web_shown',version:'abc',guest:true,d7:4,d30:10,all:10},{place:'android-browser',action:'web_play',version:'abc',guest:true,d7:1,d30:3,all:3},
+        {place:'android-app',action:'native_asked',version:'1.0.20+21',guest:false,d7:2,d30:6,all:6}]});
       if (name==='lumen_admin_acquisition_1507') {
         const body=(key,parent,players,more={})=>({key,parent,players,q1:players-2,q6:4,q7:3,guests:players,converted:2,d1Due:players,d1Returned:3,d7Due:0,d7Returned:0,...more});
         return respond({ from:args.p_from,to:args.p_to,measuredSince:asOf,unmeasured:5,mergedExisting:1,hiddenInternal:2,total:body(null,null,36),
@@ -386,6 +389,18 @@ try {
     await send('Emulation.clearDeviceMetricsOverride');
   }
 
+  // #1606: Business › Avis Google Play.
+  await click('[data-action="business-tab"][data-value="reviews"]');
+  await wait("document.querySelector('#business-detail')?.innerText.includes('Fenêtres affichées')");
+  const reviews = await evaluate("document.querySelector('#business-detail').innerText");
+  assert.match(reviews, /3 \/ 10 · 30 %/);
+  assert.match(reviews, /Google Play ne dit ni/);
+  if (process.env.LUMEN_SHOT) {
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 1900, deviceScaleFactor: 1, mobile: true });
+    writeFileSync(process.env.LUMEN_SHOT + '-reviews.png', Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
+    await send('Emulation.clearDeviceMetricsOverride');
+  }
+
   // Joueurs: the presets read a live window, filtered on activity by default.
   const lastPlayers =
     "window.cockpitCalls.filter(({name})=>name==='lumen_admin_cockpit_players').at(-1)?.args";
@@ -402,6 +417,9 @@ try {
   assert.ok(await evaluate("[...document.querySelector('[data-field=segment]').options].some((o)=>o.value==='temporary'&&o.textContent==='Temporaires')"));
   await choose('segment', 'temporary');
   await wait(lastPlayers + "?.p_plan==='temporary'");
+  await choose('segment', 'computer');
+  await wait(lastPlayers + "?.p_plan==='computer'");
+  await wait("document.querySelector('#results').textContent.includes('Ordinateur')");
   await choose('segment', 'all');
   await wait("document.querySelector('[data-field=segment]').value==='all'");
   assert.ok(await evaluate("document.querySelector('[data-field=active]').checked"));
@@ -434,7 +452,7 @@ try {
   );
   assert.ok(
     await evaluate(
-      "document.querySelector('#drawer').textContent.includes('Sans résolution enregistrée')",
+      "document.querySelector('#drawer').textContent.includes('Sans résolution enregistrée') && document.querySelector('#drawer').textContent.includes('Ordinateur') && document.querySelector('#drawer').textContent.includes('Mobile/tablette')",
     ),
   );
   // #1566: the player's support tools (sessions, dossier, adventures, Play) open in Support.

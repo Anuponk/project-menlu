@@ -53,7 +53,9 @@ create table lumen_commands.quest_run_authority(user_id uuid,quest_id text,proje
 create table lumen_commands.daily_runs(user_id uuid,day date,status text);
 create table lumen_commands.commerce_events(user_id uuid,type text,occurred_at timestamptz,channel text);
 create table public.lumen_sync_health(id integer,user_id uuid,event text,reason text,outcome text,recorded_at timestamptz);
-create table lumen_commands.outbox_health(user_id uuid,oldest_pending_at timestamptz,state text,pending int,failures int);
+create table lumen_commands.acquisition_sources(identity uuid primary key,platform text,arrived_at timestamptz);
+create table lumen_commands.outbox_health(user_id uuid,oldest_pending_at timestamptz,state text,pending int,failures int,
+ client_id uuid,observed_device text,device_observed_at timestamptz,computer_seen_at timestamptz,mobile_seen_at timestamptz);
 create table lumen_commands.activity_mail(owner_id uuid,kind text,source_id text,payload jsonb,observed_at timestamptz);
 create table lumen_ops.critical_incidents(signature text primary key,severity text,episode integer,sample bigint,affected integer,
  opened_at timestamptz,resolved_at timestamptz,acknowledged_at timestamptz,sampled_at timestamptz);

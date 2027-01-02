@@ -57,6 +57,18 @@
       "older_client": "works",
       "why": "Un client plus ancien joue encore l'ancienne grille de la quête 5 : ses victoires sont acceptées et gardent leur temps de révision 1 ; un nouveau départ classé sur cette grille n'est plus classé, sans boucle d'envoi. Il ignore la marque « ancienne grille ». Appliquer avant de publier le client de #1568."
     },
+    "20270101090000_cockpit_devices_1574.sql": {
+      "older_client": "works",
+      "why": "Nouveau RPC facultatif, retour au RPC historique sur PGRST202. Colonnes nullables; les preuves historiques ne sont pas déduites."
+    },
+    "20270102190500_logic_page_measurement_1526.sql": {
+      "older_client": "works",
+      "why": "Deux booléens facultatifs dans le JSON d’attribution existant; anciens clients et lignes historiques non mesurés. Lecture agrégée additive."
+    },
+    "20270101090500_cockpit_device_read_1574.sql": {
+      "older_client": "works",
+      "why": "Lecture administrative additive; anciennes valeurs de filtre, réponses et permissions conservées."
+    },
     "20270101100000_celestial_voyager_1585.sql": {
       "older_client": "works",
       "why": "Tables et fonctions nouvelles, livrées éteintes ; aucune écriture sur les scores, badges, XP ou achats. Un client plus ancien n'appelle rien ; un client plus récent sans la migration n'affiche rien."
@@ -104,6 +116,10 @@
     "20270102180000_career_month_closure_1612.sql": {
       "older_client": "works",
       "why": "Même fonction, mêmes arguments et même réponse : seul le calcul d'un mois terminé change. Un client plus récent sans la migration lit des mois recalculés, comme avant."
+    },
+    "20270102190000_store_review_measure_1606.sql": {
+      "older_client": "works",
+      "why": "Une table et deux fonctions nouvelles. Un client plus ancien n'appelle rien ; un client plus récent sans la migration voit son signal refusé, sans effet pour le joueur, et le cockpit dit que la mesure est absente."
     }
   }
 }

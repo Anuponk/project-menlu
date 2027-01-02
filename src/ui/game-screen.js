@@ -50,6 +50,7 @@ import {dailyErrorMessage,formatDailyDate,formatRemaining,renderDailyBoard,rende
 import {summarizeWeek,weekMonday,weekNavigation} from '../campaign/daily-week.js';
 import {setupDailyRecaps} from './daily-recaps.js';
 import {createStoreReview,storeReviewAskedAt,STORE_REVIEW_KEY} from './store-review.js';
+import {createStoreReviewMeter} from '../analytics/store-review-meter.js';
 import {createNativeUpdate,POLICY_URL} from './native-update.js';
 import {createFriendsShareMemory,createFriendsSharePrompt,friendsShareDue,FRIENDS_SHARE_KEY,FRIENDS_SHARE_SESSION_KEY} from './friends-share.js';
 import {setupDailyMorning} from './daily-morning.js';
@@ -141,6 +142,7 @@ import {rememberVerifiedOfflineOwner,clearVerifiedOfflineOwner,isVerifiedOffline
 import {gridCellsAlongSegment} from './drag-grid-path.js';
 import {replayWalletCommand} from '../persistence/coordinated-command-adapters.js';
 import {gameplayDomainState} from '../persistence/gameplay-sync.js';
+import {observedDeviceKind} from "../persistence/device-kind.js";
 import {createOutboxHealthReporter,LOCAL_STORAGE_LIMIT_BYTES} from "../persistence/outbox-health.js";
 import {buildReportSnapshot} from './report-snapshot.js';
 import {createMyReports} from './my-reports.js';
@@ -470,7 +472,7 @@ function navigationProgress(){return pendingNavigationProfile(lumenProgress,pend
 // quota/storage category only). A local write failure re-sends the last observation.
 let localStorageError=null,lastOutboxObservation=null;
 function outboxDeviceHealth(){const m=measureLocalStorage(localStorage);return {bytes:m.available?m.bytes:undefined,categories:m.categories,families:m.families,error:localStorageError}}
-function reportOutboxHealth(observation){lastOutboxObservation=observation;return outboxHealthReporter.report({...observation,device:outboxDeviceHealth(),nativeVersion:LUMEN_NATIVE_VERSION})}
+function reportOutboxHealth(observation){lastOutboxObservation=observation;return outboxHealthReporter.report({...observation,device:outboxDeviceHealth(),nativeVersion:LUMEN_NATIVE_VERSION,deviceKind:audienceOptedOut()?'off':observedDeviceKind(navigator,!!LUMEN_NATIVE_VERSION)})}
 function noteLocalStorageError(kind){
  if(kind!=='quota'&&kind!=='storage')return;
  localStorageError=kind;
@@ -478,8 +480,11 @@ function noteLocalStorageError(kind){
 }
 window.addEventListener('error',event=>{try{noteLocalStorageError(diagnosticErrorKind(event.error))}catch{}},true);
 window.addEventListener('unhandledrejection',event=>{try{noteLocalStorageError(diagnosticErrorKind(event.reason))}catch{}});
+let outboxDeviceRpcAvailable=true;
 const outboxHealthReporter=createOutboxHealthReporter({storage:localStorage,send:async(client,payload)=>{
- let result=await client.rpc('lumen_record_outbox_health',payload);
+ if(!outboxDeviceRpcAvailable&&'p_device_kind' in payload){const {p_device_kind,...rest}=payload;payload=rest}
+ let result=await client.rpc('p_device_kind' in payload?'lumen_record_outbox_health_device':'lumen_record_outbox_health',payload);
+ if(result.error?.code==='PGRST202'&&'p_device_kind' in payload){outboxDeviceRpcAvailable=false;const {p_device_kind,...rest}=payload;payload=rest;result=await client.rpc('lumen_record_outbox_health',payload)}
  // #1392: a server without the storage-detail overload keeps the observation without it.
  if(result.error?.code==='PGRST202'&&'p_storage_detail' in payload){const {p_storage_detail,...rest}=payload;payload=rest;result=await client.rpc('lumen_record_outbox_health',payload)}
  // #848: a server without the native-version overload keeps the 14-argument observation.
@@ -1840,8 +1845,13 @@ const friendsShare=createFriendsSharePrompt({document,
  onShare:()=>{void trackInviteClick();void lumenShare.invite(document.getElementById('skyRevealNext'),{link:friendsShareUrlFor})},
  onDecline:()=>document.getElementById('skyRevealNext')?.focus?.({preventScroll:true})});
 // #1496: on Android outside the application, « noter » starts with installing it from Play.
-const playRating=createFriendsSharePrompt({document,id:'playRating',onShare:()=>{window.open(PLAY_STORE_URL,'_blank','noopener')},
- onDecline:()=>{if(document.getElementById('skyReveal')?.hidden===false)document.getElementById('skyRevealNext')?.focus?.({preventScroll:true})}});
+// #1606: each step counted once, without any identifier (store-review-meter.js).
+const reviewMeter=createStoreReviewMeter({rpc:(name,args)=>lumenSupabase.rpc(name,args),place:()=>pushContext(window),version:()=>LUMEN_NATIVE_VERSION||appVersion(),
+ allowed:()=>!qaActive&&!!lumenUser&&!audienceOptedOut()});
+const playRating=createFriendsSharePrompt({document,id:'playRating',onShare:()=>{
+  try{window.open(PLAY_STORE_URL,'_blank','noopener')}catch(error){reviewMeter('open_error');throw error}
+  reviewMeter('web_play')},
+ onDecline:()=>{reviewMeter('web_declined');if(document.getElementById('skyReveal')?.hidden===false)document.getElementById('skyRevealNext')?.focus?.({preventScroll:true})}});
 document.getElementById('skyReveal')?.addEventListener('lumen:celebration-end',()=>{
  // #1369: the review request starts here, « Quête suivante » never opens Mon ciel.
  victoryCelebrationOver=true;storeReview?.check();
@@ -8806,7 +8816,8 @@ nativeUpdate=createNativeUpdate({link:document.getElementById('nativeAppUpdate')
  load:async()=>{const reply=await fetch(POLICY_URL,{cache:'no-cache'});if(!reply.ok)throw Error('policy_http');return reply.json()}});
 storeReview=createStoreReview({storage:localStorage,session:sessionStorage,key:qaKey(STORE_REVIEW_KEY),where:reviewPlace,nativeVersion:LUMEN_NATIVE_VERSION,
  safe:()=>!socialChallenge&&!learningReplayActive()&&!friendsShareMemory.shownThisSession()&&!challengeInviteShown&&!playInvitationShown&&(skyFree()||resultFree()),
- openUrl:url=>{window.location.href=url},invite:()=>playRating.show()});
+ openUrl:url=>{try{window.location.href=url}catch(error){reviewMeter('open_error');throw error}reviewMeter('native_asked')},
+ invite:()=>{if(playRating.show())reviewMeter('web_shown')}});
 // Aide: a plain link to the Play listing (Google asks not to open its card from a button)
 // and the choice not to be asked again. Android only.
 {
@@ -8814,7 +8825,8 @@ storeReview=createStoreReview({storage:localStorage,session:sessionStorage,key:q
  const place=pushContext(window);
  if(box&&link&&mute&&['android-app','android-browser'].includes(place)){
   link.href=PLAY_STORE_URL;link.dataset.gameText=place==='android-app'?'playRating.help':'playRating.helpWeb';link.textContent=t(link.dataset.gameText);
-  mute.checked=storeReview.optedOut();mute.onchange=()=>{if(!storeReview.setOptOut(mute.checked))mute.checked=storeReview.optedOut()};
+  mute.checked=storeReview.optedOut();mute.onchange=()=>{if(!storeReview.setOptOut(mute.checked))mute.checked=storeReview.optedOut();else if(mute.checked)reviewMeter('muted')};
+  link.addEventListener('click',()=>reviewMeter('manual'));
   box.hidden=false;
  }
 }

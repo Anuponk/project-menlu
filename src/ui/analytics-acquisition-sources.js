@@ -58,6 +58,8 @@ export function buildAcquisitionModel(data) {
     from: data.from,
     to: data.to,
     total: row(data.total),
+    logicPage: data.logicPage ? {arrivals: int(data.logicPage.arrivals), observed: int(data.logicPage.observed),
+      demoStarted: int(data.logicPage.demoStarted), ctaClicked: int(data.logicPage.ctaClicked), gameStarted: int(data.logicPage.gameStarted)} : null,
     unmeasured: int(data.unmeasured),
     mergedExisting: int(data.mergedExisting),
     hiddenInternal: int(data.hiddenInternal),
@@ -131,6 +133,7 @@ export function renderAcquisitionSources(
           table('content', m.groups.content) +
           ['platform', 'destination', 'opened', 'method', 'domain'].map((dim) => table(dim, m.groups[dim])).join('')
         : note(tr('aqEmpty'))) +
+      (m.logicPage ? note(tr('aqLogicMeasurement', Object.fromEntries(Object.entries(m.logicPage).map(([k,v]) => [k,fmt(v)])))) : '') +
       note(tr('aqAside', { unmeasured: fmt(m.unmeasured), existing: fmt(m.mergedExisting), internal: fmt(m.hiddenInternal) })) +
       note(tr('aqRules', { sample: SMALL_SAMPLE }));
   }

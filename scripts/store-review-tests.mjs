@@ -9,6 +9,8 @@ import {
   REVIEW_BRIDGE_CODE, REVIEW_INTERVAL_MS, REVIEW_SETTLE_MS,
   storeReviewAskedAt,
 } from '../src/ui/store-review.js';
+import { createStoreReviewMeter, REVIEW_ACTIONS } from '../src/analytics/store-review-meter.js';
+import { storeReviewView } from '../src/admin/store-review.js';
 
 const memory = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), map: m }; };
 function harness({ where = 'android-app', native = '1.0.11+' + REVIEW_BRIDGE_CODE, storage = memory(), session = memory(), clock = { t: Date.UTC(2026, 11, 21) } } = {}) {
@@ -167,7 +169,51 @@ test('#1369 game wiring: asked from the result screen, « Quête suivante » nev
   assert.match(source, /'lumen:celebration-end',\(\)=>\{[^}]*victoryCelebrationOver=true;storeReview\?\.check\(\);/s);
   const free = source.slice(source.indexOf('const resultFree='), source.indexOf('storeReview=createStoreReview('));
   for (const guard of ['victoryCelebrationOver', '!host.hidden', '!host.dataset.sync', 'mastery-prelude-playing', 'invitePacing.due()']) assert.ok(free.includes(guard), guard);
-  const wiring = source.slice(source.indexOf('storeReview=createStoreReview('), source.indexOf('invite:()=>playRating.show()'));
+  const wiring = source.slice(source.indexOf('storeReview=createStoreReview('), source.indexOf('invite:()=>{if(playRating.show())'));
   for (const guard of ['!socialChallenge', '!friendsShareMemory.shownThisSession()', '!challengeInviteShown', '!playInvitationShown', 'skyFree()||resultFree()']) assert.ok(wiring.includes(guard), guard);
   assert.match(source, /qaActive&&place==='android-app'\?null:place/, 'QA never opens the native card');
+});
+
+test('#1606 each step is counted once, on Android only, without any identifier', async () => {
+  const calls = [];
+  let where = 'android-browser', open = true;
+  const measure = createStoreReviewMeter({ rpc: async (name, args) => { calls.push([name, args]); throw Error('offline'); }, place: () => where, version: () => 'abc', allowed: () => open });
+  assert.equal(measure('web_shown'), true);
+  assert.deepEqual(calls, [['lumen_store_review_signal', { p_action: 'web_shown', p_place: 'android-browser', p_version: 'abc' }]]);
+  await new Promise((done) => setImmediate(done));
+  assert.equal(calls.length, 1, 'a failure is neither thrown nor sent again');
+  assert.equal(measure('review_published'), false);
+  open = false; assert.equal(measure('web_play'), false, 'QA, no session or opposition');
+  open = true;
+  for (where of ['ios-app', 'ios-browser', 'desktop']) assert.equal(measure('manual'), false, where);
+  assert.equal(calls.length, 1);
+  where = 'android-app';
+  assert.equal(createStoreReviewMeter({ rpc: () => { throw Error('no client'); }, place: () => where, version: () => null })('native_asked'), false);
+  const sql = fs.readFileSync(new URL('../supabase/migrations/20270102190000_store_review_measure_1606.sql', import.meta.url), 'utf8');
+  for (const action of REVIEW_ACTIONS) assert.ok(sql.split("'" + action + "'").length > 2, action + ' is known by the server');
+});
+
+test('#1606 game wiring: displayed means displayed, refusal is a choice, QA and objections are silent', () => {
+  const source = gameScreenSource();
+  assert.match(source, /allowed:\(\)=>!qaActive&&!!lumenUser&&!audienceOptedOut\(\)/);
+  assert.match(source, /if\(playRating\.show\(\)\)reviewMeter\('web_shown'\)/);
+  assert.match(source, /reviewMeter\('web_play'\)\},\s*onDecline:\(\)=>\{reviewMeter\('web_declined'\)/);
+  assert.match(source, /else if\(mute\.checked\)reviewMeter\('muted'\)/);
+});
+
+test('#1606 the cockpit shows counts with their denominators and never a published review', () => {
+  const line = (place, action, guest, d7, d30, all, version = 'v1') => ({ place, action, guest, version, d7, d30, all });
+  const html = storeReviewView({ v: 1, since: '2027-01-03', rows: [
+    line('android-browser', 'web_shown', false, 0, 8, 10), line('android-browser', 'web_shown', true, 0, 2, 2),
+    line('android-browser', 'web_play', false, 0, 3, 3), line('android-browser', 'web_declined', true, 0, 2, 2),
+    line('android-app', 'native_asked', true, 1, 4, 4, '1.0.20+21'),
+  ] });
+  const plain = html.replace(/<[^>]+>/g, ' ').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ');
+  assert.match(plain, /Vers Google Play — 3 \/ 10 · 30 % 3 \/ 12 · 25 %/, 'no rate without a window shown');
+  assert.match(plain, /Sans réponse 0 5 7/);
+  assert.match(plain, /Demandes déclenchées 1 4 4/);
+  assert.match(plain, /1\.0\.20\+21 4 4/);
+  assert.match(plain, /ne dit ni si sa carte s’est affichée, ni si un avis a été écrit/);
+  assert.match(storeReviewView({ v: 1, since: null, rows: [] }), /Aucune action mesurée/);
+  assert.match(storeReviewView({ failed: true }), /illisible/);
 });

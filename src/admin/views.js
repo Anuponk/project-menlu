@@ -179,12 +179,24 @@ export function visiblePlayerName(p) {
 // keeps registered accounts only, whatever a restored preference says.
 export function playerPlan(view, segment) {
   if (view === 'premium') return ['free', 'premium', 'grant'].includes(segment) ? segment : 'all';
-  if (['free', 'premium', 'temporary'].includes(segment)) return segment;
+  if (['free', 'premium', 'temporary', 'computer'].includes(segment)) return segment;
   return 'everyone';
 }
 // #1378: a temporary account (guest with an anonymous session) has no plan of its own.
 export function planLabel(p) {
   return p.temporary ? 'Temporaire' : p.premium?.active ? 'Premium' : 'Gratuit';
+}
+export function playerDeviceLabel(info) {
+  if (!info?.at) {
+    const origin = {desktop: 'desktop (catégorie historique non probante)', android_app: 'application Android',
+      android_web: 'Web Android', iphone: 'iPhone/iPad'}[info?.firstArrival?.platform];
+    return 'Non observé' + (origin ? ' · première arrivée : ' + origin + ' · ' + stamp(info.firstArrival.at) : '');
+  }
+  const labels = {computer: 'Ordinateur', mobile: 'Mobile/tablette', unknown: 'Inconnu'};
+  const known = [info.computerAt && ('Ordinateur · ' + stamp(info.computerAt) + (info.computer ? '' : ' (ancien)')),
+    info.mobileAt && ('Mobile/tablette · ' + stamp(info.mobileAt) + (info.mobile ? '' : ' (ancien)'))].filter(Boolean).join(' + ');
+  return (known || labels[info.last] || 'Inconnu') + ' · dernière observation : ' +
+    (labels[info.last] || 'Inconnu') + ' · ' + stamp(info.at) + (info.stale ? ' (ancienne)' : '');
 }
 export function playerRows(data, premium) {
   if (premium)
@@ -234,6 +246,7 @@ export function playerRows(data, premium) {
         shop(c.limit_block_replay),
         shop(c.checkout_start),
         measured.native ? (p.android ?? 'Non observée') : null,
+        playerDeviceLabel(p.device),
       ],
     };
   });
@@ -272,6 +285,7 @@ export const playerHeaders = [
   'Blocages rejeux',
   'Checkouts',
   'Version Android observée',
+  'Appareils observés',
 ];
 // A source that did not exist yet at the end of the window is « not measured » (—),
 // never zero. The list only reads the sources of its columns.
@@ -338,6 +352,7 @@ export function playerDetail(data, response = {}) {
       'Version Android observée',
       measured.native ? (data.android ?? 'Non observée') : 'Non mesuré',
     ) +
+    pair('Appareils observés (30 j)', playerDeviceLabel(data.device)) +
     '</dl><h3>Minutes de résolution · J−6 à J0</h3>' +
     barRows(
       recentDays(data.days ?? d.days).map((v, i) => ({

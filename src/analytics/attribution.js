@@ -299,7 +299,7 @@ export function captureFirstTouch({
         const { at, platform, entry: first } = known.touch;
         return writeRecord(storage, {
           v: 1,
-          touch: { ...play, confidence: CONFIDENCE.play_referrer, at, platform, entry: first, destination: 'google_play' },
+          touch: { ...known.touch, ...play, confidence: CONFIDENCE.play_referrer, at, platform, entry: first, destination: 'google_play' },
           sent: false,
         });
       }
@@ -339,6 +339,23 @@ export function captureFirstTouch({
   } catch {
     return null;
   }
+}
+
+// #1526: only the existing unsent first-touch record. No new identity, network call,
+ // event stream or game command. An absent pair is not a measured zero.
+export function markLogicInteraction(win, kind = 'shown') {
+  try {
+    const storage = win.localStorage;
+    if (win.navigator?.webdriver === true || audienceOptedOut({ storage, navigator: win.navigator })) return;
+    if (!['shown', 'started', 'cta'].includes(kind)) return;
+    const record = captureFirstTouch({ win, entry: 'logic_page', storage });
+    if (record?.sent || record?.touch?.entry !== 'logic_page') return;
+    const touch = record.touch;
+    const started = touch.logic_demo_started === true || kind === 'started';
+    const clicked = touch.logic_cta_clicked === true || kind === 'cta';
+    if (touch.logic_demo_started === started && touch.logic_cta_clicked === clicked) return;
+    writeRecord(storage, { ...record, touch: { ...touch, logic_demo_started: started, logic_cta_clicked: clicked } });
+  } catch {}
 }
 
 // The campaign carried to the store: this link's own tags, else the first arrival.

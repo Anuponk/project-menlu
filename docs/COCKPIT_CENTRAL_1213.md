@@ -325,3 +325,22 @@ révision Web qui envoie les croisements et lit les favoris serveur. La fixture
 canonical-ledger, après celle de #1216.
 
 Travaux rattachés à #1213, #1209, #1214–#1217 et #1252.
+
+### #1574 — Appareils observés (activation SQL à valider)
+Les anciennes catégories techniques « desktop » et les origines #1507 ne prouvent pas
+l'appareil actuel. Aucun historique n'est reconstruit. Le nouveau RPC facultatif réutilise
+l'observation de sauvegarde existante, son compte et son identifiant de client : pas de
+requête périodique nouvelle, aucune empreinte, UA ou dimension transmise. Catégories :
+ordinateur (preuve prudente), mobile/tablette (Android/iOS ou iPad en mode bureau),
+inconnu (notamment écran tactile ambigu). En cas d'opposition ou GPC, aucune catégorie
+n'est envoyée et la valeur « off » efface les preuves sur ce client lors de la prochaine
+observation. Les autres appareils ne sont pas modifiés. Les clients anciens restent
+compatibles, et le nouveau client revient à l'ancien RPC en l'absence de migration.
+Les deux dernières dates par catégorie et la dernière observation sont distinctes de
+la dernière tentative de jeu. Le filtre Ordinateur est limité aux 30 derniers jours,
+avant pagination ; une observation ancienne encore conservée est affichée comme telle.
+Si seule la plateforme de première arrivée #1507 est disponible, elle est affichée séparément (desktop historique non probant), jamais comme appareil actuel.
+La rétention et l'effacement de outbox_health restent inchangés ; aucune décision
+ni action sur un compte ne doit être déduite d'une catégorie absente. La lecture
+reste réservée à analytics_cockpit. Activation de la migration et vérification de
+l'information de confidentialité à faire avec le propriétaire avant collecte réelle.

@@ -288,6 +288,7 @@ export default Object.freeze({
   'admin.activity.aq_total': "Ensemble",
   'admin.activity.aqAll': "Toutes",
   'admin.activity.aqTotal': "Nouveaux joueurs",
+  'admin.activity.aqLogicMeasurement': "Pages de logique : {arrivals} premières arrivées attribuées, dont {observed} avec mesure de la démo ; {demoStarted} débuts de démo et {ctaClicked} clics vers le jeu. {gameStarted} débuts réels de Q1. Uniquement les parcours arrivés au jeu avec la même attribution : ni visites totales, ni installations.",
   'admin.activity.aqPlayers': "Joueurs uniques",
   'admin.activity.aqQ1': "Q1 terminée",
   'admin.activity.aqQ6': "Q6 terminée",

@@ -2,6 +2,7 @@
 import { createGameEngine } from '../game/engine.js';
 import { createGestureClickSuppression } from '../ui/gesture-click-suppression.js';
 import { createLongPressGuardian } from '../ui/long-press-guardian.js';
+import { markLogicInteraction } from '../analytics/attribution.js';
 import messages from '../ui/locales/fr/logic-landing.js';
 
 // Each page loads its own language, never the full application catalogue (#1526).
@@ -28,6 +29,20 @@ export function landingDesktop(navigator = {}) {
 
 export function mountFirstQuest(doc, win, texts = {}) {
   const t = translator(texts);
+  markLogicInteraction(win);
+  let firstMove = false;
+  const markStart = () => { if (!firstMove) { firstMove = true; markLogicInteraction(win, 'started'); } };
+  doc.addEventListener('click', event => {
+    const link = event.target?.closest?.('a[href]');
+    if (!link) return;
+    try {
+      const target = new URL(link.href, win.location.href);
+      if ((target.origin === win.location.origin && target.pathname === '/') ||
+          (target.origin === 'https://play.google.com' && target.pathname === '/store/apps/details' && target.searchParams.get('id') === 'com.nopuna.lumen')) {
+        markLogicInteraction(win, 'cta');
+      }
+    } catch {}
+  }, true);
   const channel = landingChannel(win.navigator);
   for (const link of doc.querySelectorAll('[data-lumen-platform]')) link.hidden = link.dataset.lumenPlatform !== channel;
   for (const node of doc.querySelectorAll('[data-lumen-desktop]')) node.hidden = !landingDesktop(win.navigator);
@@ -81,6 +96,7 @@ export function mountFirstQuest(doc, win, texts = {}) {
     }
     history.push(copy());
     state[r][c] = next;
+    markStart();
     hintCell = null;
     status.textContent = '';
     render();
@@ -115,7 +131,10 @@ export function mountFirstQuest(doc, win, texts = {}) {
   });
   const paintDrag = cell => {
     const [r,c] = at(cell);
-    if (state[r][c] !== 2) state[r][c] = drag.value;
+    if (state[r][c] !== 2 && state[r][c] !== drag.value) {
+      state[r][c] = drag.value;
+      markStart();
+    }
   };
   win.addEventListener('pointermove', event => {
     long.move(event);
