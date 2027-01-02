@@ -92,6 +92,10 @@
     "20270102150000_voyager_career_months_1598.sql": {
       "older_client": "works",
       "why": "Un paramètre facultatif de plus et deux champs de plus dans la réponse. Un client plus ancien garde ses quatre arguments nommés et ignore les champs ; un client plus récent sans la migration ne reçoit pas `firstMonth` et n'affiche aucune flèche."
+    },
+    "20270102160000_voyager_default_title_1585.sql": {
+      "older_client": "works",
+      "why": "Mêmes appels et mêmes réponses ; `look.title` est rempli par défaut. Un client plus ancien renvoie le titre reçu en enregistrant un avatar, ce qui n'est pas un choix. Un client plus récent sans la migration garde l'affichage sans titre par défaut."
     }
   }
 }

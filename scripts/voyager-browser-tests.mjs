@@ -24,12 +24,12 @@ const voyage = {
   steps: ['scout-1', 'scout-2', 'scout-3', 'guardian-1', 'guardian-2', 'first_light-1', 'podium-1', 'duelist-1', 'challenger-1', 'daily_watch-1', 'explorer-1'].map((id) => ({ id, at })),
   career: true, fresh: [], look: { guardian: 'fox', frame: 'celestial', halo: 'none', title: null },
 };
-const fixture = (locale, mode, keep) => `
+const fixture = (locale, mode, keep, look) => `
   if(!${keep})localStorage.clear();localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
   localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(profile))});localStorage.setItem('lumenCloudOwnerId','${OWNER}');
   for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
   Object.defineProperty(navigator,'webdriver',{get:()=>false});
-  window.voyage=${JSON.stringify(voyage)};window.voyageMode=${JSON.stringify(mode)};window.calls=[];
+  window.voyage=${JSON.stringify(look ? { ...voyage, look } : voyage)};window.voyageMode=${JSON.stringify(mode)};window.calls=[];
   const closed={v:1,active:false};
   const client=()=>({auth:{getSession:async()=>({data:{session:{user:{id:'${OWNER}'}}}}),getUser:async()=>({data:{user:{id:'${OWNER}'}}}),
     signInAnonymously:async()=>({data:{},error:{message:'off'}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
@@ -62,9 +62,9 @@ async function wait(expression, what = expression) {
   }
   throw Error('Timed out: ' + what + ' ' + JSON.stringify(errors));
 }
-async function open({ width = 390, height = 844, locale = 'fr', mode = 'pilot', keep = false } = {}) {
+async function open({ width = 390, height = 844, locale = 'fr', mode = 'pilot', keep = false, look = null } = {}) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, mobile: width < 700, deviceScaleFactor: 1 });
-  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: fixture(locale, mode, keep) });
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: fixture(locale, mode, keep, look) });
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   await wait("window.calls.some(c=>c.name==='lumen_voyager')", 'eligibility asked');
@@ -201,9 +201,9 @@ try {
   assert.match(await line('explorer'), /sans exiger la maîtrise\.1 \/ 5 constellations terminées$/);
   assert.equal(await has('[data-voyager-do="title:ambassador"]'), false, 'invitations wait for the opening to all');
   await act('title:duelist');
-  assert.match(await textOf('#voyagerModal'), /Prochain niveau : Duelliste II/);
+  assert.match(await textOf('#voyagerModal'), /Prochain niveau : Duelliste II.*Afficher sous mon pseudo.*Visible sous ton pseudo.*XP du mois et Carrière/s);
   await act('wear:duelist');
-  await wait("window.voyage.look.title==='duelist'&&/Retirer/.test(document.querySelector('#voyagerModal').textContent)", 'title worn');
+  await wait("window.voyage.look.title==='duelist'&&/Ne plus afficher/.test(document.querySelector('#voyagerModal').textContent)", 'title worn');
   await act('close');
 
   // Leaving with a choice not saved asks first, whatever the way out.
@@ -326,6 +326,35 @@ try {
   await wait("!document.querySelector('#voyagerCard,#voyagerModal,.voyager-avatar,link[data-voyager]')", 'closed');
   assert.equal(await evaluate("getComputedStyle(document.querySelector('#mobileAccount>svg')).display!=='none'"), true, 'the former icon is back');
   results.push('win');
+
+  // Past wins put on a frame and a halo by themselves: said once above Mon ciel, with the way to change it.
+  const openDressed = async (options = {}) => {
+    await open({ ...options, look: { guardian: 'glow', frame: 'celestial', halo: 'glow_snow', title: null } });
+    await click('#v2Nav [data-v2-tab="sky"]');
+  };
+  for (const [width, height, locale] of [[390, 844, 'fr'], [320, 568, 'fr'], [320, 568, 'de'], [320, 568, 'es']]) {
+    await openDressed({ width, height, locale });
+    await wait("!!document.querySelector('.v2-sky-look')", 'dressed ' + width);
+    await shot('dressed-' + locale + '-' + width);
+    assert.equal(await evaluate("(()=>{const r=document.querySelector('.v2-sky-look');return document.documentElement.scrollWidth<=innerWidth&&[...r.querySelectorAll('*')].every(n=>n.getBoundingClientRect().right<=innerWidth+1&&n.scrollWidth<=n.clientWidth+1)})()"), true, 'fits ' + locale + width);
+    if (locale === 'fr') assert.equal(await textOf('.v2-sky-look'), 'Avatar équipé automatiquementDébloqué : Cadre céleste, Lueur des neigesChanger ›✕');
+  }
+  await openDressed();
+  await wait("!!document.querySelector('.v2-sky-look')", 'dressed');
+  await click('.v2-sky-look-open');
+  await wait("!document.getElementById('voyagerModal').hidden&&!!document.querySelector('.voyager-items')", 'the avatar screen');
+  await act('close');
+  await wait("!document.querySelector('.v2-sky-look')", 'said once');
+  // The kept answer is made old, so that the page asks the server again.
+  await evaluate("(()=>{const k=JSON.parse(localStorage.getItem('lumenVoyagerV1'));k.at=0;localStorage.setItem('lumenVoyagerV1',JSON.stringify(k))})()");
+  await openDressed({ keep: true });
+  await sleep(600);
+  assert.equal(await has('.v2-sky-look'), false, 'not again after a reload');
+  await openDressed();
+  await wait("!!document.querySelector('.v2-sky-look')", 'dressed');
+  await click('.v2-sky-look-close');
+  await wait("!document.querySelector('.v2-sky-look')", 'closed with the cross');
+  results.push('dressed');
 
   // #1586, the owner's case: 25 135 XP, one chapter of two; no other XP figure anywhere.
   await open();

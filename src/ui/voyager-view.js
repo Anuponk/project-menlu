@@ -25,7 +25,7 @@ export function voyagerStyles(document) {
   return ready;
 }
 
-export function createVoyagerView({ document: doc, t, locale, voyager, nickname, online, hold, onInvite, onCareer = () => {} }) {
+export function createVoyagerView({ document: doc, t, locale, voyager, nickname, online, hold, onInvite, onCareer = () => {}, onAvatar = () => {} }) {
   const win = doc.defaultView;
   const $ = (id) => doc.getElementById(id);
   const word = (group, id, values) => t('voyager.' + group + '.' + id, values);
@@ -164,7 +164,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
           }).join('') +
           '</ol>' +
           (track === 'ambassador' && model.invites ? button('invite', esc(t('voyager.invite')), { cls: 'voyager-primary' }) : '') +
-          (current ? button('wear:' + track, esc(t(worn ? 'voyager.removeTitle' : 'voyager.equipTitle')), { cls: 'voyager-primary', attrs: locked() }) : ''),
+          (current ? button('wear:' + track, esc(t(worn ? 'voyager.removeTitle' : 'voyager.equipTitle')), { cls: 'voyager-primary', attrs: locked() }) + '<p class="voyager-note">' + esc(t('voyager.titleWhere')) + '</p>' : ''),
       };
     },
     avatar(model) {
@@ -372,6 +372,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       }
     }
     view = { name: next, track };
+    if (next === 'avatar') onAvatar();
     draft = tipped = null;
     status = '';
     root.hidden = false;
