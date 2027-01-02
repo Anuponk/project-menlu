@@ -55,13 +55,15 @@ async function open({send,evaluate},url,signedIn,width){
  await acknowledgeLearningMilestones(evaluate);
 }
 
+// #1598: « Amis » is a tab of the bar.
+const FRIENDS_TAB=`document.querySelector('#v2Nav [data-v2-tab="social"]').click()`;
 export async function verifyFriends({send,evaluate},url){
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
  const results=[];
  // Guest: friendly explanation, nothing sent, link challenges untouched.
  await open({send,evaluate},url,false,390);
- await evaluate(`document.getElementById('openFriends').click()`);
- await until(evaluate,`!document.getElementById('friendsModal').hidden`,'guest hub');
+ await evaluate(FRIENDS_TAB);
+ await until(evaluate,`!document.getElementById('socialHub').hidden`,'guest hub');
  assert.equal(await evaluate(`!document.getElementById('friendsAccountRequired').hidden&&document.getElementById('friendsBody').hidden`),true,'Guests see why friends need an account');
  assert.match(await evaluate(`document.getElementById('friendsAccountRequired').textContent`),/défis par lien restent ouverts/);
  assert.equal((await evaluate('window.__friendCalls')).length,0,'No friend request for guests');
@@ -69,10 +71,8 @@ export async function verifyFriends({send,evaluate},url){
 
  for(const width of [390,1440]){
   await open({send,evaluate},url,true,width);
-  await until(evaluate,`!!document.getElementById('openFriends')`,'hub entry');
-  await evaluate(`document.getElementById('openFriends').click()`);
-  await until(evaluate,`!document.getElementById('friendsModal').hidden&&!document.getElementById('friendsBody').hidden&&document.querySelectorAll('#friendsList .friend-row').length===1`,'signed-in hub '+width);
-  assert.match(await evaluate(`document.getElementById('friendChallengesReceived').textContent`),/Défi contre Ana35.*Quête \d+.*À toi de jouer.*La référence de Ana35 vient d’un rejeu qualifiant.*Relever le défi/s,'Received challenge with provenance and status');
+  await evaluate(FRIENDS_TAB);
+  await until(evaluate,`!document.getElementById('socialHub').hidden&&!document.getElementById('friendsBody').hidden&&document.querySelectorAll('#friendsList .friend-row').length===1`,'signed-in hub '+width);
   assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true,'No horizontal scroll at '+width);
   // #972: partial search. Below 3 letters/digits nothing is sent.
   const finds=async()=>(await evaluate('window.__friendCalls')).filter(c=>c.name==='lumen_friend_find').length;
@@ -95,12 +95,12 @@ export async function verifyFriends({send,evaluate},url){
   assert.match(await evaluate(`document.getElementById('friendsList').textContent`),/Bruno35Demande envoyéeAnnuler/);
   // Accept the incoming request.
   await evaluate(`document.querySelector('#friendsList [data-nickname="Ana35"] [data-friend-action="accept"]').click()`);
-  await until(evaluate,`/Ana35AmiRetirer/.test(document.getElementById('friendsList').textContent)`,'accepted friend');
+  await until(evaluate,`/Ana35.*Défier.*Retirer/.test(document.getElementById('friendsList').textContent)`,'accepted friend');
   const calls=await evaluate('window.__friendCalls');
   assert(calls.some(c=>c.name==='lumen_friend_respond'&&c.args.p_nickname==='Ana35'&&c.args.p_accept===true),'Accept sends the nickname only');
   assert(!JSON.stringify(calls).includes('@'),'No email anywhere in friend calls');
   // Send one of my existing challenges to a friend from "Mes défis".
-  await evaluate(`document.getElementById('friendsOpenMyChallenges').click()`);
+  await evaluate(`document.getElementById('openMyChallenges').click()`);
   await until(evaluate,`!!document.querySelector('#myChallengesList [data-send-friend]')`,'send-to-friend action');
   await evaluate(`document.querySelector('#myChallengesList [data-send-friend]').click()`);
   await until(evaluate,`!!document.querySelector('#friendPickerList [data-pick-friend="Ana35"]')`,'friend picker');
@@ -111,9 +111,12 @@ export async function verifyFriends({send,evaluate},url){
   assert.deepEqual(sent.args,{p_challenge_id:'00000000-0000-4000-8000-000000035202',p_nickname:'Ana35'});
   await evaluate(`document.getElementById('friendPickerClose').click();document.getElementById('myChallengesModal').hidden=true`);
   // Playing a received challenge opens its existing one-shot link.
-  await evaluate(`document.getElementById('openFriends').click()`);
-  await until(evaluate,`!!document.querySelector('#friendChallengesReceived [data-challenge-action]')`,'received again');
-  await evaluate(`document.querySelector('#friendChallengesReceived [data-challenge-action]').click()`);
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
+  await until(evaluate,`!!document.querySelector('[data-competition-tab="duels"]')`,'Compétition');
+  await evaluate(`document.querySelector('[data-competition-tab="duels"]').click()`);
+  await until(evaluate,`!!document.querySelector('.v2-duels-list [data-history-play]')`,'received duel');
+  assert.match(await evaluate(`document.querySelector('.v2-duels-list').textContent`),/Ana35.*Quête \d+.*Relever le défi/s,'received challenge, its sender and its quest');
+  await evaluate(`document.querySelector('.v2-duels-list [data-history-play]').click()`);
   await until(evaluate,`new URL(location.href).searchParams.get('challenge')==='00000000-0000-4000-8000-000000035201'`,'challenge link opened');
   results.push({kind:'signed-in',width,actions:['search','request','accept','send','play']});
  }

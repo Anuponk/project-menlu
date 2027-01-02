@@ -143,7 +143,7 @@ test('the checked CI browser inventory retains all prior suites and Play review'
   "lumen-dialog-browser-tests.mjs",
   "menu-pause-browser-tests.mjs",
   "my-space-browser-tests.mjs",
-  "nav-preview-browser-tests.mjs",
+  "navigation-browser-tests.mjs",
   "no-error-badge-browser-tests.mjs",
   "official-time-browser-tests.mjs",
   "offline-hint-network-browser-tests.mjs",

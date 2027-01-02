@@ -35,10 +35,13 @@ const extra = `
     if(name==='lumen_player_act'){(window.__acts??=[]).push(args);return {data:{ref:'ref-1',nickname:'Lyra',friend:'friends',duel:'open',blocked:false,result:'sent'}}}
     if(name==='lumen_virtual_duel')return {data:[]};
 `;
-const source = (locale, admin, on) =>
+const source = (locale, admin, guest = false) =>
   `Object.defineProperty(navigator,'webdriver',{get:()=>false});window.__admin=${admin};localStorage.removeItem('__competitionSeeded');` +
   competitionFixture(locale).replace("rpc:async(name,args)=>{", 'rpc:async(name,args)=>{' + extra) +
-  `;if(${on})localStorage.setItem('lumenNavPreviewV1','${OWNER}');`;
+  // A guest: no session, nothing kept of an account.
+  (guest
+    ? `;localStorage.removeItem('lumenCloudOwnerId');{const make=window.supabase.createClient;window.supabase.createClient=(...a)=>{const c=make(...a);c.auth.getSession=async()=>({data:{session:null}});c.auth.getUser=async()=>({data:{user:null}});return c}}`
+    : '');
 async function wait(expression, what = expression) {
   for (let i = 0; i < 160; i++) {
     if (await evaluate(expression).catch(() => false)) return;
@@ -49,16 +52,18 @@ async function wait(expression, what = expression) {
 const click = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
 const text = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent??''`);
 const has = (selector) => evaluate(`!!document.querySelector(${JSON.stringify(selector)})`);
-async function open({ width = 390, height = 844, locale = 'fr', admin = true, on = true, keep = '' } = {}) {
+async function open({ width = 390, height = 844, locale = 'fr', admin = true, guest = false, keep = '' } = {}) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 700 });
-  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: source(locale, admin, on) + keep });
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: source(locale, admin, guest) + keep });
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
-  // Opening Mon espace asks for the voyage at once.
   await wait("!!document.querySelector('#v2Nav')&&!document.getElementById('administrationEntry').hidden===" + admin, 'rights read');
-  await click('#mobileAccount');
-  await wait("!!document.querySelector('#voyagerCard .voyager-avatar')", 'page ready');
-  await click('#mobileAccount');
+  if (!guest) {
+    // Opening Mon espace asks for the voyage at once.
+    await click('#mobileAccount');
+    await wait("!!document.querySelector('#voyagerCard .voyager-avatar')", 'page ready');
+    await click('#mobileAccount');
+  }
   await acknowledgeLearningMilestones(evaluate).catch(() => {});
 }
 async function shot(name) {
@@ -84,32 +89,29 @@ try {
   await send('Network.enable');
   await send('Network.setBlockedURLs', { urls: ['*supabase*'] });
 
-  // Another account with the switch left on, then the administrator without it: today's screens.
-  for (const options of [{ admin: false }, { on: false }]) {
-    await open(options);
-    await sleep(300);
-    assert.deepEqual(await labels(), ['Jouer', 'Mon ciel', 'Défis', 'Social']);
-    assert.equal(await evaluate("document.documentElement.dataset.nav??''"), '');
-    await nav('sky');
-    assert.equal(await has('.v2-sky-daily'), false);
-    await nav('rankings');
-    await wait("!!document.querySelector('#v2Competition .v2-dates')");
-    assert.equal(await has('[data-competition-tab]'), false);
-    assert.equal(await has('#v2HeaderContext .v2-period'), true);
-    await nav('social');
-    assert.equal(await evaluate("document.querySelector('#friendsModal').contains(document.getElementById('friendsBody'))"), true);
-    assert.equal(await evaluate("document.getElementById('adminPreviewTools').hidden"), !(options.admin ?? true));
-  }
-  results.push('closed');
-
-  // The switch of the Administration menu, both ways, without reloading.
-  await click('#adminPreviewNavigation');
+  // Every account has it, without any right or switch.
+  await open({ admin: false });
   assert.deepEqual(await labels(), ['Jouer', 'Mon ciel', 'Compétition', 'Amis']);
-  assert.equal(await evaluate("document.getElementById('adminPreviewNavigation').getAttribute('aria-pressed')"), 'true');
-  await click('#adminPreviewNavigation');
-  assert.deepEqual(await labels(), ['Jouer', 'Mon ciel', 'Défis', 'Social']);
-  assert.equal(await evaluate("document.querySelector('#friendsModal').contains(document.getElementById('friendsBody'))"), true, 'the list goes back');
-  results.push('switch');
+  assert.equal(await evaluate("document.querySelectorAll('#v2Nav .v2-nav-icon svg').length"), 2);
+  assert.equal(await has('#adminPreviewNavigation'), false);
+  results.push('everyone');
+
+  // A guest: the account invitation, from the tab and from the banner; never an error.
+  await open({ admin: false, guest: true });
+  assert.deepEqual(await labels(), ['Jouer', 'Mon ciel', 'Compétition', 'Amis']);
+  await nav('rankings');
+  await wait("!!document.querySelector('[data-competition-guest]')", 'the invitation');
+  await shot('guest-day-390');
+  await nav('social');
+  assert.deepEqual(await evaluate("[document.getElementById('friendsAccountRequired').hidden,document.getElementById('friendsBody').hidden]"), [false, true]);
+  await shot('guest-friends-390');
+  assert.deepEqual(await layout('#socialHub'), fine, 'guest friends');
+  await nav('sky');
+  await wait("!!document.querySelector('.v2-sky-daily')", 'banner');
+  await shot('guest-sky-390');
+  await click('.v2-sky-daily');
+  await wait("!!document.querySelector('[data-competition-guest]')", 'the invitation from the banner');
+  results.push('guest');
 
   for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1440, 900]]) {
     await open({ width, height });
@@ -248,7 +250,7 @@ try {
   }
   results.push('languages');
   assert.deepEqual(errors, [], 'no error on the page');
-  console.log('nav-preview-browser-tests passed: ' + results.join(', '));
+  console.log('navigation-browser-tests passed: ' + results.join(', '));
 } finally {
   await send('Emulation.clearDeviceMetricsOverride').catch(() => {});
 }

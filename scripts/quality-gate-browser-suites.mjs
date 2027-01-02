@@ -251,7 +251,7 @@ export const browserSuites=[
   {"script":"v2-recap-resume-browser-tests.mjs","output":"ci-v2-recap-resume.json","port":9295},
   {"script":"v2-sky-guide-browser-tests.mjs","output":"ci-v2-sky-guide.json","port":9285},
   {"script":"voyager-browser-tests.mjs","output":"ci-voyager.json","port":9286,"shard":2},
-  {"script":"nav-preview-browser-tests.mjs","output":"ci-nav-preview.json","port":9305,"shard":3},
+  {"script":"navigation-browser-tests.mjs","output":"ci-navigation.json","port":9305,"shard":3},
   {"script":"right-click-erase-browser-tests.mjs","output":"ci-right-click-erase.json","port":9306,"shard":3},
   {"script":"packed-storage-browser.mjs","output":"ci-packed-storage.json","port":9293},
   {"script":"quest-parity-browser-tests.mjs","output":"ci-quest-parity.json","port":9281},

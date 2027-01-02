@@ -121,7 +121,15 @@ async function capture(name) {
   const { data } = await send('Page.captureScreenshot', { format: 'png' });
   fs.writeFileSync(dir + '/' + name + '.png', Buffer.from(data, 'base64'));
 }
+// #1598: the week is a tab of its own, without the days; « Défi du jour » brings them back.
+const WEEKLY = `document.querySelector('#v2Competition [data-competition-tab="rankings"]')?.getAttribute('aria-pressed')`;
+const toDay = async () => {
+  if ((await evaluate(WEEKLY)) !== 'true') return;
+  await evaluate(`document.querySelector('#v2Competition [data-competition-tab="day"]').click()`);
+  await waitFor(`!!document.querySelector('#v2Competition [data-daily-day]')`);
+};
 const click = async (selector) => {
+  if (selector.startsWith('[data-daily-day')) await toDay();
   await evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()');
   await sleep(150);
 };
@@ -145,15 +153,17 @@ try {
     await open({}, width, height);
     await tab();
     assert.equal(
-      await evaluate("document.querySelector('[data-competition-week]').getAttribute('aria-pressed')"),
+      await evaluate(WEEKLY),
       'false',
       'Défis opens on the day',
     );
+    await waitFor(`!!document.querySelector('#v2Competition [data-competition-week]')`);
+    const marks = await evaluate(`[...document.querySelectorAll('.v2-competition-sheet [data-daily-day]')].map(b=>b.dataset.mark||'')`);
     await click('[data-competition-week]');
     await settled();
     const week = await evaluate(`(()=>{const sheet=document.querySelector('.v2-competition-sheet'),q=s=>sheet.querySelector(s);
-      return {weekly:q('[data-competition-week]').getAttribute('aria-pressed'),title:q('.v2-competition-heading h3').textContent,
-       provisional:!!q('[data-provisional]'),marks:[...sheet.querySelectorAll('[data-daily-day]')].map(b=>b.dataset.mark||''),
+      return {weekly:${WEEKLY},title:q('.v2-competition-heading h3').textContent,
+       provisional:!!q('[data-provisional]'),days:sheet.querySelectorAll('[data-daily-day]').length,
        progress:q('.v2-week-progress')?.textContent,caption:q('.v2-competition-caption')?.textContent,
        podium:[...sheet.querySelectorAll('.lumen-podium .ranking-time')].map(e=>e.textContent),
        period:document.querySelector('.v2-period-label')?.textContent,
@@ -161,7 +171,8 @@ try {
     assert.equal(week.weekly, 'true', 'the week ranking is selected');
     assert.equal(week.title, 'Classement général');
     assert.equal(week.provisional, true, '« Provisoire » during the week');
-    assert.deepEqual(week.marks, ['done', 'done', 'missed', 'done', '', '', ''], 'check, cross, nothing ahead');
+    assert.deepEqual(marks, ['done', 'done', 'missed', 'done', '', '', ''], 'check, cross, nothing ahead');
+    assert.equal(week.days, 0, 'no day above the ranking of the week');
     assert.match(week.progress, /3 \/ 4.*terminés.*Non classé pour l’instant.*Il te manque mercredi/s);
     assert.equal(week.caption, '12 joueurs classés · cumul des chronos officiels');
     assert.deepEqual(week.podium, ['4:29', '4:13', '4:36'], 'cumulated official times on the podium');
@@ -176,7 +187,7 @@ try {
     const missed = await evaluate(`(()=>{const sheet=document.querySelector('.v2-competition-sheet');return {title:sheet.querySelector('.v2-competition-heading h3').textContent,
       chip:sheet.querySelector('.v2-competition-chip')?.textContent,card:sheet.querySelector('.v2-catchup')?.textContent,
       action:sheet.querySelector('[data-competition-catchup]')?.dataset.competitionCatchup,caption:sheet.querySelector('.v2-competition-caption')?.textContent,
-      weekly:sheet.querySelector('[data-competition-week]').getAttribute('aria-pressed')}})()`);
+      weekly:${WEEKLY}}})()`);
     assert.match(missed.title, /^mercredi 9 décembre$/i);
     assert.equal(missed.chip, 'Défi manqué');
     assert.match(missed.card, /Rattrapage Premium.*Rattraper le défi.*Jusqu’à dimanche à minuit, heure de Paris\./s);
@@ -236,7 +247,6 @@ try {
             podium:[...sheet.querySelectorAll('.lumen-podium .ranking-time')].map(e=>e.textContent),
             rows:[...sheet.querySelectorAll('.lumen-rank-row')].map(e=>e.querySelector('.lumen-rank').textContent+' '+e.querySelector('.lumen-rank-value').textContent),
             mine:sheet.querySelector('.lumen-rank-row.is-mine')?.textContent??null,pinned:sheet.querySelector('.lumen-my-position')?.textContent??null,
-            marks:[...sheet.querySelectorAll('[data-daily-day]')].map(b=>b.dataset.mark||''),
             inside:values.every(e=>box(e).left>=0&&box(e).right<=innerWidth&&e.scrollWidth<=e.clientWidth+1),
             oneLine:values.every(e=>box(e).height<=parseFloat(getComputedStyle(e).lineHeight||'0')*1.6||box(e).height<30),
             overflow:document.documentElement.scrollWidth>innerWidth}})()`);
@@ -245,7 +255,6 @@ try {
       assert.equal(counted.progress, null, locale + ' 3/4 is ranked: no « Non classé »');
       assert.equal(counted.caption, caption);
       assert.deepEqual(counted.podium, ['4/4 · 10:45', '4/4 · 10:00', '4/4 · 11:30'], 'count then cumulated time, podium order 2-1-3');
-      assert.deepEqual(counted.marks, ['done', 'done', 'missed', 'done', '', '', ''], 'the days keep their marks');
       assert.match(counted.rows.join('|'), /4 4\/4 · 12:15\|5 4\/4 · 13:00\|6 3\/4 · 5:30\|7 3\/4 · 6:10/, 'four challenges ahead of three, even with a longer time: ' + counted.rows);
       assert.match(String(counted.mine), /3\/4 · 6:10/, 'the player reads their own count and time');
       assert.equal(counted.inside, true, 'values stay inside ' + width);
@@ -304,20 +313,13 @@ try {
           board:!!sheet.querySelector('.v2-competition-board'),play:!!sheet.querySelector('[data-competition-play],[data-competition-catchup],[data-competition-training]'),
           text:sheet.textContent,focus:document.activeElement?.dataset.competitionFutureBack==='true',
           pressed:[...sheet.querySelectorAll('[data-daily-day][aria-pressed="true"]')].map(b=>b.dataset.dailyDay),
-          weekly:sheet.querySelector('[data-competition-week]').getAttribute('aria-pressed'),
+          weekly:${WEEKLY},
           scope:[...sheet.querySelectorAll('.is-scope button')].map(b=>b.getAttribute('aria-pressed')),
           period:document.querySelector('.v2-period-label')?.textContent,
           boards:(window.__boardRequests||[]).filter(d=>d>'${TODAY}'),rankings:(window.__competitionRequests||[]).filter(a=>a.p_day>'${TODAY}').length,
           begins:Number(localStorage.getItem('__dailyBegins')||0)+Number(localStorage.getItem('__catchupBegins')||0)}})()`);
     const period = (await futureState()).period;
-    for (const [day, weekly] of [
-      ['2026-12-11', false],
-      ['2026-12-13', true],
-    ]) {
-      if (weekly) {
-        await click('[data-competition-week]');
-        await settled();
-      }
+    for (const day of ['2026-12-11', '2026-12-13']) {
       await click(`[data-daily-day="${day}"]`);
       await waitFor(`!!document.querySelector('[data-competition-future="${day}"]')`);
       const future = await futureState();
@@ -337,8 +339,8 @@ try {
       await settled();
       const returned = await futureState();
       assert.equal(returned.day, null);
-      assert.equal(returned.weekly, String(weekly), 'back to the view shown before');
-      assert.deepEqual(returned.pressed, weekly ? [] : [TODAY]);
+      assert.equal(returned.weekly, 'false', 'back to the day shown before');
+      assert.deepEqual(returned.pressed, [TODAY]);
       assert.deepEqual(returned.scope, ['false', 'true'], 'the friends filter is kept');
       assert.equal(returned.period, period, 'the week is kept');
       assert.equal(returned.begins, 0);

@@ -178,7 +178,7 @@ test('wiring: social hub entry, pause, learning filter, confirmations, deep link
   const game = gameScreenSource();
   assert.match(
     game,
-    /ids:\['socialHub','friendsModal','friendPickerModal','myChallengesModal','circlesModal',/,
+    /ids:\['socialHub','friendPickerModal','myChallengesModal','circlesModal',/,
     '#925: circles pause the quest',
   );
   assert.match(game, /#circlesModal,#openCircles"\)\)return;/);

@@ -326,8 +326,8 @@ Guided correction (#548): `ui/gesture-click-suppression.js` scopes suppression
 to the handled pointer's release, shared with Guardian hold. `game-screen.js`
 clears it on each new gesture; no global post-correction input cooldown.
 
-Navigation preview (#1598): `ui/nav-preview.js` (administrator capability and device switch, duels in three parts), the `hub` of
-`ui/v2-competition.js`, `dailyBanner` of `ui/v2-sky.js`, wiring in `game-screen.js::applyNavPreview`. See [NAVIGATION_1598](../NAVIGATION_1598.md).
+Navigation « Jouer, Mon ciel, Compétition, Amis » (#1598): bar in `ui/v2-shell.js`, `ui/duel-center.js` (duels in three parts), the `hub` of
+`ui/v2-competition.js`, `dailyBanner` of `ui/v2-sky.js`, friends in `#socialHubMenu`. See [NAVIGATION_1598](../NAVIGATION_1598.md).
 
 Right click (#1608): `game-screen.js::eraseMark`, one mark cleared with a mouse on an interactive board; same undo, save and mistake rule as an erasing swipe.
 

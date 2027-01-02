@@ -525,6 +525,7 @@ export function createV2Competition({
       const selector = el('div', 'v2-dates');
       // #1598: always shown, right under the challenge or its result, above the days.
       if (!hub || !state.weekly) selector.append(weekCard(state.monday, current));
+      else weekSeen.write();
       if (hub) selector.append(period);
       const dates = el('div', 'v2-date-days');
       for (const item of view.days) {

@@ -11,7 +11,6 @@ export const V2_DISMISSIBLE = Object.freeze({
   dailyHelpModal: 'dailyHelpClose',
   dailyIntro: 'dailyLeave',
   myChallengesModal: 'myChallengesClose',
-  friendsModal: 'friendsClose',
   friendPickerModal: 'friendPickerClose',
   circlesModal: 'circlesClose',
   challengeShareModal: 'challengeShareClose',
