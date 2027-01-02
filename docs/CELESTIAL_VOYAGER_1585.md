@@ -3,7 +3,8 @@
 Grades, distinctions à niveaux, avatars et invitations, lus dans les preuves que Lumen possède déjà.
 
 **État : migration `20270101100000_celestial_voyager_1585.sql` appliquée en production le 01/01/2027, avec
-l'accord du propriétaire. Mode « Désactivé ».** Allumer le pilote demande un accord séparé.
+l'accord du propriétaire. Pilote allumé le 02/01/2027 pour le seul compte du propriétaire.** L'ouverture à tous
+demande un accord séparé.
 
 ## Les trois modes (#1590)
 
