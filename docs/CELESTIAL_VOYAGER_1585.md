@@ -4,7 +4,7 @@ Grades, distinctions à niveaux, avatars et invitations, lus dans les preuves qu
 
 **État : migration `20270101100000_celestial_voyager_1585.sql` appliquée en production le 01/01/2027, avec
 l'accord du propriétaire. Ouvert à tous le 02/01/2027, à sa demande : avatars, grades, distinctions, invitations
-et classement de carrière.** Reste dû : `confidentialite.html` (voir « Avant d'ouvrir à tous »).
+et classement de carrière.**
 
 ## Les trois modes (#1590)
 
@@ -124,7 +124,8 @@ nouveau niveau s'annonce par une ligne dans l'écran de résultat, sans fenêtre
 
 ## Avant d'ouvrir à tous
 
-- Compléter `confidentialite.html` : avatar et grade visibles des autres joueurs, lien d'invitation.
+- Fait le 02/01/2027 : `confidentialite.html` et ses traductions disent qui voit l'avatar, le grade, les XP de carrière, ce
+  que garde un lien d'invitation et que des temps simulés peuvent figurer dans un classement.
 - Relire les comptes du panneau après 7 puis 30 jours : voyages ouverts, avatars modifiés, invitations.
 - Essai sur un vrai téléphone et sur deux appareils du même compte.
 
