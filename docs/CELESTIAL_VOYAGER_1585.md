@@ -3,8 +3,8 @@
 Grades, distinctions à niveaux, avatars et invitations, lus dans les preuves que Lumen possède déjà.
 
 **État : migration `20270101100000_celestial_voyager_1585.sql` appliquée en production le 01/01/2027, avec
-l'accord du propriétaire. Pilote allumé le 02/01/2027 pour le seul compte du propriétaire.** L'ouverture à tous
-demande un accord séparé.
+l'accord du propriétaire. Ouvert à tous le 02/01/2027, à sa demande : avatars, grades, distinctions, invitations
+et classement de carrière.** Reste dû : `confidentialite.html` (voir « Avant d'ouvrir à tous »).
 
 ## Les trois modes (#1590)
 
@@ -74,8 +74,12 @@ Un nouveau chapitre ajoute une ligne au catalogue (`voyager-catalogue.js` et une
 `src/ui/avatars/` ; les sources PNG restent dans le ticket. Une image manquante est remplacée par un
 dessin. Les 8 anciens dessins ne s'affichent qu'aux comptes qui les possèdent.
 
-- **Collection** : tout est visible. Un élément verrouillé est grisé, avec sa condition ; on peut l'essayer,
+- **Collection** : chaque vignette montre son seul élément (gardien, cadre ou halo), sans fond ni autre couche ; la
+  combinaison choisie n'apparaît qu'en haut de l'écran (décision du 02/01/2027). Tout est visible. Un élément verrouillé est grisé, avec sa condition ; on peut l'essayer,
   pas l'enregistrer. Le serveur refuse un élément non débloqué.
+- **Sortie sans enregistrer** : si un choix enregistrable a changé, la croix, Échap, un appui à côté ou le retour
+  Android demandent d'abord « Enregistrer ton avatar ? » (enregistrer, quitter sans enregistrer, continuer). Un
+  élément verrouillé seulement essayé ne demande rien ; si l'enregistrement échoue, l'écran reste ouvert.
 - **Équipement automatique** : un cadre ou un halo gagné s'équipe une fois, à son déblocage, et l'écran de
   résultat l'annonce. Un choix fait ensuite par le joueur est respecté jusqu'au prochain déblocage. Le premier
   rattrapage ne remplit que les emplacements vides, en silence.

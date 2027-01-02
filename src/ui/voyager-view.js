@@ -3,7 +3,7 @@
 // for an eligible account; remove() leaves the page as it was. It never computes a right:
 // src/persistence/voyager.js brings the server's answer. Ranks, times and order are never touched.
 import { DEFAULT_LOOK, GRADE_STEPS, GRADE_TRACKS, SLOTS, TITLE_TRACKS, celebration, roman, stepById, stepsOf } from '../campaign/voyager-catalogue.js';
-import { avatarSvg, iconSvg, repairArt } from './voyager-avatar.js';
+import { avatarSvg, iconSvg, itemSvg, repairArt } from './voyager-avatar.js';
 import { createCompetitionRanking } from './competition-ranking.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -173,6 +173,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       const changed = SLOTS.some((key) => draft[key] !== model.look[key]);
       // A locked item can be tried on, never saved: its condition is said instead.
       const waiting = SLOTS.map((key) => model.items.find((item) => item.slot === key && item.id === draft[key])).find((item) => !item.unlocked);
+      // The chosen look is shown at the top only; each tile shows its own item and nothing else.
       // The illustrated collection, whole from the start; a first drawing only for who earned it.
       const shelf = model.items.filter((item) => item.slot === slot && (item.art || item.unlocked)), art = shelf.filter((item) => item.art);
       const owned = art.filter((item) => item.unlocked).length;
@@ -186,13 +187,12 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
             const chosen = draft[slot] === item.id, step = item.step && stepById(item.step);
             const state = !item.unlocked ? name(step) : chosen ? '✓ ' + t('voyager.equipped') : t('voyager.choose');
             return '<li>' + button('item:' + item.id,
-              '<span class="voyager-avatar">' + avatarSvg({ ...draft, [slot]: item.id }, skyLevel(model)) + '</span><b>' + esc(itemName(item)) + '</b><small>' + (item.unlocked ? '' : '<span class="lumen-sr">' + esc(t('voyager.locked')) + ' · </span>') + esc(state) + '</small>',
+              '<span class="voyager-avatar">' + itemSvg(slot, item.id, skyLevel(model)) + '</span><b>' + esc(itemName(item)) + '</b><small>' + (item.unlocked ? '' : '<span class="lumen-sr">' + esc(t('voyager.locked')) + ' · </span>') + esc(state) + '</small>',
               { attrs: ' aria-pressed="' + chosen + '" data-state="' + (item.unlocked ? 'won' : 'locked') + '"' }) + '</li>';
           }).join('') +
           '</ul>' +
           (waiting ? '<p class="voyager-wait" role="status">' + esc(condition(stepById(waiting.step))) + '</p>' : '') +
           (coming ? '<p class="voyager-next"><b>' + esc(t('voyager.nextItem')) + '</b> <span>' + esc(name(coming.unlockedBy) + ' · ' + itemName(coming)) + '</span></p>' : '') +
-          '<p class="voyager-note">' + esc(t('voyager.preview')) + '</p><div class="voyager-sample">' + avatar(model, draft) + '<span><b>' + esc(nickname()) + '</b><small>' + esc(name(model.grade)) + '</small></span></div>' +
           button('save', esc(t(busy ? 'voyager.saving' : 'voyager.save')), { cls: 'voyager-primary', attrs: changed && !waiting ? locked() : ' disabled' }),
       };
     },
@@ -274,18 +274,20 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       '<h2 id="voyagerTitle" tabindex="-1"></h2><button type="button" class="voyager-close" data-voyager-do="close"><span aria-hidden="true">×</span></button></div>' +
       '<p class="voyager-status" role="status"></p><div class="voyager-body"></div></div>';
     root.addEventListener('click', (event) => {
-      if (event.target === root) return close();
+      if (event.target === root) return leave();
+      if (event.target === ask) return stay();
       if (tipped && !event.target.closest('[data-voyager-do],.voyager-tip')) return showTip(null);
       act(event);
     });
     root.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
+        if (ask) return stay();
         if (tipped) return showTip(null);
-        return close();
+        return leave();
       }
       if (event.key !== 'Tab') return;
-      const items = [...root.querySelectorAll('button:not(:disabled)')].filter((node) => node.getClientRects().length);
+      const items = [...root.querySelectorAll('button:not(:disabled)')].filter((node) => node.getClientRects().length && !node.closest('[inert]'));
       if (doc.activeElement === (event.shiftKey ? items[0] : items.at(-1))) {
         event.preventDefault();
         (event.shiftKey ? items.at(-1) : items[0]).focus();
@@ -322,7 +324,10 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       win.queueMicrotask(() => win.queueMicrotask(() => (win.lumenDialogBack = false)));
     } else if (entry && history.state?.lumenDialog !== entry) {
       entry = null;
-      close();
+      // Still open after the question or its cancelling: this dialog needs an entry again.
+      if (ask) stay();
+      else leave();
+      if (!root.hidden) remember();
     }
   }
   win.addEventListener('popstate', onBack);
@@ -349,8 +354,45 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     root.querySelector('.social-card').scrollTop = 0;
     root.querySelector('h2').focus({ preventScroll: true });
   }
+  // Leaving the avatar with a choice not saved asks first. A locked item tried on cannot be saved:
+  // alone it asks nothing, and it is left out of what is saved here.
+  let ask = null,
+    asked = null;
+  function unsaved() {
+    const model = voyager.model();
+    if (view?.name !== 'avatar' || !draft || busy || !model) return null;
+    const look = { ...model.look };
+    for (const key of SLOTS) if (model.items.find((item) => item.slot === key && item.id === draft[key])?.unlocked) look[key] = draft[key];
+    return SLOTS.some((key) => look[key] !== model.look[key]) ? look : null;
+  }
+  function leave() {
+    if (!unsaved()) return close();
+    asked = doc.activeElement;
+    ask = doc.createElement('div');
+    ask.className = 'voyager-ask';
+    ask.innerHTML =
+      '<div class="voyager-body" role="alertdialog" aria-modal="true" aria-labelledby="voyagerAskTitle" aria-describedby="voyagerAskText"><h2 id="voyagerAskTitle">' + esc(t('voyager.askTitle')) + '</h2><p id="voyagerAskText">' + esc(t('voyager.askText')) + '</p>' +
+      button('keep', esc(t('voyager.save')), { cls: 'voyager-primary', attrs: locked() }) + button('discard', esc(t('voyager.askDiscard'))) + button('stay', esc(t('voyager.askStay'))) + '</div>';
+    root.querySelector('.social-card').inert = true;
+    root.append(ask);
+    ask.querySelector('button:not(:disabled)').focus();
+  }
+  function stay() {
+    if (!ask) return;
+    ask.remove();
+    ask = null;
+    root.querySelector('.social-card').inert = false;
+    (asked?.isConnected && asked !== doc.body ? asked : root.querySelector('h2')).focus({ preventScroll: true });
+    asked = null;
+  }
+  async function keep() {
+    const look = unsaved(), here = view;
+    stay();
+    if (look && (await equip(look)) && view === here) close();
+  }
   function close() {
     if (!root || root.hidden) return;
+    stay();
     root.hidden = true;
     forget();
     view = draft = null;
@@ -367,7 +409,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     if (track) $('voyagerTip-' + track)?.scrollIntoView({ block: 'nearest' });
   }
   async function equip(look) {
-    if (busy) return;
+    if (busy) return false;
     busy = true;
     status = t('voyager.saving');
     render();
@@ -379,17 +421,21 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       /* Said below; the last saved avatar stays. */
     }
     busy = false;
-    if (!view) return;
+    if (!view) return done;
     status = t(done ? 'voyager.saved' : 'voyager.saveFailed');
     if (done) draft = null;
     render();
+    return done;
   }
   function act(event) {
     const node = event.target.closest('[data-voyager-do]');
     if (!node || node.disabled) return;
     event.stopPropagation();
     const [what, value] = node.dataset.voyagerDo.split(':');
-    if (what === 'close') return close();
+    if (what === 'close') return leave();
+    if (what === 'discard') return close();
+    if (what === 'stay') return stay();
+    if (what === 'keep') return void keep();
     if (what === 'invite') return void onInvite(node);
     if (what === 'tip') return showTip(tipped === value ? null : value);
     if (what === 'slot') slot = value;

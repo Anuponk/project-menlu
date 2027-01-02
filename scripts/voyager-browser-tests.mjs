@@ -170,7 +170,16 @@ try {
   assert.equal(await evaluate("document.querySelector('[data-voyager-do=save]').disabled"), true, 'a locked item is tried on, never saved');
   await shot('locked-390');
   await act('item:glow');
-  await act('slot:frame');
+  // Each tile shows its own item and nothing else; only the top shows the chosen look.
+  for (const slot of ['halo', 'guardian', 'frame']) {
+    await act('slot:' + slot);
+    const shown = await evaluate(`({tiles:[...document.querySelectorAll('.voyager-items li')].map(li=>[...li.querySelectorAll('[data-art]')].map(n=>n.dataset.art.split(':')[0])).filter(a=>a.length).map(a=>a.join()),
+      items:document.querySelectorAll('.voyager-items li').length,top:[...document.querySelectorAll('.voyager-preview .voyager-avatar:first-child [data-art]')].map(n=>n.dataset.art),all:document.querySelectorAll('#voyagerModal .voyager-avatar').length})`);
+    assert.deepEqual([...new Set(shown.tiles)], [slot], slot + ' alone');
+    assert(shown.top.includes('guardian:glow') && shown.top.includes('frame:celestial'), 'the combination, at the top');
+    assert.equal(shown.all, shown.items + 2, 'no other avatar under the collection');
+    await shot('alone-' + slot + '-390');
+  }
   await act('item:podium');
   assert.equal(await has('.voyager-wait'), false);
   assert.equal(await count('lumen_voyager_equip'), 0, 'a preview is not sent');
@@ -195,6 +204,67 @@ try {
   assert.match(await textOf('#voyagerModal'), /Prochain niveau : Duelliste II/);
   await act('wear:duelist');
   await wait("window.voyage.look.title==='duelist'&&/Retirer/.test(document.querySelector('#voyagerModal').textContent)", 'title worn');
+  await act('close');
+
+  // Leaving with a choice not saved asks first, whatever the way out.
+  const openAvatar = async () => {
+    await menu();
+    await click('#voyagerCard [data-voyager-do=avatar]');
+    await act('slot:guardian');
+  };
+  const asks = () => has('#voyagerModal .voyager-ask [role=alertdialog]');
+  const shut = () => evaluate("document.getElementById('voyagerModal').hidden");
+  const escape = () => send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  const back = async () => {
+    await evaluate('history.back()');
+    await sleep(200);
+  };
+  const saves = await count('lumen_voyager_equip');
+  await openAvatar();
+  await act('item:fox');
+  await act('item:glow');
+  await act('close');
+  assert.deepEqual([await asks(), await shut()], [false, true], 'nothing changed: nothing asked');
+  await openAvatar();
+  await act('item:owl');
+  await act('close');
+  assert.deepEqual([await asks(), await shut()], [false, true], 'a locked item tried on cannot be saved: nothing asked');
+  await openAvatar();
+  await act('item:fox');
+  for (const [name, out] of [['cross', () => act('close')], ['Escape', escape], ['outside', () => click('#voyagerModal')], ['Back', back]]) {
+    await out();
+    assert.deepEqual([await asks(), await shut()], [true, false], name + ' asks');
+    assert.equal(await evaluate("document.activeElement.dataset.voyagerDo+document.querySelector('#voyagerModal .social-card').inert"), 'keeptrue', name + ': focus in the question');
+    if (name === 'cross') {
+      await shot('ask-390');
+      assert.deepEqual(await layout('#voyagerModal .voyager-ask'), fine, 'question');
+      await act('stay');
+    } else if (name === 'Back') await back();
+    else await escape();
+    assert.deepEqual([await asks(), await shut()], [false, false], name + ': back to the avatar');
+    assert.equal(await evaluate("document.querySelector('[data-voyager-do=\"item:fox\"]').getAttribute('aria-pressed')"), 'true', 'the choice is kept');
+  }
+  await act('close');
+  await act('discard');
+  assert.deepEqual([await shut(), await count('lumen_voyager_equip'), await evaluate('window.voyage.look.guardian')], [true, saves, 'glow'], 'left without saving');
+  await openAvatar();
+  await act('item:fox');
+  await evaluate('window.equipFails=true');
+  await back();
+  await act('keep');
+  await wait("/n’a pas pu/.test(document.querySelector('.voyager-status').textContent)", 'failure said');
+  assert.deepEqual([await asks(), await shut()], [false, false], 'a failure leaves the screen open');
+  await evaluate('window.equipFails=false');
+  await act('close');
+  await act('keep');
+  await wait("document.getElementById('voyagerModal').hidden", 'saved and closed');
+  assert.equal(await evaluate('window.voyage.look.guardian'), 'fox');
+  await sleep(200);
+  assert.equal(await evaluate("String(history.state?.lumenDialog||'').startsWith('voyager')"), false, 'no entry left in the history');
+  results.push('unsaved');
+  await menu();
+  await click('#voyagerCard [data-voyager-do=titles]');
+  await act('title:duelist');
   // Offline: read only, and said.
   await evaluate("Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false});dispatchEvent(new Event('offline'))");
   assert.match(await textOf('.voyager-status'), /Hors ligne/);
