@@ -22,6 +22,7 @@ import {
   attribute,
   barRows,
   button,
+  compareRows,
   empty,
   groupedBars,
   multiSeriesChart,
@@ -758,10 +759,6 @@ async function readView(expected) {
   }
 }
 const premiumHeaders = ['Joueur', 'Email admin', 'Droit effectif', 'Origine', 'Octroi'];
-const sortValues = (a, b) =>
-  typeof a === 'number' && typeof b === 'number'
-    ? a - b
-    : String(a ?? '').localeCompare(String(b ?? ''), 'fr', { numeric: true });
 const searchInput = (value) =>
   '<label>Rechercher <input class="field search" type="search" data-local-query value="' +
   text(value) +
@@ -782,8 +779,7 @@ function deskTable(headers, rows, { drill, paged = false, exportable = true } = 
           .includes(search),
       ),
   );
-  if (sort)
-    filtered.sort((a, b) => sort.order * sortValues(a.values[sort.index], b.values[sort.index]));
+  if (sort) filtered.sort((a, b) => compareRows(a, b, sort));
   const start = paged ? 0 : localPage * 25;
   shownTable = { headers, rows: filtered, hidden, exportable };
   return (

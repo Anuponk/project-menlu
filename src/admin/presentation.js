@@ -35,6 +35,19 @@ export const date = new Intl.DateTimeFormat('fr-FR', {
 export function stamp(value) {
   return value && Number.isFinite(Date.parse(value)) ? date.format(new Date(value)) : '—';
 }
+const compareValues = (a, b) =>
+  typeof a === 'number' && typeof b === 'number'
+    ? a - b
+    : String(a ?? '').localeCompare(String(b ?? ''), 'fr', { numeric: true });
+// #1596: a column listed in `row.dates` is compared by instant. An absent date stays at the
+// bottom in both directions; equal dates keep the order received.
+export function compareRows(a, b, { index, order }) {
+  const dated = (r) => r.dates && index in r.dates;
+  if (!dated(a) && !dated(b)) return order * compareValues(a.values[index], b.values[index]);
+  const [x, y] = [a, b].map((r) => Date.parse(r.dates?.[index] ?? ''));
+  if (Number.isNaN(x) || Number.isNaN(y)) return Number.isNaN(x) - Number.isNaN(y);
+  return order * (x - y);
+}
 export const shortDay = (day) => day.slice(5, 10).split('-').reverse().join('/');
 export const options = (values, chosen) =>
   values

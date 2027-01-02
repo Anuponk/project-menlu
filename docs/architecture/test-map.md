@@ -94,6 +94,9 @@ hidden players not counted, target setting, stop, day never above ten lines, pod
 unchanged) replaced on 02/01 by `fixtures/companions-order-1580.sql` (no time ever moves, quest and day) and
 `companions-tests.mjs` (one order, shared places over the pages, podium at the head, 0 to 11 players);
 `victory-ranking-access-browser.mjs` and `v2-competition-browser-tests.mjs` (one ranked player: same podium, no mark).
+Real players #1600: `fixtures/cockpit-real-players-1600.sql` (marked, unmarked, test account, reversible; three databases).
+Date columns #1596: `cockpit-players-sort-tests.mjs`.
+
 Test guests #1582: `fixtures/guest-test-journeys-1582.sql` (both markers, signed up or not, five readings).
 Flash challenges #1584: `flash-challenge-tests.mjs` (whole catalogue, exact limit, attempt begun before the rule).
 Session refused after a lost reply #1593: `sync-conflict-1593-tests.mjs` (own write, other device, waiting wins).

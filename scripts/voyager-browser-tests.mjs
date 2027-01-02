@@ -3,6 +3,7 @@
 // ranks untouched, the new grade on the result screen, offline, closing, six languages, phones.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { dailyQuest as DAILY } from './v2-browser-fixture.mjs';
 import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
 
 const { send, evaluate, errors } = await connectBrowser();
@@ -38,6 +39,9 @@ const fixture = (locale, mode, keep) => `
     if(name==='lumen_voyager_equip'){if(window.equipFails)return {error:{code:'XX000',message:'down'}};
      window.voyage.look={guardian:args.p_guardian,frame:args.p_frame,halo:args.p_halo,title:args.p_title};return {data:window.voyage.look}}
     if(name==='lumen_voyager_looks')return {data:args.p_nicknames.includes('alice')?[{nickname:'Alice',guardian:'owl',frame:'podium',halo:'soft',grade:'astronomer-1',title:null}]:[]};
+    if(name==='lumen_daily_today'){const now=new Date().toISOString();return {data:{enabled:true,day:now.slice(0,10),quest_id:'${DAILY.id}',grid_revision:${DAILY.gridRevision ?? 0},server_now:now,closes_at:now.slice(0,10)+'T23:00:00Z'}}}
+    if(name==='lumen_daily_week'){const day=new Date().toISOString().slice(0,10),base=new Date((args?.p_day||day)+'T12:00:00Z'),mon=new Date(+base-((base.getUTCDay()+6)%7)*864e5);
+     return {data:{monday:mon.toISOString().slice(0,10),days:Array.from({length:7},(_,i)=>({day:new Date(+mon+i*864e5).toISOString().slice(0,10),state:'future'})),scoring:'chrono',closed:false,premium:false,required:3,completed:0,server_now:new Date().toISOString()}}}
     if(name==='lumen_voyager_invite')return {data:'abcdef012345'};
     if(name==='lumen_get_profile')return {data:[{nickname:'Pilote <b>'}]};
     if(name==='lumen_ranking_account')return {data:{nickname:'Pilote <b>',nicknameRequired:false,withdrawn:false,participating:true}};
@@ -260,6 +264,34 @@ try {
   assert.deepEqual(await xpSaid(), ['25\u202f135 XP']);
   await shot('sky-390');
   results.push('owner case');
+
+  // #1601: over every tab, « Défis » included; the cross, Escape and Back return to the same place.
+  await open();
+  await wait("!!document.querySelector('#voyagerCard')");
+  const touched = () => evaluate("!!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#voyagerModal')");
+  const place = () => evaluate("JSON.stringify([document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab,!document.getElementById('v2Competition').hidden,document.querySelector('#v2Competition [data-daily-day][aria-pressed=true]')?.dataset.dailyDay,document.querySelector('#v2Competition [data-competition-week]')?.getAttribute('aria-pressed')])");
+  const leave = [() => act('close'), () => send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }), () => evaluate('history.back()')];
+  for (const tab of ['rankings', 'week', 'sky', 'social', 'play']) {
+    await click(tab === 'week' ? '#v2Nav [data-v2-tab="rankings"]' : `#v2Nav [data-v2-tab="${tab}"]`);
+    if (['rankings', 'week'].includes(tab)) await wait("!!document.querySelector('#v2Competition .v2-dates')", 'challenges');
+    if (tab === 'week') await click('#v2Competition [data-competition-week]');
+    await sleep(300);
+    const before = await place();
+    for (const [i, what] of ['grades', 'titles', 'avatar'].entries()) {
+      await menu();
+      await click(`#voyagerCard [data-voyager-do=${what}]`);
+      assert.equal(await touched(), true, what + ' over ' + tab);
+      if (what === 'titles') {
+        await act('title:duelist');
+        assert.equal(await touched(), true, 'one distinction over ' + tab);
+      }
+      await leave[i]();
+      await wait("document.getElementById('voyagerModal').hidden", 'closed over ' + tab);
+      await sleep(150);
+      assert.equal(await place(), before, tab + ' is found again after ' + what);
+    }
+  }
+  results.push('over every tab');
 
   for (const locale of ['en', 'es', 'de', 'it', 'pt']) {
     await open({ width: 320, height: 568, locale });
