@@ -3770,4 +3770,6 @@ Migration `20270101100000_celestial_voyager_1585.sql` (applied on 01/01/2027; le
 
 Device memory: `lumenVoyagerV1` (owner, date, last answer; shown 24 hours at most without news) and `lumenVoyagerInviteV1` (invitation code, seven days, only on a device that has never played and without audience opt-out, removed once sent). Neither is a save: losing them costs one read.
 
-Migration `20270102110000_voyager_invites_1590.sql` (not yet applied): invitations wait for the « all » mode. `voyager_invites_open()` guards the code, the arrival, its qualification and its follow-up at sign-up; `lumen_voyager` adds `invites`. Without that field the client asks for no code and shares the ordinary link.
+Migration `20270102110000_voyager_invites_1590.sql` (applied on 02/01/2027): invitations wait for the « all » mode. `voyager_invites_open()` guards the code, the arrival, its qualification and its follow-up at sign-up; `lumen_voyager` adds `invites`. Without that field the client asks for no code and shares the ordinary link.
+
+Migration `20270102120000_voyager_avatars_1588.sql` (not yet applied): `voyager_items.rank` (prestige inside a slot), `voyager_looks.caught_up` and `voyager_looks.chosen`. A frame or halo is equipped once, when its level is granted; the first catch-up only fills an empty slot. The cockpit counts an avatar as customised when `chosen` is true. No item is withdrawn from a player. Pictures are static files in `src/ui/avatars/`, cached like the rest of `/src/`.

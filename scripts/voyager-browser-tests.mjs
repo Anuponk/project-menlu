@@ -34,7 +34,7 @@ const fixture = (locale, mode, keep) => `
     signInAnonymously:async()=>({data:{},error:{message:'off'}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
    rpc:async(name,args)=>{if(name.includes('voyager'))window.calls.push({name,args});
     if(name==='lumen_voyager'){if(window.voyageMode==='absent')return {error:{code:'PGRST202',message:'none'},status:404};
-     if(window.voyageMode!=='pilot')return {data:closed};const answer=structuredClone(window.voyage);window.voyage.fresh=[];return {data:answer}}
+     if(window.voyageMode!=='pilot')return {data:closed};const answer=structuredClone(window.voyage);window.voyage.fresh=[];window.voyage.equipped={};return {data:answer}}
     if(name==='lumen_voyager_equip'){if(window.equipFails)return {error:{code:'XX000',message:'down'}};
      window.voyage.look={guardian:args.p_guardian,frame:args.p_frame,halo:args.p_halo,title:args.p_title};return {data:window.voyage.look}}
     if(name==='lumen_voyager_looks')return {data:args.p_nicknames.includes('alice')?[{nickname:'Alice',guardian:'owl',frame:'podium',halo:'soft',grade:'astronomer-1',title:null}]:[]};
@@ -155,10 +155,16 @@ try {
   // Avatar: a locked item cannot be chosen, nothing is sent before saving, a failure keeps the last one.
   await menu();
   await click('#voyagerCard [data-voyager-do=avatar]');
-  assert.equal(await evaluate(`document.querySelector('[data-voyager-do="item:owl"]').disabled`), true, 'locked');
+  assert.match(await textOf('.voyager-owned'), /^11 \/ 40 débloqués$/);
+  assert.equal(await evaluate("document.querySelectorAll('.voyager-items li').length"), 40, 'the whole collection is shown');
+  await act('item:owl');
+  assert.equal(await textOf('.voyager-wait'), 'Débloque le grade Astronome I');
+  assert.equal(await evaluate("document.querySelector('[data-voyager-do=save]').disabled"), true, 'a locked item is tried on, never saved');
+  await shot('locked-390');
   await act('item:glow');
   await act('slot:frame');
   await act('item:podium');
+  assert.equal(await has('.voyager-wait'), false);
   assert.equal(await count('lumen_voyager_equip'), 0, 'a preview is not sent');
   await evaluate('window.equipFails=true');
   await act('save');
@@ -200,7 +206,7 @@ try {
     return {same:before===JSON.stringify(facts()),inside,avatars:host.querySelectorAll('.voyager-avatar').length,grades:[...host.querySelectorAll('.voyager-rank-grade')].map(n=>n.textContent)};})().then(r=>{window.ranking=r})`);
   await wait('!!window.ranking');
   const ranking = await evaluate('window.ranking');
-  assert.deepEqual(ranking, { same: true, inside: true, avatars: 4, grades: ['Gardien II', 'Astronome I', 'Astronome I', 'Gardien II'] });
+  assert.deepEqual(ranking, { same: true, inside: true, avatars: 7, grades: ['Gardien II', 'Astronome I', '', 'Astronome I', 'Gardien II', '', ''] });
   await shot('ranking-390');
   const asked = await count('lumen_voyager_looks');
   await evaluate("document.getElementById('probe').append(document.createElement('p'))");
@@ -210,12 +216,28 @@ try {
   results.push('ranking');
 
   // A win: one line in the result, once, then never again.
-  await evaluate(`(()=>{window.voyage.steps.push({id:'guardian-3',at:'${at}'});window.voyage.fresh=['guardian-3'];window.voyage.metrics.quests=7;
+  await evaluate(`(()=>{window.voyage.steps.push({id:'guardian-3',at:'${at}'});window.voyage.fresh=['guardian-3'];window.voyage.equipped={frame:'starry'};window.voyage.look.frame='starry';window.voyage.metrics.quests=7;
     const r=document.getElementById('skyReveal');r.hidden=false;document.getElementById('skyRevealResults').hidden=false;r.dispatchEvent(new CustomEvent('lumen:celebration-end'))})()`);
   await wait("!!document.getElementById('voyagerNews')", 'new grade');
-  assert.match(await textOf('#voyagerNews'), /Nouveau grade.*Tu deviens Gardien III !.*Cadre étoilé/);
+  assert.match(await textOf('#voyagerNews'), /Nouveau grade.*Tu deviens Gardien III !Nouveau cadre équipé : Cadre étoiléDébloqué : Cristal des glaces/);
   await shot('news-390');
   assert.equal(await has('#voyagerModal:not([hidden])'), false, 'no dialog opens by itself');
+  // #1588: the podium of the result. Large avatars, rank, name and time readable and never covered.
+  for (const [width, height, first, others] of [[390, 844, 90, 65], [320, 568, 60, 50]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, mobile: true, deviceScaleFactor: 1 });
+    await evaluate(`(async()=>{const {createPodium}=await import('/src/ui/podium.js');const slot=document.getElementById('skyRevealPodium');slot.hidden=false;
+      slot.replaceChildren(createPodium(document,[{position:1,place:1,nickname:'Alice',value:'0:59'},{position:2,place:2,nickname:'Un pseudo assez long',value:'1:12',mine:true},{position:3,place:3,nickname:'Zoé',value:'2:36'}]));window.dressed=0;setTimeout(()=>{window.dressed=slot.querySelectorAll('.lumen-step .voyager-avatar').length},700)})()`);
+    await wait('window.dressed===3', 'podium ' + width);
+    const steps = await evaluate(`[...document.querySelectorAll('#skyRevealPodium .lumen-step')].map(li=>{const r=q=>li.querySelector(q).getBoundingClientRect(),m=r('.lumen-medal'),k=r('.lumen-medal-rank'),n=r('.ranking-name'),v=r('.lumen-value'),b=li.getBoundingClientRect();
+      return {first:li.matches('.ranking-step-1'),size:Math.round(m.width),clear:k.bottom<=n.top+1&&n.bottom<=v.top+1&&v.bottom<=b.bottom+1&&m.top>=b.top-1&&m.right<=b.right+1,inside:b.left>=0&&b.right<=innerWidth}})`);
+    for (const step of steps) assert.ok(step.clear && step.inside && step.size >= (step.first ? first : others), width + ' ' + JSON.stringify(step));
+    await evaluate("document.getElementById('skyRevealPodium').scrollIntoView({block:'center'})");
+    await shot('victory-' + width);
+  }
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, mobile: true, deviceScaleFactor: 1 });
+  // A picture that does not load is replaced by a drawing; the rest of the avatar stays.
+  await evaluate("document.querySelector('#mobileAccount image').setAttribute('href','/src/ui/avatars/absent.webp')");
+  await wait("!!document.querySelector('#mobileAccount .voyager-avatar g path')", 'drawing instead of a missing picture');
   await evaluate("document.getElementById('skyReveal').hidden=true");
   await wait("!document.getElementById('voyagerNews')");
   await evaluate(`(()=>{const r=document.getElementById('skyReveal');r.hidden=false;r.dispatchEvent(new CustomEvent('lumen:celebration-end'))})()`);

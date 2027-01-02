@@ -14,11 +14,11 @@ export function createVoyagerEntry({
   let view = null,
     loading = false,
     shown = null,
-    fresh = [];
+    fresh = {};
   const state = createVoyager({
     storage, owner, rpc, now,
     onChange(data) {
-      fresh = data?.fresh ?? [];
+      fresh = { fresh: data?.fresh ?? [], equipped: data?.equipped ?? {} };
       shown = null;
       sync();
     },
@@ -37,7 +37,7 @@ export function createVoyagerEntry({
     if (view) {
       shown = next;
       const news = fresh;
-      fresh = [];
+      fresh = {};
       return view.update(news);
     }
     if (loading) return;

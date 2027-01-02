@@ -33,27 +33,91 @@ export const TITLE_STEPS = Object.freeze([
   ...track('explorer', 'constellations', [1, 5, 10, 25, 100]),
   ...track('ambassador', 'referrals', [1, 3, 10]),
 ]);
-// `step` null: given from the start. Any other item opens with that level.
-const item = (slot, id, step = null) => Object.freeze({ id, slot, step });
+// `step` null: given from the start. Any other item opens with that level. `art`: an illustration
+// in src/ui/avatars/, the others keep their drawing. The order inside a slot is the prestige used
+// when several items open together. The eight first drawings left are shown only to those who own one.
+const item = (slot, id, step = null, art = false) => Object.freeze({ id, slot, step, art });
 export const ITEMS = Object.freeze([
-  item('guardian', 'glow'),
-  item('guardian', 'fox', 'guardian-1'),
-  item('guardian', 'owl', 'astronomer-1'),
-  item('guardian', 'bear', 'astronomer-2'),
-  item('guardian', 'nova', 'constellation_master-1'),
+  item('guardian', 'glow', null, true),
+  item('guardian', 'sun_crown', 'scout-2', true),
+  item('guardian', 'dawn', 'scout-3', true),
+  item('guardian', 'horizon', 'first_light-1', true),
+  item('guardian', 'fox', 'guardian-1', true),
+  item('guardian', 'moon', 'guardian-2', true),
+  item('guardian', 'ice', 'guardian-3', true),
+  item('guardian', 'mushroom', 'explorer-1', true),
+  item('guardian', 'cat', 'duelist-1', true),
+  item('guardian', 'butterfly', 'challenger-1', true),
+  item('guardian', 'forest', 'watcher-1', true),
+  item('guardian', 'nautilus', 'watcher-2', true),
+  item('guardian', 'abyss', 'watcher-3', true),
+  item('guardian', 'snowflake', 'daily_watch-1', true),
+  item('guardian', 'cloud', 'star_master-1', true),
+  item('guardian', 'blossom', 'explorer-2', true),
+  item('guardian', 'smith', 'duelist-2', true),
+  item('guardian', 'wave', 'challenger-2', true),
+  item('guardian', 'lunar_veil', 'podium-1', true),
+  item('guardian', 'owl', 'astronomer-1', true),
+  item('guardian', 'bear', 'astronomer-2', true),
+  item('guardian', 'phoenix', 'astronomer-3', true),
+  item('guardian', 'polar_fox', 'daily_watch-2', true),
+  item('guardian', 'jellyfish', 'explorer-3', true),
+  item('guardian', 'meteor_ranger', 'challenger-3', true),
+  item('guardian', 'flame_weaver', 'duelist-3', true),
+  item('guardian', 'fullmoon', 'podium-2', true),
+  item('guardian', 'lunar_laurel', 'champion-1', true),
+  item('guardian', 'dreamcatcher', 'star_master-2', true),
+  item('guardian', 'snowstorm', 'daily_watch-3', true),
+  item('guardian', 'volcano', 'duelist-4', true),
+  item('guardian', 'nova', 'constellation_master-1', true),
+  item('guardian', 'astrolabe_scholar', 'constellation_master-2', true),
+  item('guardian', 'star_herald', 'constellation_master-3', true),
+  item('guardian', 'dragon', 'sky_master-1', true),
+  item('guardian', 'eclipse', 'sky_master-2', true),
+  item('guardian', 'timekeeper', 'sky_master-3', true),
+  item('guardian', 'portal', 'sky_master-4', true),
+  item('guardian', 'supernova', 'sky_master-5', true),
+  item('guardian', 'cosmic_galaxy', 'sky_master-6', true),
   item('frame', 'plain'),
-  item('frame', 'celestial', 'guardian-1'),
-  item('frame', 'starry', 'guardian-3'),
-  item('frame', 'legendary', 'constellation_master-1'),
-  item('frame', 'sky', 'sky_master-1'),
   item('frame', 'podium', 'podium-1'),
   item('frame', 'champion', 'champion-1'),
+  item('frame', 'legendary', 'constellation_master-1'),
+  item('frame', 'sky', 'sky_master-1'),
+  item('frame', 'copper', 'scout-2', true),
+  item('frame', 'silver', 'scout-3', true),
+  item('frame', 'celestial', 'guardian-1', true),
+  item('frame', 'starry', 'guardian-3', true),
+  item('frame', 'leaves', 'watcher-1', true),
+  item('frame', 'shell', 'explorer-2', true),
+  item('frame', 'rune', 'watcher-3', true),
+  item('frame', 'flame', 'duelist-2', true),
+  item('frame', 'crystal', 'astronomer-1', true),
+  item('frame', 'moon_phase', 'daily_watch-2', true),
+  item('frame', 'astrolabe', 'astronomer-3', true),
+  item('frame', 'wings', 'podium-2', true),
+  item('frame', 'crown', 'champion-1', true),
+  item('frame', 'saturn', 'constellation_master-1', true),
+  item('frame', 'cosmos', 'sky_master-1', true),
   item('halo', 'none'),
   item('halo', 'soft', 'watcher-1'),
-  item('halo', 'aurora', 'watcher-3'),
   item('halo', 'comet', 'daily_watch-1'),
   item('halo', 'duel', 'duelist-3'),
   item('halo', 'beacon', 'ambassador-1'),
+  item('halo', 'sunrise', 'guardian-2', true),
+  item('halo', 'forest', 'explorer-1', true),
+  item('halo', 'moonlight', 'watcher-2', true),
+  item('halo', 'glow_snow', 'daily_watch-1', true),
+  item('halo', 'aurora', 'watcher-3', true),
+  item('halo', 'meteors', 'challenger-2', true),
+  item('halo', 'twilight', 'astronomer-1', true),
+  item('halo', 'saturn', 'star_master-1', true),
+  item('halo', 'bioluminescence', 'astronomer-2', true),
+  item('halo', 'lightning', 'duelist-3', true),
+  item('halo', 'constellation', 'explorer-3', true),
+  item('halo', 'nebula', 'star_master-2', true),
+  item('halo', 'solar', 'constellation_master-1', true),
+  item('halo', 'eclipse', 'champion-2', true),
+  item('halo', 'galaxy', 'sky_master-1', true),
 ]);
 export const SLOTS = Object.freeze(['guardian', 'frame', 'halo']);
 export const DEFAULT_LOOK = Object.freeze({ guardian: 'glow', frame: 'plain', halo: 'none', title: null });
@@ -122,7 +186,7 @@ export function voyagerModel(data) {
 }
 function nextItem(grade, earned) {
   for (const step of GRADE_STEPS.slice(GRADE_STEPS.indexOf(grade) + 1)) {
-    const found = ITEMS.find((i) => i.step === step.id && !earned.has(step.id));
+    const found = ITEMS.find((i) => i.art && i.step === step.id && !earned.has(step.id));
     if (found) return { ...found, unlockedBy: step };
   }
   return null;
@@ -131,5 +195,5 @@ function nextItem(grade, earned) {
 export function celebration(model) {
   if (!model?.fresh.length) return null;
   const step = model.fresh.filter((s) => GRADE_STEPS.includes(s)).sort((a, b) => GRADE_STEPS.indexOf(b) - GRADE_STEPS.indexOf(a))[0] ?? model.fresh.at(-1);
-  return { step, grade: GRADE_STEPS.includes(step), items: ITEMS.filter((i) => model.fresh.some((s) => s.id === i.step)) };
+  return { step, grade: GRADE_STEPS.includes(step), items: ITEMS.filter((i) => i.art && model.fresh.some((s) => s.id === i.step)) };
 }

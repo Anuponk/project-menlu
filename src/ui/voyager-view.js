@@ -2,12 +2,12 @@
 // new grade on the result screen, and the avatars next to names already on screen. Loaded only
 // for an eligible account; remove() leaves the page as it was. It never computes a right:
 // src/persistence/voyager.js brings the server's answer. Ranks, times and order are never touched.
-import { GRADE_STEPS, GRADE_TRACKS, SLOTS, celebration, roman, stepById, stepsOf } from '../campaign/voyager-catalogue.js';
-import { avatarSvg, iconSvg } from './voyager-avatar.js';
+import { DEFAULT_LOOK, GRADE_STEPS, GRADE_TRACKS, SLOTS, TITLE_TRACKS, celebration, roman, stepById, stepsOf } from '../campaign/voyager-catalogue.js';
+import { avatarSvg, iconSvg, repairArt } from './voyager-avatar.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
-const ROWS = '.lumen-podium .lumen-step:not(.is-companion),.lumen-rank-row:not(.is-companion),.lumen-my-position,.duel-player';
+const ROWS = '.lumen-podium .lumen-step,.lumen-rank-row,.lumen-my-position,.duel-player';
 
 export function voyagerStyles(document) {
   const href = new URL('./voyager.css', import.meta.url).href;
@@ -35,7 +35,8 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
   const xp = (value) => t('voyager.xp', { count: number(value) });
   const need = (step) => word('need', step.metric, { count: step.target });
   const skyLevel = (model) => (model.grade.track === 'sky_master' ? model.grade.level : 1);
-  const avatar = (model, look = model.look) => '<span class="voyager-avatar">' + avatarSvg(look, skyLevel(model)) + '</span>';
+  const avatar = (model, look = model.look) => '<span class="voyager-avatar">' + avatarSvg(look, skyLevel(model), { large: true }) + '</span>';
+  const condition = (step) => t(TITLE_TRACKS.includes(step.track) ? 'voyager.unlockTitle' : 'voyager.unlockGrade', { name: name(step) });
   const button = (action, label, { cls = '', attrs = '' } = {}) =>
     '<button type="button" data-voyager-do="' + esc(action) + '" class="' + cls + '"' + attrs + '>' + label + '</button>';
   const bar = (have, total, label) =>
@@ -169,23 +170,29 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       draft ??= { ...model.look };
       const coming = model.nextItem;
       const changed = SLOTS.some((key) => draft[key] !== model.look[key]);
+      // A locked item can be tried on, never saved: its condition is said instead.
+      const waiting = SLOTS.map((key) => model.items.find((item) => item.slot === key && item.id === draft[key])).find((item) => !item.unlocked);
+      // The illustrated collection, whole from the start; a first drawing only for who earned it.
+      const shelf = model.items.filter((item) => item.slot === slot && (item.art || item.unlocked)), art = shelf.filter((item) => item.art);
+      const owned = art.filter((item) => item.unlocked).length;
       return {
         title: t('voyager.avatar'),
         body:
-          '<div class="voyager-preview">' + avatar(model, draft) + '</div>' +
-          '<div class="voyager-tabs">' + SLOTS.map((key) => button('slot:' + key, esc(t('voyager.' + key)), { attrs: ' aria-pressed="' + (slot === key) + '"' })).join('') + '</div>' +
-          '<ul class="voyager-items">' +
-          model.items.filter((item) => item.slot === slot).map((item) => {
+          '<div class="voyager-preview">' + avatar(model, draft) + '<span class="voyager-avatar">' + avatarSvg(draft, skyLevel(model)) + '</span></div>' +
+          '<div class="voyager-tabs">' + SLOTS.map((key) => button('slot:' + key, esc(t('voyager.' + key)) + ' <small>' + model.items.filter((item) => item.slot === key && item.art).length + '</small>', { attrs: ' aria-pressed="' + (slot === key) + '"' })).join('') + '</div>' +
+          '<p class="voyager-owned"><b>' + esc(t('voyager.owned', { count: owned, total: art.length })) + '</b></p><ul class="voyager-items">' +
+          shelf.map((item) => {
             const chosen = draft[slot] === item.id, step = item.step && stepById(item.step);
-            const state = !item.unlocked ? t('voyager.locked') + ' · ' + name(step) : chosen ? '✓ ' + t('voyager.equipped') : t('voyager.choose');
+            const state = !item.unlocked ? name(step) : chosen ? '✓ ' + t('voyager.equipped') : t('voyager.choose');
             return '<li>' + button('item:' + item.id,
-              '<span class="voyager-avatar">' + avatarSvg({ ...draft, [slot]: item.id }, skyLevel(model)) + '</span><b>' + esc(itemName(item)) + '</b><small>' + esc(state) + '</small>',
-              { attrs: ' aria-pressed="' + chosen + '"' + (item.unlocked ? '' : ' disabled') }) + '</li>';
+              '<span class="voyager-avatar">' + avatarSvg({ ...draft, [slot]: item.id }, skyLevel(model)) + '</span><b>' + esc(itemName(item)) + '</b><small>' + (item.unlocked ? '' : '<span class="lumen-sr">' + esc(t('voyager.locked')) + ' · </span>') + esc(state) + '</small>',
+              { attrs: ' aria-pressed="' + chosen + '" data-state="' + (item.unlocked ? 'won' : 'locked') + '"' }) + '</li>';
           }).join('') +
           '</ul>' +
+          (waiting ? '<p class="voyager-wait" role="status">' + esc(condition(stepById(waiting.step))) + '</p>' : '') +
           (coming ? '<p class="voyager-next"><b>' + esc(t('voyager.nextItem')) + '</b> <span>' + esc(name(coming.unlockedBy) + ' · ' + itemName(coming)) + '</span></p>' : '') +
           '<p class="voyager-note">' + esc(t('voyager.preview')) + '</p><div class="voyager-sample">' + avatar(model, draft) + '<span><b>' + esc(nickname()) + '</b><small>' + esc(name(model.grade)) + '</small></span></div>' +
-          button('save', esc(t(busy ? 'voyager.saving' : 'voyager.save')), { cls: 'voyager-primary', attrs: changed ? locked() : ' disabled' }),
+          button('save', esc(t(busy ? 'voyager.saving' : 'voyager.save')), { cls: 'voyager-primary', attrs: changed && !waiting ? locked() : ' disabled' }),
       };
     },
   };
@@ -319,12 +326,15 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     const reveal = $('skyReveal'), model = voyager.model();
     $('voyagerNews')?.remove();
     if (!news || !model || !reveal || reveal.hidden) return;
-    const { step, grade: isGrade, items } = news;
+    const { step, grade: isGrade, items, equipped } = news;
+    const worn = equipped.map((item) => t(item.slot === 'frame' ? 'voyager.newFrame' : 'voyager.newHalo') + ' : ' + itemName(item));
+    const others = items.filter((item) => !equipped.includes(item));
     const line = doc.createElement('button');
     line.type = 'button';
     line.id = 'voyagerNews';
     line.innerHTML = iconSvg(step.track) + '<span><small>' + esc(t(isGrade ? 'voyager.newGrade' : 'voyager.newTitle')) + '</small><strong>' + esc(t('voyager.youBecome', { name: name(step) })) + '</strong>' +
-      (items.length ? '<small>' + esc(t('voyager.unlocked', { items: items.map(itemName).join(', ') })) + '</small>' : '') + '</span><span aria-hidden="true">›</span>';
+      worn.map((text) => '<small>' + esc(text) + '</small>').join('') +
+      (others.length ? '<small>' + esc(t('voyager.unlocked', { items: [...new Set(others.map(itemName))].join(', ') })) + '</small>' : '') + '</span><span aria-hidden="true">›</span>';
     line.onclick = () => (isGrade ? open('grades', undefined, line) : open('title', step.track, line));
     reveal.querySelector('.sky-reveal-actions')?.before(line);
   }
@@ -333,45 +343,54 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
   const plain = (node) => [...(node?.childNodes ?? [])].filter((child) => child.nodeType === 3).map((child) => child.data).join('').trim();
   function target(row) {
     if (row.matches('.is-mine,.lumen-my-position,.duel-me')) return { mine: true };
+    // A simulated time has the starting avatar, like a player without one; its name is never sent.
+    const simulated = row.querySelector('[data-companion-name]');
+    if (simulated) return { simulated: simulated.dataset.companionName };
     const link = row.querySelector('[data-player]');
-    return { who: link?.dataset.player ?? (row.matches('.duel-player') ? plain(row.querySelector('.duel-name')) : row.title) };
+    return { who: link?.dataset.player ?? plain(row.querySelector('.duel-name,.ranking-name,.lumen-rank-name')) };
   }
   function dress(row, look, step, sky) {
     row.dataset.voyager = 'on';
     const face = doc.createElement('span');
     face.className = 'voyager-avatar';
     face.setAttribute('aria-hidden', 'true');
-    face.innerHTML = avatarSvg(look, sky);
+    const medalNode = row.querySelector('.lumen-medal');
+    face.innerHTML = avatarSvg(look, sky, { large: !!medalNode });
     const label = doc.createElement('small');
     label.className = 'voyager-rank-grade';
     label.textContent = step ? name(step) : '';
     const holder = row.querySelector('.ranking-name,.lumen-rank-name,.duel-name') ?? row;
-    const medalNode = row.querySelector('.lumen-medal');
     if (medalNode) medalNode.prepend(face);
     else holder.prepend(face);
     holder.append(label);
   }
+  const shownNames = new Set(), simulatedNames = new Set();
   async function decorate() {
     const model = voyager.model();
     if (!model) return;
     const rows = [...doc.querySelectorAll(ROWS)].filter((row) => !row.dataset.voyager);
     const title = $('playerCardTitle');
-    const others = [];
+    const others = [], card = title && !title.dataset.voyager ? title.textContent.trim() : null;
     for (const row of rows) {
       row.dataset.voyager = 'seen';
-      const { mine, who } = target(row);
+      const { mine, who, simulated } = target(row);
+      if (simulated ?? who) shownNames.add(simulated ?? who);
       if (mine) dress(row, model.look, model.grade, skyLevel(model));
-      else if (who) others.push([row, who]);
+      else if (simulated) {
+        simulatedNames.add(simulated);
+        dress(row, DEFAULT_LOOK, null, 1);
+      } else if (who) others.push([row, who]);
     }
-    if (title && !title.dataset.voyager) {
+    if (card) {
       title.dataset.voyager = 'seen';
-      others.push([title, title.textContent.trim()]);
+      if (simulatedNames.has(card)) dress(title, DEFAULT_LOOK, null, 1);
+      else if (shownNames.has(card)) others.push([title, card]);
     }
     if (!others.length) return;
     const looks = await voyager.looks(others.map(([, who]) => who));
     for (const [row, who] of others) {
-      const look = looks.get(who.toLowerCase().trim());
-      if (!look || !row.isConnected || row.dataset.voyager === 'on') continue;
+      if (!row.isConnected || row.dataset.voyager === 'on') continue;
+      const look = looks.get(who.toLowerCase().trim()) ?? DEFAULT_LOOK;
       const step = stepById(look.grade);
       dress(row, look, step, step?.track === 'sky_master' ? step.level : 1);
     }
@@ -388,6 +407,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     if (changes.some((change) => [...change.addedNodes].some((node) => node.nodeType === 1 && !node.matches('.voyager-avatar,.voyager-rank-grade')))) soon();
   });
   observer.observe(doc.body, { childList: true, subtree: true });
+  doc.addEventListener('error', repairArt, true);
   const reveal = $('skyReveal');
   const revealClosed = new win.MutationObserver(() => {
     if (reveal.hidden) {
@@ -403,11 +423,11 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
   }
   return {
     open,
-    update(fresh = []) {
+    update({ fresh = [], equipped = {} } = {}) {
       const model = voyager.model();
       if (!model) return;
       const found = celebration({ ...model, fresh: fresh.map(stepById).filter(Boolean) });
-      if (found) news = found;
+      if (found) news = { ...found, equipped: model.items.filter((item) => equipped[item.slot] === item.id) };
       undress();
       renderCard(model);
       announce();
@@ -416,6 +436,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     },
     remove() {
       observer.disconnect();
+      doc.removeEventListener('error', repairArt, true);
       revealClosed.disconnect();
       win.clearTimeout(timer);
       close();
