@@ -25,7 +25,7 @@ export function voyagerStyles(document) {
   return ready;
 }
 
-export function createVoyagerView({ document: doc, t, locale, voyager, nickname, online, hold, onInvite, onCareer = () => {}, onAvatar = () => {} }) {
+export function createVoyagerView({ document: doc, t, locale, voyager, nickname, online, hold, onInvite, onCareer = () => {}, onAvatar = () => {}, onPraised = () => {} }) {
   const win = doc.defaultView;
   const $ = (id) => doc.getElementById(id);
   const word = (group, id, values) => t('voyager.' + group + '.' + id, values);
@@ -475,6 +475,31 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     render();
   }
 
+  // --- Congratulations (#1614) ------------------------------------------------------------
+  // One card for everything won since the last one, opened by the caller on a calm screen only.
+  let gains = [];
+  screens.praise = (model) => {
+    const [main, ...others] = gains;
+    const isGrade = !TITLE_TRACKS.includes(main.track);
+    const won = model.items.filter((item) => item.art && gains.some((step) => step.id === item.step)).map(itemName);
+    return {
+      title: t('voyager.praise'),
+      body:
+        '<div class="voyager-praise">' + iconSvg(main.track) + '<small>' + esc(t(isGrade ? 'voyager.newGrade' : 'voyager.newTitle')) + '</small><strong>' + esc(t('voyager.youBecome', { name: name(main) })) + '</strong>' +
+        (others.length ? '<div class="voyager-medals">' + others.map((step) => medal(step)).join('') + '</div>' : '') +
+        (won.length ? '<p>' + esc(t('voyager.unlocked', { items: [...new Set(won)].join(', ') })) + '</p>' : '') + '</div>' +
+        button('close', esc(t('voyager.praiseGo')), { cls: 'voyager-primary' }) +
+        button(isGrade ? 'grades' : 'title:' + main.track, esc(t(isGrade ? 'voyager.seeSpace' : 'voyager.praiseSee')), { cls: 'voyager-secondary' }),
+    };
+  };
+  function praise(steps) {
+    if (view || !steps.length || !voyager.model()) return false;
+    gains = steps;
+    open('praise');
+    onPraised();
+    return true;
+  }
+
   // --- The result screen --------------------------------------------------------------
   // One quiet line in the existing result: no dialog, no step added before « Quête suivante ».
   let news = null;
@@ -491,7 +516,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     line.innerHTML = iconSvg(step.track) + '<span><small>' + esc(t(isGrade ? 'voyager.newGrade' : 'voyager.newTitle')) + '</small><strong>' + esc(t('voyager.youBecome', { name: name(step) })) + '</strong>' +
       worn.map((text) => '<small>' + esc(text) + '</small>').join('') +
       (others.length ? '<small>' + esc(t('voyager.unlocked', { items: [...new Set(others.map(itemName))].join(', ') })) + '</small>' : '') + '</span><span aria-hidden="true">›</span>';
-    line.onclick = () => (isGrade ? open('grades', undefined, line) : open('title', step.track, line));
+    line.onclick = () => (onPraised(), isGrade ? open('grades', undefined, line) : open('title', step.track, line));
     reveal.querySelector('.sky-reveal-actions')?.before(line);
   }
 
@@ -585,6 +610,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
   }
   return {
     open,
+    praise,
     createCareer,
     update({ fresh = [], equipped = {} } = {}) {
       const model = voyager.model();
