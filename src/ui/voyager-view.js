@@ -246,10 +246,44 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     });
     doc.body.append(root);
   }
+  // #1601: the system Back closes this dialog and nothing else, like lumen-dialog.js.
+  const history = win.history;
+  let entry = null,
+    leaving = 0;
+  function remember() {
+    if (leaving) return;
+    try {
+      const token = 'voyager' + Date.now().toString(36);
+      history.pushState({ ...history.state, lumenDialog: token }, '');
+      entry = token;
+    } catch {
+      /* Without an entry of its own, the dialog still closes by its cross and Escape. */
+    }
+  }
+  function forget() {
+    const mine = entry && history.state?.lumenDialog === entry;
+    entry = null;
+    if (!mine) return;
+    leaving++;
+    win.lumenDialogBack = true;
+    history.back();
+  }
+  function onBack() {
+    if (leaving) {
+      leaving--;
+      // Cleared once every popstate listener has run its own microtask.
+      win.queueMicrotask(() => win.queueMicrotask(() => (win.lumenDialogBack = false)));
+    } else if (entry && history.state?.lumenDialog !== entry) {
+      entry = null;
+      close();
+    }
+  }
+  win.addEventListener('popstate', onBack);
   function open(next, track, from = doc.activeElement) {
     if (!voyager.model()) return;
     if (!root) build();
     if (root.hidden) {
+      remember();
       // Mon espace closes behind it: its button takes the focus back.
       const inMenu = from?.closest?.('#mobileAuthPopover');
       origin = inMenu ? $('mobileAccount') : from;
@@ -270,6 +304,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
   function close() {
     if (!root || root.hidden) return;
     root.hidden = true;
+    forget();
     view = draft = null;
     release?.();
     release = null;
@@ -440,6 +475,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       revealClosed.disconnect();
       win.clearTimeout(timer);
       close();
+      win.removeEventListener('popstate', onBack);
       undress();
       $('mobileAccount')?.classList.remove('has-voyager');
       for (const id of ['voyagerCard', 'voyagerModal', 'voyagerNews']) $(id)?.remove();
