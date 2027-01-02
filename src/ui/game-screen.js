@@ -1,7 +1,7 @@
 import {createPodium} from './podium.js';
 import {createV2Competition} from './v2-competition.js';
 import {createCompetitionRanking} from './competition-ranking.js';
-import {readCompanions} from './companions.js';
+import {mayHaveCompanions,readCompanions} from './companions.js';
 import {createPlayerDuels,createVirtualDuels,virtualDuelId,rankingTarget,rememberTarget,takeTarget,duelErrorKey} from '../campaign/player-duels.js';
 import {createPlayerCard} from './player-card.js';
 import {createDailyAttemptStorage} from '../persistence/daily-attempt-storage.js';
@@ -2401,10 +2401,10 @@ async function readRankingCompanions(args){
  return now.owner===owner&&now.client===client?list:[];
 }
 const competitionLists=new WeakMap();
-function mountCompetitionList(target,args,initial=null){
+function mountCompetitionList(target,args,initial=null,companions=null){
  if(!v2Shell.active()||!target)return;
  competitionLists.get(target)?.clear();
- const view=createCompetitionRanking({document,t,owner:()=>lumenUser?.id,listOnly:true,quest:args.p_kind==='quest'?{id:args.p_id,gridRevision:args.p_grid_revision}:null,loadCompanions:()=>readRankingCompanions(args),value:row=>args.p_kind==='week'?t('daily.weekPoints',{count:row.points}):formatDuration(row.score),loadPage:(offset,limit)=>initial&&offset===3?Promise.resolve({...initial,rows:initial.rows.filter(r=>r.position>3)}):readCompetitionPage({...args,p_offset:offset,p_limit:limit}),onPage:data=>{if(competitionLists.get(target)!==view)return;if(args.p_kind==='daily'){const podium=target.querySelector(':scope > .lumen-podium');if(podium)podium.replaceWith(createPodium(document,data.top,{value:row=>formatDuration(row.score),t,label:t('ranking.top')}));const count=target.querySelector('.daily-board-count');if(count)count.textContent=t(args.p_scope==='friends'?'daily.friendsCount':'daily.participantCount',{count:data.participants})}for(const card of target.querySelectorAll('.lumen-my-position,.ranking-personal.ranking-mine'))card.hidden=data.rows.some(r=>r.mine)}});
+ const view=createCompetitionRanking({document,t,owner:()=>lumenUser?.id,listOnly:true,quest:args.p_kind==='quest'?{id:args.p_id,gridRevision:args.p_grid_revision}:null,loadCompanions:()=>companions??readRankingCompanions(args),value:row=>args.p_kind==='week'?t('daily.weekPoints',{count:row.points}):formatDuration(row.score),loadPage:(offset,limit)=>initial&&offset===3?Promise.resolve({...initial,rows:initial.rows.filter(r=>r.position>3)}):readCompetitionPage({...args,p_offset:offset,p_limit:limit}),onPage:(data,shown)=>{if(competitionLists.get(target)!==view)return;if(args.p_kind==='daily'){const podium=target.querySelector(':scope > .lumen-podium');if(podium)podium.replaceWith(createPodium(document,shown.top,{value:row=>formatDuration(row.score),t,label:t('ranking.top')}));const count=target.querySelector('.daily-board-count');if(count)count.textContent=t(args.p_scope==='friends'?'daily.friendsCount':'daily.participantCount',{count:data.participants})}for(const card of target.querySelectorAll('.lumen-my-position,.ranking-personal.ranking-mine'))if(!view.root.contains(card))card.hidden=shown.mineListed}});
  competitionLists.set(target,view);target.append(view.root);void view.load();
 }
 // Jouer V2 home (option B): Défi du jour first, then the current quest. No request:
@@ -4186,7 +4186,7 @@ function guestRankingSession(){return !lumenUser&&!qaActive&&!authSessionPending
 const rankingContext=()=>{const g=guestRankingSession();return g?{owner:g.owner,client:g.client,nickname:'',qa:false,guest:true}:{owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive}};
 const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,guestPending:(id,op)=>guestRanking?.pending(id,op),currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
 let invalidateRevisedQuestStats=()=>{};
-const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(update.state==='ready'&&!questReview&&inheritsQuestRecord(update.quest))invalidateRevisedQuestStats(update.quest.constellationId);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t,
+const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(update.state==='ready'&&!questReview&&inheritsQuestRecord(update.quest))invalidateRevisedQuestStats(update.quest.constellationId);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data,update.data.companions)},loadCompanions:(quest,board)=>mayHaveCompanions(board)?readRankingCompanions(questBoardArgs(quest)):[],onGroups:(quest,origin)=>openGroupRanking(quest,origin),t,
  // #1371: a guest's « withdrawn » board may be a merge into an account in another browser.
  mergedElsewhere:owner=>rankingContext().guest&&guestRanking?guestRanking.mergedElsewhere(owner):false});
 // #974: the only general ranking exposed is the adventure ranking.
@@ -6803,7 +6803,7 @@ function renderVictoryRank(update){
  if(!tile||!victoryFacts||tile.hidden||document.getElementById('skyReveal')?.hidden)return;
  if(update?.quest?.id&&victoryFacts.questId&&update.quest.id!==victoryFacts.questId)return;
  if(update?.state!=='ready'){tile.className='victory-rank victory-rank-pending';tile.textContent=t(update?.state==='offline'?'ranking.shortOffline':'ranking.shortLoading');return}
- const data=update.data||{},summary=rankSummary({state:'ready',top:data.top??data.rows??[],personal:data.personal??data.rows?.find(r=>r.mine)??null},t);
+ const data=update.data||{},summary=rankSummary({state:'ready',top:data.top??data.rows??[],personal:data.personal??data.rows?.find(r=>r.mine)??null,companions:data.companions},t);
  tile.className='victory-rank'+(summary.rank&&summary.rank.position<=3?' victory-rank-podium victory-rank-'+summary.rank.position:'');
  tile.replaceChildren();
  const strong=document.createElement('strong');strong.textContent=summary.label||t('ranking.notRanked');tile.append(strong);

@@ -951,10 +951,9 @@ compris) et « ✦ Mon ciel » (refermer). Pas de « Quête suivante ». Hors cr
 rien n'est écrit (`src/ui/quest-review.js`). Les égalités et l'ordre déterministe restent calculés sur tous
 les scores côté serveur. Aucun défilement de liste ou de page.
 
-Depuis #1545, plus aucun Écho n'occupe le podium : il montre les seuls humains, un à trois.
-Dans la liste de comparaison d'une quête, des temps simulés complètent jusqu'à dix lignes, podium compris
-s'il manque des joueurs (#1580) : mêmes lignes que les joueurs, une seule phrase générale sous la liste, et
-le rang officiel du joueur écrit à part (`docs/VIRTUAL_COMPANIONS_1545.md`).
+Depuis le 02/01/2027 (#1580), le podium et la liste d'une quête ou du Défi du jour suivent un seul ordre, celui
+des temps : des temps simulés complètent jusqu'à dix lignes et se rangent comme les autres, podium compris,
+sans étiquette. « Aide LUMEN › Classements » le dit, et le rang officiel du joueur est écrit à part (`docs/VIRTUAL_COMPANIONS_1545.md`).
 Aucun faux effectif humain ou percentile. Participation automatique sous pseudo
 unique après activation juridique et information ; opposition persistante et
 réinscription explicite depuis Compte. Réseau/API indisponible : classement
@@ -1350,7 +1349,7 @@ screen on every device, the winding path, the height tiers and the position memo
 - **Full quest ranking from a victory (#1569, owner 30/12).** A guest ranked under its
   temporary session gets the same rank tile as an account. The whole tile opens « Classement
   de la quête »: podium, own position, places 4 to 13 then pages of 10, the virtual
-  companions as time marks with their note, general board only (no friends tab, no
+  companions sorted by time like every row (#1580), general board only (no friends tab, no
   points scale). Closing it returns to the summary, focus on the tile. Reading writes
   nothing; a quest review keeps its own list under the podium.
 

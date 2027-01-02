@@ -68,6 +68,10 @@
     "20270101111000_companions_podium_1580.sql": {
       "older_client": "works",
       "why": "Même lecture, même forme de réponse, temps simulés repoussés derrière les premiers joueurs. Un client plus ancien affiche la liste reçue ; un client plus récent sans la migration aussi."
+    },
+    "20270102100000_companions_equal_order_1580.sql": {
+      "older_client": "works",
+      "why": "Même lecture, même forme de réponse : les temps simulés ne sont plus repoussés derrière le 3e joueur. Un client plus ancien les affiche dans la liste, son podium reste humain dès 3 joueurs ; un client plus récent sans la migration trie les temps reçus."
     }
   }
 }

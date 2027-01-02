@@ -10,7 +10,7 @@ import {
   takeTarget,
   virtualDuelId,
 } from '../src/campaign/player-duels.js';
-import { createPodium, createRankRow, createCompanionRow, htmlDocument } from '../src/ui/podium.js';
+import { createPodium, createRankRow, htmlDocument } from '../src/ui/podium.js';
 import { CAMPAIGN_ATTEMPT_KEY, createDailyAttemptStorage } from '../src/persistence/daily-attempt-storage.js';
 import { duelFromChallenge, duelOutcome, renderDuelCard } from '../src/campaign/duel-view.js';
 import fr from '../src/ui/locales/fr/duel.js';
@@ -53,7 +53,7 @@ test('names are buttons for other players and companions, never for me', () => {
   assert(!/<button/.test(createRankRow(doc, row({ mine: true }), { t }).outerHTML));
   assert(!/<button/.test(createPodium(doc, [row({ virtual: true, position: 1 })], { t }).outerHTML));
   assert.match(createPodium(doc, [row({ position: 1 })], { t }).outerHTML, /data-player=/);
-  const companion = createCompanionRow(doc, { id: 7, nickname: 'Vega77', score: 74 }, { t }).outerHTML;
+  const companion = createRankRow(doc, { id: 7, nickname: 'Vega77', score: 74, line: 2, companion: true }, { t }).outerHTML;
   assert.match(companion, /data-companion-id="7"/);
   assert(!/data-player=/.test(companion), 'a companion is never a player to befriend');
 });

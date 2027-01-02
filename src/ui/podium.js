@@ -3,8 +3,8 @@
 // seasonal days) and private circles. One builder for DOM and for HTML strings
 // (htmlDocument), one class contract and one stylesheet section (styles.css « #974
 // LUMEN podium »). Pure presentation: ranks, ties and values always come from the
-// server. Virtual companions (#1545) are never in the official ranking; the comparison list of a
-// quest shows them like any row, under one general notice (#1580, companions.js).
+// server. Virtual companions (#1545) are never in the official ranking; a comparison shows them
+// like any row, podium included, and the game rules say so (#1580, companions.js).
 //
 // Class contract (kept from the quest podium so victory layouts stay stable):
 //   ol.lumen-podium.ranking-podium > li.lumen-step.ranking-row.ranking-step-N
@@ -63,7 +63,7 @@ function playerName(doc, className, row, t) {
   const link = node(doc, 'button', 'player-link', row.nickname);
   link.setAttribute('type', 'button');
   link.setAttribute('aria-label', t('playerCard.open', {name: row.nickname}));
-  // A companion is never a player to befriend: its card says what it is.
+  // A companion is never a player to befriend: its card only offers a training duel.
   if (row.companion) Object.assign(link.dataset, {companionId: String(row.id), companionName: String(row.nickname), companionScore: String(row.score)});
   else link.dataset.player = String(row.nickname);
   name.append(link);
@@ -79,10 +79,11 @@ export function createPodium(doc, top, {value = (r) => r.value, t = (k) => k, yo
     li.setAttribute('title', String(row.nickname ?? ''));
     const medal = node(doc, 'span', 'lumen-medal');
     medal.setAttribute('aria-hidden', 'true');
-    medal.append(node(doc, 'span', 'lumen-medal-rank', row.place ?? row.position));
+    const shown = row.line ?? row.place ?? row.position;
+    medal.append(node(doc, 'span', 'lumen-medal-rank', shown));
     li.append(
       medal,
-      node(doc, 'span', cls('lumen-sr', 'ranking-place'), row.place ?? row.position),
+      node(doc, 'span', cls('lumen-sr', 'ranking-place'), shown),
       // A pop-up keeps one cross and one action: its podium is read, not tapped.
       withPreviousGrid(doc, players ? playerName(doc, 'ranking-name', row, t) : node(doc, 'span', 'ranking-name', row.nickname), row, t),
       node(doc, 'span', cls('ranking-time', 'lumen-value'), value(row)),
@@ -93,19 +94,13 @@ export function createPodium(doc, top, {value = (r) => r.value, t = (k) => k, yo
   return list;
 }
 
+// #1580: a simulated time has the row of a player. `line` is the place in the comparison;
+// the official place stays in `data-place`, which a simulated time never has.
 export function createRankRow(doc, row, {value = (r) => r.value, t = (k) => k} = {}) {
-  const li = node(doc, 'li', cls('lumen-rank-row', row.mine && 'is-mine'));
-  li.dataset.place = String(row.place);
+  const li = node(doc, 'li', cls('lumen-rank-row', row.mine && 'is-mine', row.companion && 'is-companion'));
+  if (!row.companion) li.dataset.place = String(row.place);
   li.append(node(doc, 'span', 'lumen-rank', row.line ?? row.place), withPreviousGrid(doc, playerName(doc, 'lumen-rank-name', row, t), row, t), node(doc, 'span', 'lumen-rank-value', value(row)));
   if (row.mine) li.append(node(doc, 'span', 'lumen-sr', t('ranking.you')));
-  return li;
-}
-
-// #1580: a simulated time has the same row as a player. Its number is the line of the
-// comparison list (comparisonLines), never an official place: no `data-place`.
-export function createCompanionRow(doc, row, {value = (r) => r.value, t = (k) => k} = {}) {
-  const li = node(doc, 'li', cls('lumen-rank-row', 'is-companion'));
-  li.append(node(doc, 'span', 'lumen-rank', row.line), playerName(doc, 'lumen-rank-name', {...row, companion: true}, t), node(doc, 'span', 'lumen-rank-value', value(row)));
   return li;
 }
 

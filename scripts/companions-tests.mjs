@@ -1,18 +1,20 @@
-// #1545: the virtual companions in the lists. Pure presentation: ranks, podium and
-// headcount always come from the human ranking.
+// #1545 / #1580: the virtual companions in a comparison. Pure presentation: official ranks
+// and headcount always come from the human ranking.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { test } from 'node:test';
 import {
   companionList,
   companionScope,
-  comparisonLines,
+  companionsAhead,
   comparisonPodium,
-  mergeCompanions,
+  comparisonRows,
+  mayHaveCompanions,
   readCompanions,
 } from '../src/ui/companions.js';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
 import { companionCsv } from './companion-export.mjs';
-import { createCompanionRow, createRankRow, htmlDocument } from '../src/ui/podium.js';
+import { createPodium, createRankRow, htmlDocument } from '../src/ui/podium.js';
 
 const thirty = companionList({
   version: 1,
@@ -23,42 +25,40 @@ const humans = (n, step = 10) =>
 // The pages exactly as the screen asks for them: 13 rows, then 10 by 10.
 function pages(rows, companions) {
   const result = [];
-  let after = null;
+  let previous = null;
   for (let offset = 0; ; ) {
     const page = rows.slice(offset, offset + (offset ? 10 : 13));
     const more = offset + page.length < rows.length;
-    result.push(mergeCompanions(page, companions, { after, more }));
-    after = page.filter((r) => r.position > 3).at(-1)?.score ?? null;
+    result.push(comparisonRows(page, companions, { previous, more }));
+    previous = page.at(-1);
     if (!more) return result;
     offset += page.length;
   }
 }
+// The server's rule: equal times share a place.
+const ranked = (scores) =>
+  [...scores]
+    .sort((a, b) => a - b)
+    .map((score, i, all) => ({ position: i + 1, place: all.indexOf(score) + 1, nickname: 'H' + i, score }));
 
-test('every companion is reachable exactly once, whatever the number of players', () => {
+test('over the pages: every row once, in time order, with its place in the comparison', () => {
   for (const n of [0, 1, 2, 3, 4, 7, 10, 13, 14, 23, 31, 60])
     for (const step of [0, 1, 7, 10, 300]) {
-      const all = pages(humans(n, step), thirty).flat();
+      const players = ranked(humans(n, step).map((r) => r.score));
+      const all = pages(players, thirty).flat();
       const name = n + ' players, step ' + step;
-      assert.equal(all.filter((r) => r.companion).length, 30, name);
       assert.equal(new Set(all.filter((r) => r.companion).map((r) => r.id)).size, 30, name);
+      assert.equal(all.length, n + 30, name);
       assert.deepEqual(
-        all.filter((r) => !r.companion).map((r) => r.position),
-        humans(n).slice(3).map((r) => r.position),
-        name + ': the human order and ranks are untouched',
+        all.filter((r) => !r.companion).map((r) => [r.position, r.place]),
+        players.map((r) => [r.position, r.place]),
+        name + ': the official order and places are untouched',
       );
       const scores = all.map((r) => r.score);
       assert.deepEqual(scores, [...scores].sort((a, b) => a - b), name + ': times in order');
+      assert.deepEqual(all.map((r) => r.line), scores.map((s) => scores.indexOf(s) + 1), name + ': places');
       assert(!all.some((r) => r.companion && ('place' in r || 'position' in r || r.mine)));
     }
-});
-
-test('a companion comes after a player with the same time, never on the podium', () => {
-  const rows = humans(4, 10);
-  const merged = mergeCompanions(rows, [{ id: 1, score: 1, companion: true }, { id: 2, score: 80, companion: true }]);
-  assert.deepEqual(
-    merged.map((r) => r.id ?? r.nickname),
-    [1, 'H3', 2],
-  );
 });
 
 test('only the general list of a quest or of a day is read; a refusal leaves the ranking alone', async () => {
@@ -92,41 +92,72 @@ test('only the general list of a quest or of a day is read; a refusal leaves the
   );
 });
 
-test('#1580: a simulated time has the row of a player, without a badge nor an official place', () => {
+test('#1580: a simulated time has the row and the podium step of a player, without a badge', () => {
   const options = { value: (r) => r.score + ' s', t: (k) => k };
-  const html = createCompanionRow(htmlDocument(), { ...thirty[0], nickname: '<b>', line: 4 }, options).outerHTML;
-  const player = createRankRow(htmlDocument(), { place: 4, nickname: '<b>', score: 60 }, options).outerHTML;
-  assert.match(html, /<span class="lumen-rank">4<\/span>/);
-  assert(!/data-place|data-player=|is-mine|virtual|✧|<small/i.test(html), html);
   // Same structure and same texts: only the data behind the tap differs.
-  const shape = (row) => row.replace(/ data-[a-z-]+="[^"]*"/g, '').replace(' is-companion', '');
-  assert.equal(shape(html), shape(player));
+  const shape = (html) => html.replace(/ data-[a-z-]+="[^"]*"/g, '').replace(' is-companion', '');
+  const mark = { ...thirty[0], nickname: '<b>', line: 2 };
+  const player = { place: 2, nickname: '<b>', score: 60 };
+  const row = createRankRow(htmlDocument(), mark, options).outerHTML;
+  assert.match(row, /<span class="lumen-rank">2<\/span>/);
+  assert(!/data-place|data-player=|is-mine|virtual|✧|<small/i.test(row), row);
+  assert.equal(shape(row), shape(createRankRow(htmlDocument(), player, options).outerHTML));
+  const step = (r) => shape(createPodium(htmlDocument(), [{ ...r, position: 1 }], options).outerHTML);
+  assert.equal(step(mark), step(player));
 });
 
-test('#1580: the comparison has ten lines; the podium is completed only when players are missing', () => {
-  for (const n of [0, 1, 2, 3, 4, 9, 10, 11]) {
-    const players = humans(n);
-    const marks = thirty
-      .slice(0, Math.max(0, 10 - n))
-      .map((c, i) => ({ ...c, score: (players[Math.min(n, 3) - 1]?.score ?? 0) + 4 + i * 6 }));
-    const { top, rest } = comparisonPodium(players.slice(0, 3), marks);
-    assert.equal(top.length, 3, n + ' players');
-    assert.deepEqual(top.slice(0, n).map((r) => r.nickname), players.slice(0, 3).map((r) => r.nickname), 'players first');
-    assert.deepEqual(top.map((r) => r.position), [1, 2, 3]);
-    const list = comparisonLines(mergeCompanions(players, rest), marks, n);
-    assert.equal(top.length + list.length, Math.max(10, n), n + ' players');
-    assert.deepEqual(list.map((r) => r.line), list.map((_, i) => i + 4), n + ' players: lines in order');
-    // The official data of a player is never rewritten.
-    assert.deepEqual(list.filter((r) => !r.companion).map((r) => r.place), players.slice(3).map((r) => r.place));
+test('#1580: 0 to 11 players: ten lines, and a full podium that continues into the list', () => {
+  for (const n of [0, 1, 2, 3, 4, 9, 10, 11])
+    for (const first of [30, 75, 9000]) {
+      const marks = thirty.slice(0, Math.max(0, 10 - n));
+      const all = comparisonRows(ranked(Array.from({ length: n }, (_, i) => first + i * 9)), marks);
+      const { top, rest } = comparisonPodium(all);
+      const name = n + ' players from ' + first;
+      assert.equal(top.length + rest.length, Math.max(10, n), name);
+      assert.deepEqual(top.map((r) => r.position), [1, 2, 3], name);
+      const scores = [...top, ...rest].map((r) => r.score);
+      assert.deepEqual(scores, [...scores].sort((a, b) => a - b), name);
+      assert.equal(new Set([...top, ...rest].map((r) => r.nickname)).size, scores.length, name + ': no duplicate');
+    }
+});
+
+test('#1580: a companion holds the 1st, 2nd, 3rd or 4th time; an equal time shares the place', () => {
+  const players = ranked([50, 60, 70, 80]);
+  const mark = (score) => [{ id: 1, nickname: 'C', score, companion: true }];
+  for (const [score, place] of [[40, 1], [55, 2], [65, 3], [75, 4], [85, 5]]) {
+    const all = comparisonRows(players, mark(score));
+    assert.equal(all.findIndex((r) => r.companion) + 1, place);
+    assert.deepEqual(all.map((r) => r.line), [1, 2, 3, 4, 5]);
+    assert.equal(comparisonPodium(all).top.some((r) => r.companion), place <= 3);
   }
+  assert.deepEqual(comparisonRows(players, mark(60)).map((r) => r.line), [1, 2, 2, 4, 5]);
+  // A player with the official place 1 keeps it, whatever the comparison shows.
+  const shifted = comparisonRows(players, mark(40)).find((r) => r.nickname === 'H0');
+  assert.deepEqual([shifted.place, shifted.line], [1, 2]);
+  assert.equal(companionsAhead(players[0], mark(40)), true);
+  assert.equal(companionsAhead(players[0], mark(50)), false);
+  assert.equal(companionsAhead(null, mark(40)), false);
 });
 
-test('#1580: lines follow shared places and continue on the next page', () => {
-  const rows = [4, 5, 6, 7].map((p) => ({ position: p, place: p === 5 ? 4 : p, nickname: 'H' + p, score: p === 5 ? 80 : p * 20 }));
-  const marks = [{ id: 1, score: 90, companion: true }, { id: 2, score: 130, companion: true }];
-  const lines = (page, after, more) => comparisonLines(mergeCompanions(page, marks, { after, more }), marks, 7).map((r) => r.line);
-  assert.deepEqual(lines(rows, null, false), [4, 4, 6, 7, 8, 9]);
-  assert.deepEqual([...lines(rows.slice(0, 2), null, true), ...lines(rows.slice(2), 80, false)], [4, 4, 6, 7, 8, 9]);
+test('#1580: equal times across two pages keep one place; no read is made for a full ranking', () => {
+  const players = ranked([10, 20, 30, 40, 40, 50]);
+  const marks = [{ id: 1, score: 40, companion: true }, { id: 2, score: 45, companion: true }];
+  const first = comparisonRows(players.slice(0, 4), marks, { more: true });
+  const second = comparisonRows(players.slice(4), marks, { previous: players[3] });
+  assert.deepEqual([...first, ...second].map((r) => r.line), [1, 2, 3, 4, 4, 4, 7, 8]);
+  assert.equal(mayHaveCompanions({ realParticipants: 15 }), false);
+  assert.equal(mayHaveCompanions({ participants: 14 }), true);
+  assert.equal(mayHaveCompanions({}), true);
+});
+
+test('#1580: the game rules say, in every language, that a ranking can include simulated times', async () => {
+  const word = { fr: /simulés/, en: /simulated/, es: /simulados/, de: /simulierte/, it: /simulati/, pt: /simulados/ };
+  for (const [locale, pattern] of Object.entries(word)) {
+    const file = ['fr', 'en', 'es'].includes(locale) ? locale + '/board' : locale;
+    const { default: messages } = await import('../src/ui/locales/' + file + '.js');
+    assert.match(messages['rules.rankings'], pattern, locale);
+  }
+  assert.match(fs.readFileSync('index.html', 'utf8'), /id="helpRankings".*data-game-text="rules\.rankings"/);
 });
 
 test('the export has one line per published grid and refuses an incomplete one', () => {
