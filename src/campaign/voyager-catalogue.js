@@ -178,6 +178,7 @@ export function voyagerModel(data) {
     earned,
     look,
     invites,
+    career: data.career === true,
     streak: { current: count(data.streak?.current), best: count(metrics.dailyStreak) },
     items: ITEMS.map((entry) => ({ ...entry, unlocked: open(entry) })),
     nextItem: nextItem(grade, earned),

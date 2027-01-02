@@ -1564,6 +1564,17 @@ jobs:
               -f scripts/fixtures/cockpit-real-players-1600.sql
           done
           psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/guest-test-journeys-1582.sql
+      - name: Verify the career ranking, from server receipts only (#1598)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20270102140000_voyager_career_1598.sql \
+            -f supabase/migrations/20270102140000_voyager_career_1598.sql \
+            -f scripts/fixtures/voyager-career-1598.sql \
+            -f scripts/fixtures/voyager-avatars-1588.sql \
+            -f scripts/fixtures/voyager-invites-1590.sql
       - name: Verify that account erasure covers every table (keep after all migrations)
         env:
           PGPASSWORD: isolated-test-only

@@ -69,6 +69,10 @@
       "older_client": "works",
       "why": "Éléments ajoutés, identifiants et droits conservés, un champ « equipped ». Un client plus ancien montre l'avatar de départ pour un élément qu'il ne connaît pas ; un client plus récent sans la migration montre la collection, et le serveur refuse les éléments qu'il ne connaît pas."
     },
+    "20270102140000_voyager_career_1598.sql": {
+      "older_client": "works",
+      "why": "Une lecture nouvelle et un champ « career » dans une réponse existante. Un client plus ancien l'ignore ; un client plus récent sans la migration ne montre pas l'entrée du classement."
+    },
     "20270102130000_cockpit_real_players_1600.sql": {
       "older_client": "works",
       "why": "Lectures du cockpit seulement : mêmes noms, mêmes paramètres, même forme de réponse. Un compte marqué « real_player » y est compté ; sans ce marqueur, rien ne change. Aucune écriture."

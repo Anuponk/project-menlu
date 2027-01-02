@@ -4,6 +4,7 @@
 // src/persistence/voyager.js brings the server's answer. Ranks, times and order are never touched.
 import { DEFAULT_LOOK, GRADE_STEPS, GRADE_TRACKS, SLOTS, TITLE_TRACKS, celebration, roman, stepById, stepsOf } from '../campaign/voyager-catalogue.js';
 import { avatarSvg, iconSvg, repairArt } from './voyager-avatar.js';
+import { createCompetitionRanking } from './competition-ranking.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
@@ -198,6 +199,51 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
   };
   const locked = () => (busy || !online() ? ' disabled' : '');
 
+  // --- The career ranking (#1598) --------------------------------------------------------
+  // The shared podium and pages; order, ranks and XP come from the server. One board per tab,
+  // read again at each opening and never rebuilt by a new answer about my own voyage.
+  let scope = 'career';
+  const boards = new Map();
+  screens.career = () => ({
+    title: t('voyager.career'),
+    body:
+      '<div class="voyager-tabs" data-two="true">' + [['career', 'careerAll'], ['month', 'careerMonth']].map(([key, label]) => button('scope:' + key, esc(t('voyager.' + label)), { attrs: ' aria-pressed="' + (scope === key) + '"' })).join('') + '</div>' +
+      '<p class="voyager-note">' + esc(t('voyager.careerNote')) + '</p><div class="voyager-career"></div>',
+  });
+  function careerBoard() {
+    if (!boards.has(scope)) {
+      const shown = scope;
+      const day = (at) => new Intl.DateTimeFormat(locale(), { dateStyle: 'long', timeZone: 'Europe/Paris' }).format(new Date(at));
+      const board = createCompetitionRanking({
+        document: doc, t,
+        owner: () => voyager.active(),
+        value: (row) => xp(row.xp),
+        loadPage: (offset, limit) => voyager.career(shown, offset, limit),
+        caption: (page) => [page.from ?? page.since ? t('voyager.careerSince', { date: day(page.from ?? page.since) }) : '', page.personal ? '' : t('voyager.careerOut')].join(' ').trim(),
+      });
+      boards.set(shown, board);
+      void board.load();
+    }
+    return boards.get(scope).root;
+  }
+  function forgetBoards() {
+    for (const board of boards.values()) board.clear();
+    boards.clear();
+  }
+  // The way in, under the days of « Défis »: that page is drawn by v2-competition.js.
+  function placeCareer() {
+    const days = doc.querySelector('#v2Competition .v2-dates'), known = $('voyagerCareer');
+    if (!days || !voyager.model()?.career) return known?.remove();
+    if (known?.previousElementSibling === days) return;
+    known?.remove();
+    const entry = doc.createElement('button');
+    entry.type = 'button';
+    entry.id = 'voyagerCareer';
+    entry.innerHTML = iconSvg('champion') + '<span>' + esc(t('voyager.career')) + '</span><span aria-hidden="true">›</span>';
+    entry.onclick = () => open('career', undefined, entry);
+    days.after(entry);
+  }
+
   function render() {
     const model = voyager.model();
     if (!model) return close();
@@ -211,6 +257,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     before.setAttribute('aria-label', t('voyager.back'));
     root.querySelector('.voyager-close').setAttribute('aria-label', t('app.close'));
     root.querySelector('.voyager-body').innerHTML = body;
+    root.querySelector('.voyager-career')?.append(careerBoard());
     root.querySelector('.voyager-status').textContent = online() ? status : t('voyager.offline');
     if (focus) [...root.querySelectorAll('[data-voyager-do]')].find((node) => node.dataset.voyagerDo === focus && !node.disabled)?.focus({ preventScroll: true });
   }
@@ -296,6 +343,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     view = { name: next, track };
     draft = tipped = null;
     status = '';
+    forgetBoards();
     root.hidden = false;
     render();
     root.querySelector('.social-card').scrollTop = 0;
@@ -306,6 +354,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     root.hidden = true;
     forget();
     view = draft = null;
+    forgetBoards();
     release?.();
     release = null;
     if (origin?.isConnected) origin.focus({ preventScroll: true });
@@ -344,6 +393,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     if (what === 'invite') return void onInvite(node);
     if (what === 'tip') return showTip(tipped === value ? null : value);
     if (what === 'slot') slot = value;
+    else if (what === 'scope') scope = value;
     else if (what === 'item') draft[slot] = value;
     else if (what === 'save') return void equip({ ...voyager.model()?.look, ...draft });
     else if (what === 'wear') {
@@ -398,6 +448,12 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     if (medalNode) medalNode.prepend(face);
     else holder.prepend(face);
     holder.append(label);
+    const worn = row.closest('.voyager-career') && !medalNode && stepById(look.title);
+    if (!worn) return;
+    const title = doc.createElement('small');
+    title.className = 'voyager-rank-title';
+    title.innerHTML = iconSvg(worn.track) + '<span>' + esc(name(worn)) + '</span>';
+    holder.append(title);
   }
   const shownNames = new Set(), simulatedNames = new Set();
   async function decorate() {
@@ -410,7 +466,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       row.dataset.voyager = 'seen';
       const { mine, who, simulated } = target(row);
       if (simulated ?? who) shownNames.add(simulated ?? who);
-      if (mine) dress(row, model.look, model.grade, skyLevel(model));
+      if (mine) dress(row, { ...model.look, title: model.titles.find((title) => title.track === model.look.title)?.current?.id }, model.grade, skyLevel(model));
       else if (simulated) {
         simulatedNames.add(simulated);
         dress(row, DEFAULT_LOOK, null, 1);
@@ -439,7 +495,8 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
   };
   // Text changes (the clock) are ignored: only new elements can hold a name.
   const observer = new win.MutationObserver((changes) => {
-    if (changes.some((change) => [...change.addedNodes].some((node) => node.nodeType === 1 && !node.matches('.voyager-avatar,.voyager-rank-grade')))) soon();
+    placeCareer();
+    if (changes.some((change) => [...change.addedNodes].some((node) => node.nodeType === 1 && !node.matches('.voyager-avatar,.voyager-rank-grade,.voyager-rank-title')))) soon();
   });
   observer.observe(doc.body, { childList: true, subtree: true });
   doc.addEventListener('error', repairArt, true);
@@ -453,7 +510,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
   if (reveal) revealClosed.observe(reveal, { attributes: true, attributeFilter: ['hidden'] });
 
   function undress() {
-    doc.querySelectorAll('.voyager-rank-grade,.voyager-avatar').forEach((node) => node.closest('#voyagerModal,#voyagerCard') || node.remove());
+    doc.querySelectorAll('.voyager-rank-grade,.voyager-rank-title,.voyager-avatar').forEach((node) => node.closest('#voyagerModal,#voyagerCard') || node.remove());
     doc.querySelectorAll('[data-voyager]:not(link)').forEach((node) => delete node.dataset.voyager);
   }
   return {
@@ -465,6 +522,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       if (found) news = { ...found, equipped: model.items.filter((item) => equipped[item.slot] === item.id) };
       undress();
       renderCard(model);
+      placeCareer();
       announce();
       soon();
       if (view && !busy) render();
@@ -478,7 +536,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       win.removeEventListener('popstate', onBack);
       undress();
       $('mobileAccount')?.classList.remove('has-voyager');
-      for (const id of ['voyagerCard', 'voyagerModal', 'voyagerNews']) $(id)?.remove();
+      for (const id of ['voyagerCard', 'voyagerModal', 'voyagerNews', 'voyagerCareer']) $(id)?.remove();
       doc.querySelector('link[data-voyager]')?.remove();
     },
   };
