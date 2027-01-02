@@ -87,6 +87,26 @@ dessin. Les 8 anciens dessins ne s'affichent qu'aux comptes qui les possèdent.
 Dans les classements, les duels et la fiche joueur, l'avatar et le grade s'ajoutent au nom ; l'ordre, les
 rangs et les temps ne changent pas. Une lecture groupée de 60 noms au plus, gardée 10 minutes.
 
+## Classement de carrière (#1598)
+
+Dans Défis, bouton « Classement de carrière » : onglets « XP cumulés » et « XP du mois », podium, pages de dix,
+position personnelle toujours visible. Migration `20270102140000_voyager_career_1598.sql`.
+
+- **Source** : les reçus de victoire du serveur, depuis le 18/10/2026. Le solde d'XP de la sauvegarde n'est pas
+  utilisé, car un appareil peut le relever ; le plancher « 10 par quête » des grades non plus. Le total peut donc être
+  inférieur aux XP affichés dans Mon espace : l'écran dit depuis quand les XP comptent.
+- **Crédits** : par quête, 15 XP (10 avec indice) à la première réussite et 25 pour le bonus, une seule fois.
+  Un rejeu, une grille remplacée ou une fusion n'ajoute rien deux fois.
+- **Mois** : date de confirmation par le serveur, calendrier de Paris. Une partie jouée hors ligne compte le jour où
+  le serveur la reçoit.
+- **Fusion** : les XP prouvés de l'invité sont copiés sur le compte avec leur date (`career_merged_xp`), car ses reçus
+  sont effacés 30 jours plus tard.
+- **Qui** : comptes enregistrés, avec pseudo, participant aux classements. Ni invité, ni compagnon, ni compte QA
+  (capacité de test ou marque `lumen_qa`, désormais lue par `voyager_human`). Mêmes XP, même rang.
+- **Ouverture** : visible du pilote. En mode « Ouvert à tous », il faut en plus `voyager_control.career`.
+- **Coût** : 0,17 s pour 13 000 reçus (volume actuel), 0,64 s pour 60 000 (PostgreSQL local). Avant d'ouvrir à tous,
+  passer à des totaux tenus à jour.
+
 ## Coût mesuré
 
 Calcul du voyage : 47 ms et 2 Ko de réponse pour un compte de 880 quêtes (PostgreSQL local, catalogue

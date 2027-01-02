@@ -122,4 +122,19 @@
 .voyager-rank-grade{display:block;color:#b9c8e0;font-size:11px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
 .lumen-rank-name>.voyager-rank-grade:empty{display:none}
 .sky-reveal .voyager-rank-grade,.daily-theme .lumen-podium .voyager-rank-grade{display:none}
+
+/* #1598: the career ranking, in the shared podium and rows. */
+#voyagerCareer{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:46px;margin:8px 0;padding:6px 14px;border:1px solid rgba(242,201,107,.6);border-radius:13px;background:linear-gradient(100deg,#3a3014,#14213a);color:#fff;font:inherit;font-weight:800;text-align:left}
+#voyagerCareer svg{width:28px;height:28px;color:var(--lumen-gold,#f2c96b)}
+#voyagerCareer:focus-visible{outline:3px solid #68e7ff;outline-offset:2px}
+.voyager-tabs[data-two=true]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.voyager-career .v2-competition-board{display:flex;flex-direction:column}
+.voyager-career .v2-competition-caption{order:1;margin:8px 0 0;color:#b9c8e0;font-size:12px;line-height:1.45}
+.voyager-career .lumen-my-position{order:2;position:sticky;bottom:0;margin-bottom:0;background:#12324a;box-shadow:0 -10px 18px #0b1a2c}
+.voyager-career .lumen-rank-row{grid-template-columns:24px minmax(0,1fr) auto;gap:8px;padding-inline:10px}
+@media(max-width:360px){.voyager-career .lumen-my-position{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"label label label" "rank name value";gap:0 8px;padding:6px 10px}.voyager-career .lumen-my-icon{display:none}.voyager-career .lumen-rank-value,.voyager-career .lumen-my-position .lumen-rank-value{font-size:13px}}
+.voyager-career .v2-competition-pages button{min-height:44px}
+.voyager-rank-title{display:flex;align-items:center;gap:4px;color:var(--lumen-gold,#f2c96b);font-size:11px;font-weight:700;line-height:1.2}
+.voyager-rank-title svg{flex:none;width:14px;height:14px}
+.voyager-rank-title span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(prefers-reduced-motion:no-preference){.voyager-bar i{transition:width .3s ease-out}}

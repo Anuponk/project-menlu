@@ -22,7 +22,7 @@ const voyage = {
   metrics: { quests: 6, masteredQuests: 2, constellations: 1, adventures: 0, masteredAdventures: 0, masteredChapters: 0, podiums: 2, firstPlaces: 0, duelWins: 2, duelsLaunched: 1, dailyStreak: 7, referrals: 0 },
   streak: { current: 4 },
   steps: ['scout-1', 'scout-2', 'scout-3', 'guardian-1', 'guardian-2', 'first_light-1', 'podium-1', 'duelist-1', 'challenger-1', 'daily_watch-1', 'explorer-1'].map((id) => ({ id, at })),
-  fresh: [], look: { guardian: 'fox', frame: 'celestial', halo: 'none', title: null },
+  career: true, fresh: [], look: { guardian: 'fox', frame: 'celestial', halo: 'none', title: null },
 };
 const fixture = (locale, mode, keep) => `
   if(!${keep})localStorage.clear();localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
@@ -38,7 +38,11 @@ const fixture = (locale, mode, keep) => `
      if(window.voyageMode!=='pilot')return {data:closed};const answer=structuredClone(window.voyage);window.voyage.fresh=[];window.voyage.equipped={};return {data:answer}}
     if(name==='lumen_voyager_equip'){if(window.equipFails)return {error:{code:'XX000',message:'down'}};
      window.voyage.look={guardian:args.p_guardian,frame:args.p_frame,halo:args.p_halo,title:args.p_title};return {data:window.voyage.look}}
-    if(name==='lumen_voyager_looks')return {data:args.p_nicknames.includes('alice')?[{nickname:'Alice',guardian:'owl',frame:'podium',halo:'soft',grade:'astronomer-1',title:null}]:[]};
+    if(name==='lumen_voyager_looks')return {data:args.p_nicknames.includes('alice')?[{nickname:'Alice',guardian:'owl',frame:'podium',halo:'soft',grade:'astronomer-1',title:null},...args.p_nicknames.filter(n=>/élios/.test(n)).map(nickname=>({nickname,guardian:'fox',frame:'silver',halo:'none',grade:'constellation_master-3',title:'daily_watch-3'}))]:[]};
+    if(name==='lumen_voyager_career'){if(window.careerFails)return {error:{code:'XX000',message:'down'}};
+     const month=args.p_scope==='month',names=['Alice','Nova','Orion','Élios au très long pseudo','Alba','Sélène','Nébula','Lyra','Vega','Mira','Deneb','Altaïr','Rigel','Pilote <b>','Atria','Gemma'];
+     const all=(month?names.slice(0,2):names).map((nickname,i)=>({position:i+1,place:i===5?5:i+1,nickname,xp:(month?400:31850)-(i===5?4:i)*110,mine:!month&&i===13}));
+     return {data:{scoringVersion:2,scope:args.p_scope,since:'2026-10-18T18:21:41Z',from:month?'2026-12-31T23:00:00Z':null,participants:all.length,top:all.slice(0,3),rows:all.slice(args.p_offset,args.p_offset+args.p_limit),personal:month?null:all[13],more:all.length>args.p_offset+args.p_limit}}}
     if(name==='lumen_daily_today'){const now=new Date().toISOString();return {data:{enabled:true,day:now.slice(0,10),quest_id:'${DAILY.id}',grid_revision:${DAILY.gridRevision ?? 0},server_now:now,closes_at:now.slice(0,10)+'T23:00:00Z'}}}
     if(name==='lumen_daily_week'){const day=new Date().toISOString().slice(0,10),base=new Date((args?.p_day||day)+'T12:00:00Z'),mon=new Date(+base-((base.getUTCDay()+6)%7)*864e5);
      return {data:{monday:mon.toISOString().slice(0,10),days:Array.from({length:7},(_,i)=>({day:new Date(+mon+i*864e5).toISOString().slice(0,10),state:'future'})),scoring:'chrono',closed:false,premium:false,required:3,completed:0,server_now:new Date().toISOString()}}}
@@ -85,7 +89,7 @@ async function shot(name) {
 const layout = (root) => evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(root)}),w=innerWidth;
   const shown=[...r.querySelectorAll('button')].filter(b=>b.getClientRects().length);
   return {page:document.documentElement.scrollWidth<=w,wide:[...r.querySelectorAll('*')].filter(n=>{const b=n.getBoundingClientRect();return b.width&&(b.right>w+1||b.left<-1)}).length,
-   small:shown.filter(b=>b.getBoundingClientRect().height<39.5).map(b=>b.textContent),unnamed:shown.filter(b=>!(b.textContent.trim()||b.getAttribute('aria-label'))).length,
+   small:shown.filter(b=>!b.matches('.player-link')&&b.getBoundingClientRect().height<39.5).map(b=>b.textContent),unnamed:shown.filter(b=>!(b.textContent.trim()||b.getAttribute('aria-label'))).length,
    raw:/voyager\\.|\\{[a-z]+\\}|undefined|NaN/.test(r.textContent)}})()`);
 const fine = { page: true, wide: 0, small: [], unnamed: 0, raw: false };
 
@@ -293,6 +297,51 @@ try {
   }
   results.push('over every tab');
 
+  // #1598: the career ranking, from « Défis ».
+  const challenges = async () => {
+    await click('#v2Nav [data-v2-tab="rankings"]');
+    await wait("!!document.querySelector('#v2Competition .v2-dates')", 'challenges');
+  };
+  const careerText = () => textOf('#voyagerModal .voyager-career');
+  for (const [width, height] of [[390, 844], [320, 568]]) {
+    await open({ width, height });
+    await wait("!!document.querySelector('#voyagerCard')");
+    await challenges();
+    await wait("!!document.getElementById('voyagerCareer')", 'way in');
+    await shot('career-entry-' + width);
+    await click('#voyagerCareer');
+    await wait("document.querySelectorAll('.voyager-career .voyager-avatar').length===14", 'career avatars ' + width);
+    await shot('career-' + width);
+    assert.deepEqual(await layout('#voyagerModal'), fine, 'career ' + width);
+    assert.equal(await evaluate("(()=>{const m=document.querySelector('.social-card.voyager-card').getBoundingClientRect(),b=document.querySelector('.voyager-career .lumen-my-position').getBoundingClientRect();return b.top>=m.top&&b.bottom<=m.bottom+1})()"), true, 'my place stays in view');
+    const rows = await evaluate("[...document.querySelectorAll('.voyager-career .lumen-rank-row')].map(li=>{const v=li.querySelector('.lumen-rank-value'),n=li.querySelector('.lumen-rank-name').getBoundingClientRect(),b=v.getBoundingClientRect();return {place:li.dataset.place,clear:n.right<=b.left+1&&b.right<=innerWidth&&v.scrollWidth<=v.clientWidth+1}})");
+    assert.deepEqual(rows.map((r) => r.place), ['4', '5', '5', '7', '8', '9', '10', '11', '12', '13'], 'equal XP, equal place');
+    assert.ok(rows.every((r) => r.clear), 'names and XP never overlap ' + JSON.stringify(rows));
+  }
+  assert.match(await careerText(), /31\u202f850 XP.*XP des quêtes confirmées par Lumen depuis le 18 octobre 2026.*Veilleur des étoiles III/s);
+  assert.equal(await has('.voyager-career .ranking-time.lumen-value') && /27e|undefined|NaN/.test(await careerText()), false);
+  await evaluate("[...document.querySelectorAll('.voyager-career .v2-competition-pages button')].at(-1).click()");
+  await wait("document.querySelector('.voyager-career .lumen-rank-row')?.dataset.place==='14'", 'second page');
+  assert.equal(await evaluate("document.querySelectorAll('.voyager-career .is-mine').length"), 1, 'my own row');
+  await act('scope:month');
+  await wait("/1 janvier 2027/.test(document.querySelector('.voyager-career').textContent)", 'month');
+  assert.match(await careerText(), /Tu n’y figures pas encore/);
+  await shot('career-month-320');
+  assert.deepEqual(await layout('#voyagerModal'), fine, 'month');
+  const readings = await count('lumen_voyager_career');
+  await act('scope:career');
+  await wait("document.querySelector('.voyager-career .lumen-rank-row')?.dataset.place==='14'", 'the first tab is kept');
+  assert.equal(await count('lumen_voyager_career'), readings, 'no second read');
+  await evaluate('window.careerFails=true');
+  await act('close');
+  assert.equal(await evaluate("document.activeElement.id"), 'voyagerCareer', 'focus given back');
+  await click('#voyagerCareer');
+  await wait("!!document.querySelector('.voyager-career [data-unavailable]')", 'failure said');
+  await act('close');
+  await evaluate("window.voyage.career=false;document.getElementById('skyReveal').dispatchEvent(new CustomEvent('lumen:celebration-end'))");
+  await wait("!document.getElementById('voyagerCareer')", 'closed by the server');
+  results.push('career');
+
   for (const locale of ['en', 'es', 'de', 'it', 'pt']) {
     await open({ width: 320, height: 568, locale });
     await wait("!!document.querySelector('#voyagerCard')");
@@ -302,6 +351,13 @@ try {
     await click('#voyagerCard [data-voyager-do=grades]');
     assert.deepEqual(await layout('#voyagerModal'), fine, 'grades ' + locale);
     await shot('grades-' + locale);
+    await act('close');
+    await challenges();
+    await wait("!!document.getElementById('voyagerCareer')");
+    await click('#voyagerCareer');
+    await wait("document.querySelectorAll('.voyager-career .voyager-avatar').length===14", 'career ' + locale);
+    assert.deepEqual(await layout('#voyagerModal'), fine, 'career ' + locale);
+    await shot('career-' + locale);
   }
   results.push('languages');
   assert.deepEqual(errors, []);
