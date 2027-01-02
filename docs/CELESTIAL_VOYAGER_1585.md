@@ -61,7 +61,7 @@ Un nouveau chapitre ajoute une ligne au catalogue (`voyager-catalogue.js` et une
   trois par adversaire et par jour de Paris. Ni égalité, ni abandon, ni grille différente, ni invité,
   ni compte QA. Les compagnons n'ont pas de compte et ne comptent jamais.
 - **Série** : jours officiels consécutifs, sans rattrapage. La meilleure série reste acquise.
-- **Invitations** : seulement en mode « Ouvert à tous » (#1590, migration `20270102100000_voyager_invites_1590.sql`).
+- **Invitations** : seulement en mode « Ouvert à tous » (#1590, migration `20270102110000_voyager_invites_1590.sql`).
   Éteint ou en pilote : aucun code, aucune arrivée enregistrée, rien au rattachement d'un invité. Ensuite, lien `/go/?s=invite&i=<code opaque>`. Le filleul a moins de 48 heures, un seul
   parrain, et compte quand il a un compte et a réussi la première quête. Le parrain ne sait jamais qui.
   Limite connue : le code se perd si le lien s'ouvre dans le navigateur interne d'une application, ou si

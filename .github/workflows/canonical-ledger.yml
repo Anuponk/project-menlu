@@ -1505,8 +1505,8 @@ jobs:
           LUMEN_SQL_FIXTURE: '1'
         run: |
           psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
-            -f supabase/migrations/20270102100000_voyager_invites_1590.sql \
-            -f supabase/migrations/20270102100000_voyager_invites_1590.sql \
+            -f supabase/migrations/20270102110000_voyager_invites_1590.sql \
+            -f supabase/migrations/20270102110000_voyager_invites_1590.sql \
             -f scripts/fixtures/celestial-voyager-1585.sql \
             -f scripts/fixtures/voyager-invites-1590.sql
       - name: Verify that a test guest is counted in no guest statistic, signed up or not (#1582)
