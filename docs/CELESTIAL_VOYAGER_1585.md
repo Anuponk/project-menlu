@@ -3,7 +3,8 @@
 Grades, distinctions à niveaux, avatars et invitations, lus dans les preuves que Lumen possède déjà.
 
 **État : migration `20270101100000_celestial_voyager_1585.sql` appliquée en production le 01/01/2027, avec
-l'accord du propriétaire. Mode « Désactivé ».** Allumer le pilote demande un accord séparé.
+l'accord du propriétaire. Pilote allumé le 02/01/2027 pour le seul compte du propriétaire.** L'ouverture à tous
+demande un accord séparé.
 
 ## Les trois modes (#1590)
 
@@ -36,6 +37,9 @@ Chaque grade demande un jalon **et** ses XP. XP retenus = le plus grand entre le
 
 Calibrage : une première victoire donne au moins 10 XP (relevé agrégé du 01/01/2027 sur 72 comptes :
 15 à 19 en moyenne, 13,3 au minimum). Un jalon prouvé n'est donc jamais bloqué par les XP.
+À l'écran, seuls les XP possédés sont écrits : la progression se lit en jalons et chaque famille a une
+infobulle courte (décision du 02/01/2027). Les seuils d'XP restent une règle du serveur ; si un jalon est
+atteint avant ses XP, l'écran dit « Encore quelques quêtes pour ce niveau ».
 Un nouveau chapitre ajoute une ligne au catalogue (`voyager-catalogue.js` et une migration).
 
 ## Distinctions (#1587, #1589)
@@ -58,7 +62,8 @@ Un nouveau chapitre ajoute une ligne au catalogue (`voyager-catalogue.js` et une
   trois par adversaire et par jour de Paris. Ni égalité, ni abandon, ni grille différente, ni invité,
   ni compte QA. Les compagnons n'ont pas de compte et ne comptent jamais.
 - **Série** : jours officiels consécutifs, sans rattrapage. La meilleure série reste acquise.
-- **Invitations** : lien `/go/?s=invite&i=<code opaque>`. Le filleul a moins de 48 heures, un seul
+- **Invitations** : seulement en mode « Ouvert à tous » (#1590, migration `20270102110000_voyager_invites_1590.sql`).
+  Éteint ou en pilote : aucun code, aucune arrivée enregistrée, rien au rattachement d'un invité. Ensuite, lien `/go/?s=invite&i=<code opaque>`. Le filleul a moins de 48 heures, un seul
   parrain, et compte quand il a un compte et a réussi la première quête. Le parrain ne sait jamais qui.
   Limite connue : le code se perd si le lien s'ouvre dans le navigateur interne d'une application, ou si
   l'application Android n'utilise pas le même navigateur.

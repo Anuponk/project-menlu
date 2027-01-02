@@ -61,6 +61,10 @@
       "older_client": "works",
       "why": "Tables et fonctions nouvelles, livrées éteintes ; aucune écriture sur les scores, badges, XP ou achats. Un client plus ancien n'appelle rien ; un client plus récent sans la migration n'affiche rien."
     },
+    "20270102110000_voyager_invites_1590.sql": {
+      "older_client": "works",
+      "why": "Mêmes fonctions, une condition de plus et un champ « invites ». Un client plus ancien partage le lien ordinaire quand le code est refusé ; un client plus récent sans la migration ne demande aucun code."
+    },
     "20270101110000_guest_test_journeys_1582.sql": {
       "older_client": "works",
       "why": "Lectures du cockpit seulement : mêmes noms, mêmes paramètres, même forme de réponse, moins de profils de test comptés. Aucune écriture."

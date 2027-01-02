@@ -41,12 +41,14 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
   const bar = (have, total, label) =>
     '<span class="voyager-bar" role="progressbar" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + have + '"><i style="width:' +
     (total ? Math.round((100 * have) / total) : 100) + '%"></i></span>';
-  // What is still missing: the milestone first, the XP only when it is the one that waits.
-  const progress = (next) => {
-    const waitsXp = next.have >= next.need && next.xp < next.needXp;
-    const [have, total] = waitsXp ? [next.xp, next.needXp] : [next.have, next.need];
-    const text = waitsXp ? number(have) + ' / ' + xp(total) : number(have) + ' / ' + need(next.step);
-    return '<span class="voyager-progress"><span>' + esc(text) + '</span>' + bar(have, total, t('voyager.next', { name: name(next.step) })) + '</span>';
+  // Milestones only: the XP a level asks for is never shown next to the XP owned (#1586).
+  const progress = (next) =>
+    '<span class="voyager-progress"><span>' + esc(number(next.have) + ' / ' + need(next.step)) + '</span>' + bar(next.have, next.need, t('voyager.next', { name: name(next.step) })) +
+    (next.have >= next.need ? '<span>' + esc(t('voyager.almost')) + '</span>' : '') + '</span>';
+  // « Termine 1, 3 puis 5 constellations. »: the numbers come from the catalogue.
+  const tip = (track) => {
+    const [a, b, c] = stepsOf(track).map((step) => step.target);
+    return word('tip', track, { a, b, c });
   };
 
   // --- Mon espace ---------------------------------------------------------------------
@@ -97,6 +99,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     release = null,
     draft = null,
     slot = 'guardian',
+    tipped = null,
     status = '',
     busy = false;
   const screens = {
@@ -107,21 +110,22 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
         title: t('voyager.grades'),
         body:
           '<div class="voyager-hero">' + avatar(model) + '<div><small>' + esc(t('voyager.current')) + '</small>' + grade(model.grade) + '<small>' + esc(xp(model.xp)) + '</small></div></div>' +
-          (at ? '<p class="voyager-next"><b>' + esc(t('voyager.next', { name: name(at.step) })) + '</b>' + progress(at) + '<small>' + esc(xp(at.needXp)) + '</small></p>' : '<p>' + esc(t('voyager.top')) + '</p>') +
+          (at ? '<p class="voyager-next"><b>' + esc(t('voyager.next', { name: name(at.step) })) + '</b>' + progress(at) + '</p>' : '<p>' + esc(t('voyager.top')) + '</p>') +
           '<h3>' + esc(t('voyager.journey')) + '</h3><ol class="voyager-journey">' +
           GRADE_TRACKS.map((track) => {
             const steps = stepsOf(track);
             const reached = steps.filter((step) => GRADE_STEPS.indexOf(step) <= index);
             const here = model.grade.track === track;
-            const next = steps.find((step) => GRADE_STEPS.indexOf(step) > index);
             return (
               '<li data-state="' + (here ? 'now' : reached.length ? 'won' : 'locked') + '"' + (here ? ' aria-current="step"' : '') + '>' + iconSvg(track) +
-              '<div><strong>' + esc(word('name', track)) + '</strong>' + (here ? ' <em>' + esc(t('voyager.current')) + '</em>' : '') +
-              '<small>' + esc(next ? roman(next.level) + ' · ' + need(next) + ' · ' + xp(next.xp) : t('voyager.acquired')) + '</small></div>' +
-              '<span class="voyager-pills" data-many="' + (steps.length > 3) + '">' + steps.map((step) => '<i data-won="' + reached.includes(step) + '"><span aria-hidden="true">' + roman(step.level) + '</span><span class="lumen-sr">' + esc(name(step) + ' · ' + t(reached.includes(step) ? 'voyager.acquired' : 'voyager.locked')) + '</span></i>').join('') + '</span></li>'
+              '<div>' + button('tip:' + track, '<strong>' + esc(word('name', track)) + '</strong><span class="voyager-info" aria-hidden="true">i</span>',
+                { cls: 'voyager-tip-open', attrs: ' aria-label="' + esc(t('voyager.tipOpen', { name: word('name', track) })) + '" aria-expanded="' + (tipped === track) + '" aria-controls="voyagerTip-' + track + '"' }) +
+              (here ? '<em>' + esc(t('voyager.current')) + '</em>' : '<small>' + esc(t(reached.length ? 'voyager.acquired' : 'voyager.locked')) + '</small>') + '</div>' +
+              '<span class="voyager-pills" data-many="' + (steps.length > 3) + '">' + steps.map((step) => '<i data-won="' + reached.includes(step) + '"><span aria-hidden="true">' + roman(step.level) + '</span><span class="lumen-sr">' + esc(name(step) + ' · ' + t(reached.includes(step) ? 'voyager.acquired' : 'voyager.locked')) + '</span></i>').join('') + '</span>' +
+              '<p class="voyager-tip" id="voyagerTip-' + track + '" role="status"' + (tipped === track ? '' : ' hidden') + '>' + esc(tip(track)) + '</p></li>'
             );
           }).join('') +
-          '</ol><p class="voyager-note">' + esc(t('voyager.permanent')) + ' ' + esc(t('voyager.xpRule')) + '</p>',
+          '</ol><p class="voyager-note">' + esc(t('voyager.permanent')) + '</p>',
       };
     },
     titles: (model) => ({
@@ -131,7 +135,8 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
         model.titles.map(({ track, current, next }) =>
           '<li>' + button('title:' + track,
             iconSvg(track) + '<span><strong>' + esc(current ? name(current) : word('name', track)) + '</strong>' +
-            (next ? '<small>' + esc(name(next.step)) + '</small>' + progress(next) : '<small>✓ ' + esc(t('voyager.acquired')) + '</small>') + '</span>',
+            (current ? '' : '<small>' + esc(t('voyager.locked')) + '</small>') + '<small>' + esc(word('goal', track)) + '</small>' +
+            (next ? progress(next) : '<small>✓ ' + esc(t('voyager.acquired')) + '</small>') + '</span>',
             { cls: 'voyager-title', attrs: ' data-state="' + (current ? 'won' : 'locked') + '"' }) + '</li>').join('') +
         '</ul>',
     }),
@@ -146,6 +151,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
         body:
           '<div class="voyager-hero" data-state="' + (current ? 'won' : 'locked') + '">' + iconSvg(track) + '<div>' + (current ? grade(current) : '<span class="voyager-level">' + esc(t('voyager.locked')) + '</span>') + '</div></div>' +
           (next ? '<p class="voyager-next"><b>' + esc(t('voyager.next', { name: name(next.step) })) + '</b>' + progress(next) + '</p>' : '') +
+          '<p class="voyager-note">' + esc(word('goal', track)) + '</p>' +
           (rule ? '<p class="voyager-note">' + esc(t('voyager.' + rule)) + '</p>' : '') +
           '<ol class="voyager-steps">' +
           steps.map((step) => {
@@ -155,7 +161,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
               esc(won ? '✓ ' + (at ? t('voyager.acquiredOn', { date: date(at) }) : t('voyager.acquired')) : t(state === 'now' ? 'voyager.ongoing' : 'voyager.locked')) + '</small></li>';
           }).join('') +
           '</ol>' +
-          (track === 'ambassador' ? button('invite', esc(t('voyager.invite')), { cls: 'voyager-primary' }) : '') +
+          (track === 'ambassador' && model.invites ? button('invite', esc(t('voyager.invite')), { cls: 'voyager-primary' }) : '') +
           (current ? button('wear:' + track, esc(t(worn ? 'voyager.removeTitle' : 'voyager.equipTitle')), { cls: 'voyager-primary', attrs: locked() }) : ''),
       };
     },
@@ -213,10 +219,15 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       '<div class="social-card voyager-card"><div class="voyager-head"><button type="button" class="voyager-back" hidden><span aria-hidden="true">←</span></button>' +
       '<h2 id="voyagerTitle" tabindex="-1"></h2><button type="button" class="voyager-close" data-voyager-do="close"><span aria-hidden="true">×</span></button></div>' +
       '<p class="voyager-status" role="status"></p><div class="voyager-body"></div></div>';
-    root.addEventListener('click', (event) => (event.target === root ? close() : act(event)));
+    root.addEventListener('click', (event) => {
+      if (event.target === root) return close();
+      if (tipped && !event.target.closest('[data-voyager-do],.voyager-tip')) return showTip(null);
+      act(event);
+    });
     root.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
+        if (tipped) return showTip(null);
         return close();
       }
       if (event.key !== 'Tab') return;
@@ -242,7 +253,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
       }
     }
     view = { name: next, track };
-    draft = null;
+    draft = tipped = null;
     status = '';
     root.hidden = false;
     render();
@@ -257,6 +268,12 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     release = null;
     if (origin?.isConnected) origin.focus({ preventScroll: true });
     origin = null;
+  }
+  // One explanation at a time, inside its card: it hides nothing and the same button closes it.
+  function showTip(track) {
+    tipped = track;
+    render();
+    if (track) $('voyagerTip-' + track)?.scrollIntoView({ block: 'nearest' });
   }
   async function equip(look) {
     if (busy) return;
@@ -283,6 +300,7 @@ export function createVoyagerView({ document: doc, t, locale, voyager, nickname,
     const [what, value] = node.dataset.voyagerDo.split(':');
     if (what === 'close') return close();
     if (what === 'invite') return void onInvite(node);
+    if (what === 'tip') return showTip(tipped === value ? null : value);
     if (what === 'slot') slot = value;
     else if (what === 'item') draft[slot] = value;
     else if (what === 'save') return void equip({ ...voyager.model()?.look, ...draft });

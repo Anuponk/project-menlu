@@ -70,7 +70,7 @@ test('drawings: every item and track, an unknown one falls back, no outside file
   assert.doesNotMatch(all, /href|url\(|NaN|undefined/);
 });
 test('every level, item and condition has its words in six languages', async () => {
-  const words = [...new Set([...GRADE_STEPS, ...TITLE_STEPS].flatMap((s) => ['name.' + s.track, 'need.' + s.metric])), ...ITEMS.map((i) => 'item.' + i.id)];
+  const words = [...new Set([...GRADE_STEPS, ...TITLE_STEPS].flatMap((s) => ['name.' + s.track, 'need.' + s.metric, (GRADE_STEPS.includes(s) ? 'tip.' : 'goal.') + s.track])), ...ITEMS.map((i) => 'item.' + i.id)];
   for (const code of ['fr', 'en', 'es', 'de', 'it', 'pt']) {
     const messages = locales[code]?.messages ?? (await import(`../src/ui/locales/${code}.js`)).default;
     for (const word of words) assert.ok(messages['voyager.' + word], code + ' ' + word);
@@ -189,9 +189,19 @@ test('appearances: one grouped read per ten minutes, missing names and failures 
   assert.equal(w.calls.at(-1)[1].p_nicknames.length, 60);
 });
 test('invitation: one code per account; kept for a new player only, given once', async () => {
-  const w = client({ data: (name) => (name === 'lumen_voyager_invite' ? 'abcdef012345' : answer()) });
-  assert.equal(await w.state.inviteCode(), await w.state.inviteCode());
-  assert.equal(w.calls.length, 1);
+  const w = client({ data: (name) => (name === 'lumen_voyager_invite' ? 'abcdef012345' : answer({ invites: true })) });
+  await w.state.refresh();
+  assert.equal(await w.state.inviteCode(), 'abcdef012345');
+  assert.equal(await w.state.inviteCode(), 'abcdef012345');
+  assert.equal(w.calls.length, 2);
+  // The pilot, or a server that says nothing: no code is even asked for.
+  for (const invites of [false, undefined]) {
+    const pilot = client({ data: answer({ invites }) });
+    await pilot.state.refresh();
+    assert.equal(await pilot.state.inviteCode(), null);
+    assert.equal(pilot.calls.length, 1);
+    assert.equal(pilot.state.model().titles.some((title) => title.track === 'ambassador'), false);
+  }
   const href = inviteUrl('https://lumen.nopuna.fr/go/?s=invite', 'abcdef012345');
   assert.equal(href, 'https://lumen.nopuna.fr/go/?s=invite&i=abcdef012345');
   let now = 1e12, out = false;
