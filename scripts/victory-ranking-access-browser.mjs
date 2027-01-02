@@ -36,20 +36,23 @@ const progress = {
   daily: { dates: {}, rewards: {} }, challenges: {}, xp: 40, skyScore: 4, skyHistoryVersion: 4, shards: 3,
   autonomySeen: 1, fullBadgeIntroSeen: 1, speedBadgeIntroSeen: 1, autoCrossUnlockSeen: 1,
 };
+// #1580: the guest is the only ranked player (0:30) and nine simulated times complete the ten
+// lines; the first one is faster.
+const ALONE = Array.from({ length: 9 }, (_, i) => ({ id: i, nickname: 'Repère ' + i, score: 25 + i * 9 }));
 // The guest's anonymous session and the public reads it needs. `__place` is the guest's
 // place on the quest (18 ranked players: two pages of the full list); one virtual companion runs 2:15.
-const fixture = (place) => `
+const fixture = (place, alone) => `
 delete Object.getPrototypeOf(navigator).serviceWorker;
 localStorage.clear();localStorage.setItem('lumenSound','off');localStorage.setItem('lumenPushChoice','off');localStorage.setItem('lumen.locale','fr');
 localStorage.setItem('lumenWelcomeDayV1',new Date().toLocaleDateString('en-CA'));
 for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
 localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(progress))});
-window.__place=${place};window.__guestCalls=[];window.__mainCalls=[];
+window.__place=${place};window.__players=${alone ? 1 : 18};window.__marks=${JSON.stringify(alone ? ALONE : [{ id: 7, nickname: 'Écho Véga', score: 135 }])};window.__guestCalls=[];window.__mainCalls=[];
 (()=>{
 const GUEST='00000000-0000-4000-8000-00000000a001';
 const row=p=>({position:p,place:p,nickname:p===window.__place?'Gardien-4821':'Joueur '+p,score:p*30,mine:p===window.__place});
-const page=(offset,limit)=>{const n=18,rows=[];for(let p=offset+1;p<=Math.min(n,offset+limit);p++)rows.push(row(p));
- return {scoringVersion:2,participating:true,participants:n,realParticipants:n,top:[1,2,3].map(row),rows,more:offset+rows.length<n,personal:{...row(window.__place)}}};
+const page=(offset,limit)=>{const n=window.__players,rows=[];for(let p=offset+1;p<=Math.min(n,offset+limit);p++)rows.push(row(p));
+ return {scoringVersion:2,participating:true,participants:n,realParticipants:n,top:[1,2,3].slice(0,n).map(row),rows,more:offset+rows.length<n,personal:{...row(window.__place)}}};
 const server={profile:null,receipts:new Map()};
 const make=(url,key,options)=>{
  const guest=options?.auth?.storageKey==='lumenGuestAuthV1';
@@ -77,9 +80,9 @@ const make=(url,key,options)=>{
    if(name==='lumen_get_legacy_command')return {data:server.receipts.get(args.p_operation_id)??null,error:null};
    if(name==='lumen_ranking_begin')return {data:{eligible:true},error:null};
    if(name==='lumen_ranking_finish')return {data:{status:'confirmed',improved:true},error:null};
-   if(name==='lumen_ranking_board'){const p=page(0,13);return {data:{participating:true,realParticipants:18,reason:'improved',top:p.top,personal:p.personal},error:null}}
+   if(name==='lumen_ranking_board'){const p=page(0,13);return {data:{participating:true,realParticipants:window.__players,reason:'improved',top:p.top,personal:p.personal},error:null}}
    if(name==='lumen_competition_ranking')return {data:page(args.p_offset,args.p_limit),error:null};
-   if(name==='lumen_companions')return {data:{version:1,companions:args.p_kind==='quest'?[{id:7,nickname:'Écho Véga',score:135}]:[]},error:null};
+   if(name==='lumen_companions')return {data:{version:1,companions:args.p_kind==='quest'?window.__marks:[]},error:null};
    if(name==='lumen_signup_funnel_step'||name==='lumen_guest_journey_sync')return {data:true,error:null};
    return {data:null,error:{code:'PGRST202'},status:404};
   }};
@@ -88,8 +91,8 @@ const mocked={createClient:make};
 Object.defineProperty(window,'supabase',{configurable:true,get:()=>mocked,set:()=>{}});
 })();
 `;
-async function winAsGuest(place) {
-  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: fixture(place) });
+async function winAsGuest(place, alone = false) {
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: fixture(place, alone) });
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   await until('!!window.lumenDiagnostics');
@@ -193,7 +196,7 @@ export async function verifyVictoryRankingAccess(browser) {
       assert.deepEqual(list.positions, [4, 5, 6, 7, 8, 9, 10, 11, 12, 13], label + ': the human places 4 to 13 on the first page');
       assert.equal(list.companions.length, 1, label + ': one virtual companion ' + JSON.stringify(list));
       assert.match(list.companions[0], /Écho Véga.*2:15/, label + ': the companion is a time mark');
-      assert.equal(list.note, true, label + ': one notice says that simulated times complete the list');
+      assert.equal(list.note, false, label + ': no notice under the list (#1580): the game rules say it');
       assert.equal(list.mine.length, 1, label + ': the guest sees its own row once ' + JSON.stringify(list.mine));
       assert.match(list.mine[0], /Gardien-4821/, label + ': under its temporary nickname');
       assert.equal(list.next, true, label + ': 18 players: a next page');
@@ -208,6 +211,31 @@ export async function verifyVictoryRankingAccess(browser) {
       assert.equal(await guestCalls(['lumen_ranking_begin', 'lumen_ranking_finish', 'lumen_commit_legacy_command']), writes, label + ': reading the rankings wrote no score');
       results.push({ width, height, place, trophyUnderFinger: true, adventureRankingOpens: true, guestFullRanking: true, pages: true, companions: true, backToSummary: true, noScoreWrite: true });
     }
+  }
+  // #1580: the podium of the summary is the head of the full ranking, sorted by time.
+  for (const [width, height] of [
+    [360, 640],
+    [360, 740],
+  ]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+    await winAsGuest(1, true);
+    const label = `${width}x${height}, one player`;
+    const PODIUM = (root) => `[...document.querySelectorAll('${root} .lumen-step')].sort((a,b)=>a.dataset.position-b.dataset.position).map(e=>[e.querySelector('.lumen-medal-rank').textContent,e.querySelector('.ranking-name').textContent,e.querySelector('.lumen-value').textContent].join(' '))`;
+    const podium = await evaluate(PODIUM('#skyRevealPodium'));
+    assert.deepEqual(podium, ['1 Repère 0 0:25', '2 Gardien-4821 0:30', '3 Repère 1 0:34'], label);
+    const summary = await evaluate(`(()=>{const e=document.getElementById('skyReveal'),box=n=>n.getBoundingClientRect(),actions=box(e.querySelector('.sky-reveal-actions')),p=box(document.querySelector('#skyRevealPodium .lumen-podium'));
+      return {tile:document.querySelector('#skyRevealRank strong').textContent,lead:!!document.querySelector('#skyRevealRank small'),virtual:/virtuel|simulé/i.test(e.textContent),clear:p.bottom<=actions.top+1,wide:document.documentElement.scrollWidth>innerWidth}})()`);
+    assert.deepEqual(summary, { tile: 'Ton rang officiel\u00a0:\u00a01re', lead: false, virtual: false, clear: true, wide: false }, label);
+    await shot(`summary-alone-${width}x${height}`);
+    await evaluate(`document.querySelector('#skyRevealRank .victory-rank-all').click()`);
+    await until(`document.querySelectorAll('#groupRankingBody .v2-competition-list > li').length>0`, label);
+    assert.deepEqual(await evaluate(PODIUM('#groupRankingBody')), podium, label + ': the same podium');
+    const lines = await evaluate(`[...document.querySelectorAll('#groupRankingBody .v2-competition-list > li .lumen-rank')].map(e=>Number(e.textContent))`);
+    assert.deepEqual(lines, [4, 5, 6, 7, 8, 9, 10], label + ': the list continues after the podium');
+    assert.equal(await evaluate(`/virtuel|simulé/i.test(document.getElementById('groupRankingModal').textContent)`), false, label);
+    await shot(`full-alone-${width}x${height}`);
+    await evaluate(`document.getElementById('groupRankingClose').click()`);
+    results.push({ width, height, onePlayer: true, samePodium: true, listContinues: true });
   }
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   return results;

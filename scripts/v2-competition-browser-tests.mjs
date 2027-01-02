@@ -319,7 +319,7 @@ try {
   assert.equal(await questLabel(), 'Quête 1');
   await capture('07-quest-390');
   // #1545: thirty virtual companions join the list of a quest: all reachable over the
-  // pages, as plain rows under one notice (#1580); the podium of three players stays human.
+  // pages, as plain rows without any notice (#1580). The times decide: one of them is second, on the podium.
   await evaluate(
     'window.__companions=Array.from({length:30},(_,i)=>({id:i,nickname:"Compagnon"+i,score:52+i*4}))',
   );
@@ -339,22 +339,25 @@ try {
       `document.querySelector('.v2-competition-board').getAttribute('aria-busy')==='false'`,
     );
     const page = await evaluate(`(()=>{const root=document.querySelector('.v2-competition-board'),
-      list=[...root.querySelectorAll('.is-companion')],next=root.querySelector('.v2-competition-pages button:last-child');
+      list=[...root.querySelectorAll('.lumen-rank-row.is-companion')],next=root.querySelector('.v2-competition-pages button:last-child');
       return {ids:list.map(e=>Number(e.dataset.companion)),tags:list.some(e=>/Virtuel|✧/.test(e.textContent)),notice:root.textContent.includes('temps simulés'),
        ranked:list.some(e=>e.dataset.place),humans:root.querySelectorAll('.lumen-rank-row:not(.is-companion)').length,
-       podium:root.querySelector('.lumen-podium').textContent,wide:root.scrollWidth>root.clientWidth,next:!!next&&!next.disabled}})()`);
-    assert.deepEqual([page.tags, page.notice, page.ranked, page.wide], [false, true, false, false]);
-    assert(!page.podium.includes('Compagnon'), 'human podium');
+       podium:[...root.querySelectorAll('.lumen-step')].sort((a,b)=>a.dataset.position-b.dataset.position).map(e=>e.querySelector('.ranking-name').textContent),wide:root.scrollWidth>root.clientWidth,next:!!next&&!next.disabled}})()`);
+    assert.deepEqual(
+      [page.tags, page.notice, page.ranked, page.wide],
+      [false, false, false, false],
+    );
+    assert.deepEqual(page.podium, ['All 1', 'Compagnon0', 'All 2'], 'the three best times');
     if (!companions.length) await capture('07-quest-companions-390');
     companions.push(...page.ids);
     humans += page.humans;
     if (!page.next) break;
     await click('.v2-competition-board .v2-competition-pages button:last-child');
   }
-  assert.equal(humans, 24);
+  assert.equal(humans, 25);
   assert.deepEqual(
     [...companions].sort((x, y) => x - y),
-    Array.from({ length: 30 }, (_, i) => i),
+    Array.from({ length: 29 }, (_, i) => i + 1),
   );
   await evaluate('window.__companions=[]');
   await click('[data-competition-view="board"]');
@@ -364,6 +367,28 @@ try {
   assert.equal(await campaign(), normal);
   await click('#v2HeaderContext .v2-competition-back');
   assert.equal(await evaluate("!document.getElementById('mapModal').hidden"), true);
+
+  // #1580, the owner's phone on 02/01: a solved quest with one player. Its podium showed one
+  // card while the list below had lines 2 and 3; both now come from the same order.
+  await evaluate(
+    'window.__questPlayers=1;window.__companions=Array.from({length:9},(_,i)=>({id:i,nickname:"Repère "+i,score:44+i*41}))',
+  );
+  await click('#v2Nav [data-v2-tab="sky"]');
+  await adventureSky();
+  await click('#v2Sky .v2-quest-row[data-state="solved"]');
+  await waitFor("document.querySelectorAll('#skyReveal .v2-competition-list > li').length>0");
+  const review =
+    await evaluate(`(()=>{const root=document.querySelector('#skyReveal .ranking'),steps=[...root.querySelectorAll('.lumen-step')].sort((a,b)=>a.dataset.position-b.dataset.position);
+    return {podium:steps.map(e=>e.querySelector('.ranking-name').textContent),podiums:root.querySelectorAll('.lumen-podium').length,
+     lines:[...root.querySelectorAll('.v2-competition-list .lumen-rank')].map(e=>Number(e.textContent)),names:[...root.querySelectorAll('.player-link')].map(e=>e.textContent),
+     marked:/virtuel|simulé/i.test(root.textContent),wide:document.documentElement.scrollWidth>innerWidth}})()`);
+  assert.deepEqual(review.podium, ['Repère 0', 'All 1', 'Repère 1']);
+  assert.deepEqual(review.lines, [4, 5, 6, 7, 8, 9, 10]);
+  assert.equal(new Set(review.names).size, 10, 'ten rows, no duplicate');
+  assert.deepEqual([review.podiums, review.marked, review.wide], [1, false, false]);
+  await capture('07-review-one-player');
+  await evaluate('delete window.__questPlayers;window.__companions=[]');
+  await click('#v2Nav [data-v2-tab="sky"]');
 
   // Both review entry points share the same shell; every tab must dismiss the review.
   for (const origin of ['sky', 'competition'])

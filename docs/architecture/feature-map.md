@@ -31,10 +31,11 @@ reader in `group-ranking.js`; V1 keeps its original reader.
 It reuses the shared podium, separates position from tied rank, and excludes podium
 and visible personal duplicates. V1 keeps its existing ranking services.
 Virtual companions (#1545): `ui/companions.js` reads `lumen_companions` apart and merges its marks into the
-general list of a quest or a day (`podium.js::createCompanionRow`); podium, ranks and headcount never see them.
+general list of a quest or a day; official ranks, rewards and headcount never see them.
 Rules, calibration and stop: `docs/VIRTUAL_COMPANIONS_1545.md`. Fill to ten (#1564): `companion_quest_fill`,
-`companion_control.fill_to`, migration `20261230100000_companions_fill_1564.sql`, server only. Comparison list (#1580):
-`companions.js::comparisonPodium` / `comparisonLines`, one notice, official place apart (`createMyPosition`).
+`companion_control.fill_to`, migration `20261230100000_companions_fill_1564.sql`, server only. One order by time (#1580):
+`companions.js::comparisonRows` / `comparisonPodium`, shared by `competition-ranking.js` and the victory podium
+(`ranking.js`); official place apart, information in the help dialog (`rules.rankings`).
 The V2 constellation
 detail (#1101) numbers rows 1–10, shows the local official record of the current grid
 revision and the caller's place from `lumen_my_quest_places(p_constellation)` (one

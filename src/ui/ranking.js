@@ -1,5 +1,6 @@
 import {createPodium,previousGridMark} from './podium.js';
 import { createTranslator } from './i18n.js';
+import { companionsAhead, comparisonPodium, comparisonRows } from './companions.js';
 
 const fr = createTranslator().t;
 
@@ -34,7 +35,7 @@ export function unrankedKey(data,personalBest){
 export const RANKING_FAILED_AFTER=3,RANKING_QUICK_RETRY_MS=5000;
 // #1371: mergedElsewhere(owner) tells a guest merged into an account (in another
 // browser) from a withdrawal by choice, asked only for a « withdrawn » board.
-export function createRankingView({client,getContext,format,document=globalThis.document,onUpdate=()=>{},onGroups=null,t=fr,setTimer=(fn,ms)=>setTimeout(fn,ms),mergedElsewhere=null}={}){
+export function createRankingView({client,getContext,format,document=globalThis.document,onUpdate=()=>{},onGroups=null,t=fr,setTimer=(fn,ms)=>setTimeout(fn,ms),mergedElsewhere=null,loadCompanions=null}={}){
  const root=document.createElement('section');root.className='ranking';root.hidden=true;root.setAttribute('aria-label',t('ranking.board'));
  let generation=0,quest=null,owner=null,connection=null,operation=null,improvedForView=false,excludedForView=false,reasonForView=null,personalBest=null,animated=false,review=false,readBoard=null,failures=0;
  const reduced=()=>!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -55,13 +56,15 @@ export function createRankingView({client,getContext,format,document=globalThis.
  function rows(data){
   root.dataset.state='ready';delete root.dataset.sync;failures=0;root.replaceChildren();
   // Old backends return a window: never infer missing leaders or a total.
-  const top=(data.top??data.rows??[]).filter(r=>r.position<=3),mine=data.personal??data.rows?.find(r=>r.mine);
+  const players=(data.top??data.rows??[]).filter(r=>r.position<=3).sort((a,b)=>a.position-b.position),marks=data.companions??[],mine=data.personal??data.rows?.find(r=>r.mine);
   // #974: shared LUMEN podium (2–1–3 steps, celestial medallions), compact on the victory screen.
-  const list=createPodium(document,[...top].sort((a,b)=>a.position-b.position),{value:row=>format(row.score),t});
+  // #1580: the podium of the comparison, the head of the list that follows it. Ranks stay official.
+  const top=comparisonPodium(comparisonRows(players,marks)).top,ahead=companionsAhead(mine,marks);
+  const list=createPodium(document,top,{value:row=>format(row.score),t});
   for(const li of list.children){const row=top.find(r=>String(r.position)===li.dataset.position);if(row?.virtual)li.append(element('small','ranking-virtual',t('ranking.echo')))}
   root.append(list);
   const card=element('div','ranking-personal','');
-  if(mine&&mine.position>3){card.classList.add('ranking-mine');card.dataset.position=mine.position;card.append(element('strong','',t('ranking.yourPlace',{place:t('ranking.ordinal',{count:mine.place},{type:'ordinal'})})),element('span','ranking-time',format(mine.score)));
+  if(mine&&(mine.position>3||!top.some(r=>r.mine))){card.classList.add('ranking-mine');card.dataset.position=mine.position;card.append(element('strong','',t(ahead?'ranking.yourOfficialPlace':'ranking.yourPlace',{place:t('ranking.ordinal',{count:mine.place},{type:'ordinal'})})),element('span','ranking-time',format(mine.score)));
    const kept=previousGridMark(document,mine,t);if(kept)card.append(kept);
    const third=top.find(r=>r.position===3);if(third&&mine.score>third.score)card.append(element('small','',t('ranking.toPodium',{time:format(mine.score-third.score)})));
   }else if(!mine)card.append(element('span','',t(unrankedKey(data,personalBest))));
@@ -101,6 +104,7 @@ export function createRankingView({client,getContext,format,document=globalThis.
     status(t('ranking.syncing'),'pending','syncing');return;
    }
    const data=await (readBoard?readBoard(q):client.board(q));
+   const companions=loadCompanions?await Promise.resolve().then(()=>loadCompanions(q,data)).then(list=>Array.isArray(list)?list:[],()=>[]):[];
    let merged=false;
    if(data?.participating===false&&data?.withdrawn===true&&typeof mergedElsewhere==='function')merged=await Promise.resolve().then(()=>mergedElsewhere(owner)).then(v=>v===true,()=>false);
    if(token===generation&&quest===q&&getContext().owner===owner&&getContext().client===connection){
@@ -108,7 +112,7 @@ export function createRankingView({client,getContext,format,document=globalThis.
     improvedForView=improvedForView||!!captured?.improved||(!operation&&results.some(r=>r?.questId===q.id&&r.improved));
     excludedForView=excludedForView||captured?.status==='ineligible'||captured?.status==='refused'||captured?.status==='membership_required'; // #962
     reasonForView=captured?.reason??reasonForView;
-    rows({...data,merged,improved:improvedForView,excluded:excludedForView,reason:reasonForView});
+    rows({...data,companions,merged,improved:improvedForView,excluded:excludedForView,reason:reasonForView});
    }
   }catch{if(token===generation)status(globalThis.navigator?.onLine===false?(review?t('ranking.offline'):t('ranking.offlineSaved')):(review?t('ranking.unavailable'):t('ranking.syncPending')),globalThis.navigator?.onLine===false?'offline':review?'error':'pending')}
  }

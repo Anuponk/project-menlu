@@ -3,23 +3,47 @@
 Trente compagnons donnent des repères de temps dans les listes : sur **chaque quête publiée**, et
 dans le **Défi du jour**. Ils remplacent les « Échos » de #638.
 
-## Liste de comparaison uniforme (#1580, 1er janvier 2027)
+## Un seul ordre, celui des temps (#1580, 2 janvier 2027)
 
-**État : migration `20270101111000_companions_podium_1580.sql` écrite et testée, PAS appliquée. Compagnons
-toujours masqués ; leur réouverture demande l'accord du propriétaire.** Cette section remplace « Affichage » et
-la règle du podium ci-dessous, pour la liste d'une quête.
+**État : migration `20270102100000_companions_equal_order_1580.sql` écrite et testée, PAS appliquée (accord du
+propriétaire). En production : `20270101111000_companions_podium_1580.sql`, appliquée le 01/01/2027, qui
+repousse encore les temps simulés derrière le 3e joueur ; les deux interrupteurs sont ouverts.** Cette
+section remplace la règle du 31/12, « Affichage » et toute règle de podium réservé ci-dessous.
 
-- **Temps** : dès 3 joueurs affichés, un temps simulé est strictement au-delà du 3e, pénalités comprises ;
-  avec 1 ou 2 joueurs, au-delà du dernier. Un temps de #1545 qui respecte déjà le seuil ne change pas. Sinon :
-  seuil + 6 à 10 % de la référence par repère, un écart propre à la grille et au compagnon. Même valeur à
-  chaque lecture, ordre gardé, jamais deux temps égaux. Le seuil suit les scores, les retraits et la révision.
-- **Podium de comparaison** : les joueurs d'abord ; les temps simulés prennent seulement les places vides.
-- **Lignes** : même pseudo, chrono et style pour tous, sans étiquette ni signe. Une phrase sous la liste dit
-  que des temps simulés la complètent. La fiche ouverte au toucher dit toujours « Compagnon virtuel ».
-- **Numéros** : ce sont les lignes de la liste. Si des temps simulés précèdent le joueur, son rang officiel
-  est écrit à part, « Ton rang officiel ».
-- **Officiel, inchangé** : classement, podium de l'écran de victoire, effectif, points, récompenses,
-  notifications et statistiques restent humains. Défi du jour : règle de #1564.
+- **Ordre** : joueurs et temps simulés sont triés par temps, pénalités comprises, ex æquo à la même place.
+  Le podium est la tête de cet ordre, la liste en est la suite : ni doublon, ni place manquante. Vaut pour
+  une quête (bilan de victoire, bilan relu, classement complet) et pour le Défi du jour.
+- **Temps** : ceux de l'étalonnage, sans décalage. Une arrivée, un ex æquo ou un retrait n'en change aucun.
+  Défi du jour : 150 à 480 % de la médiane des joueurs classés à l'arrivée, 13 coefficients sur 15 entre 200
+  et 500 %. Les journées passées suivent la même règle.
+- **Présentation** : même ligne et même marche pour tous, sans étiquette ni phrase sous la liste. La fiche
+  ouverte au toucher ne propose qu'un duel d'entraînement et dit qu'il n'a aucun effet sur les récompenses
+  ni sur le classement officiel. L'accueil d'un duel dit toujours « compagnon virtuel ».
+- **Information** : « Aide LUMEN › Classements » (`rules.rankings`, six langues) dit que ces classements
+  peuvent inclure des temps simulés, podium compris. Ne jamais la retirer tant que des temps simulés
+  s'affichent, ni présenter la liste comme faite des seuls joueurs.
+- **Officiel, inchangé** : rang, effectif, points, badges, récompenses, récapitulatifs du Défi, semaine,
+  amis et statistiques restent humains. Si un temps simulé précède le joueur, « Ton rang officiel » est
+  écrit à part, et la tuile du bilan le dit aussi.
+- **Coût** : une lecture de 2 Ko de plus par bilan de victoire, aucune à partir de 15 joueurs classés.
+
+### Étalonnage mesuré le 02/01/2027
+
+Production, lecture seule, agrégats. « Devant le 3e » : un temps simulé entrerait dans les trois premiers ;
+avec un ou deux joueurs, il passe devant le dernier.
+
+| Joueurs classés | Grilles | Médiane humaine | Référence | 1er temps simulé (médiane) | Simulé 1er | Simulé devant le 3e |
+|---|---|---|---|---|---|---|
+| 1 | 746 | 100 s | 147 s | 193 s | 33 | 33 |
+| 2 | 158 | 89 s | 144 s | 198 s | 0 | 16 |
+| 3 | 67 | 54 s | 158 s | 211 s | 0 | 5 |
+| 4–5 | 733 | 61 s | 132 s | 195 s | 0 | 19 |
+| 6–9 | 351 | 43 s | 107 s | 170 s | 0 | 0 |
+| 10 et plus | 105 | 40 s | 61 s | aucun affiché | 0 | 0 |
+
+De 3 à 9 joueurs : 24 grilles sur 1 151 (2 %). Défi du jour, 31 journées : aucun temps simulé devant le 3e,
+premier temps à 1,87 fois la médiane. Les dix premières quêtes ont de 24 à 60 joueurs : aucun temps simulé.
+Aucune dérive : les coefficients ne changent pas.
 
 ## Complément jusqu'à 10 (#1564, 30 décembre 2026)
 

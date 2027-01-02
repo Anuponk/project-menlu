@@ -72,6 +72,8 @@ export default Object.freeze({
   'rules.mark': "Tap once to exclude a cell, twice to place a Guardian and three times to clear it.",
   'rules.touch': "On a touchscreen, after the guided lessons, hold a cell for half a second to place or remove a Guardian directly. Drag from an empty cell to mark exclusions. Drag from a marked cell to clear the marks you cross. Tap a Guardian again to remove it.",
   'rules.time': "Your official time includes 15 seconds per hint and 5 seconds per check or guided intervention.",
+  'rules.rankingsTitle': "Rankings",
+  'rules.rankings': "The ranking of a quest or of the Daily Challenge can include simulated times, so you can compare yourself when there are few players. They are sorted like the others, podium included. Your official rank, badges and rewards only count real players.",
   'rules.replayTitle': "Need a refresher?",
   'rules.replayCopy': "Replay quests 1 and 2 with step-by-step guidance. Your progress and rewards stay intact.",
   'rules.replay': "Replay the lessons",

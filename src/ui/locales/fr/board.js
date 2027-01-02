@@ -72,6 +72,8 @@ export default Object.freeze({
   'rules.mark': "Un appui écarte un emplacement, deux appuis y place un Gardien, trois appuis le libère.",
   'rules.touch': "Sur écran tactile, après l’apprentissage guidé, maintiens une case pendant une demi-seconde pour y poser directement un Gardien ou le retirer. Glisse depuis une case vide pour marquer des exclusions. Pars d’une case marquée pour effacer les marques traversées. Touche à nouveau un Gardien pour le retirer.",
   'rules.time': "Le chrono officiel ajoute 15 secondes par indice et 5 secondes par vérification ou intervention du Contrôle guidé.",
+  'rules.rankingsTitle': "Classements",
+  'rules.rankings': "Le classement d’une quête ou du Défi du jour peut inclure des temps simulés, pour te comparer quand il y a peu de joueurs. Ils sont triés comme les autres, podium compris. Ton rang officiel, tes badges et tes récompenses ne tiennent compte que des vrais joueurs.",
   'rules.replayTitle': "Besoin de revoir les bases ?",
   'rules.replayCopy': "Rejoue les quêtes 1 et 2 avec leur accompagnement pas à pas. Ta progression et tes récompenses restent intactes.",
   'rules.replay': "Refaire l’apprentissage",

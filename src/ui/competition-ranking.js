@@ -1,11 +1,5 @@
-import {
-  createPodium,
-  createRankRow,
-  createCompanionRow,
-  createMyPosition,
-  createEmptyRanking,
-} from './podium.js';
-import { comparisonLines, comparisonPodium, mergeCompanions } from './companions.js';
+import { createPodium, createRankRow, createMyPosition, createEmptyRanking } from './podium.js';
+import { companionsAhead, comparisonPodium, comparisonRows } from './companions.js';
 
 // A page is an authoritative server window, never an inferred list of opponents.
 // The position (not a tied rank) separates the three podium entries from the list.
@@ -64,6 +58,7 @@ export function createCompetitionRanking({
     offset = listOnly ? 3 : 0,
     last = null,
     companions = null,
+    podium = { top: [], rest: [] },
     busy = false;
   const starts = [offset],
     cache = new Map();
@@ -95,12 +90,15 @@ export function createCompetitionRanking({
       cache.set(next, data);
       last = data;
       root.replaceChildren();
-      // Simulated times listed before me shift my line: my official place is written apart.
-      const shifted =
-        data.personal?.position > 3 && marks.some((c) => c.score < data.personal.score);
-      const podium = listOnly ? { top: data.top, rest: marks } : comparisonPodium(data.top, marks);
+      // #1580: one order for the podium and the list. Simulated times listed before me shift
+      // my line: my official place is written apart.
+      const shifted = companionsAhead(data.personal, marks);
+      const firstPage = starts.length === 1;
+      if (firstPage) {
+        const players = [...data.top, ...data.rows.filter((r) => r.position > data.top.length)];
+        podium = comparisonPodium(comparisonRows(players, marks, { more: data.more }));
+      }
       if (!listOnly) {
-        // #1580: with fewer than three players, simulated times complete the podium.
         if (!podium.top.length) root.append(createEmptyRanking(document, t('groupRanking.empty')));
         else root.append(createPodium(document, podium.top, { value, t }));
         if (
@@ -122,35 +120,23 @@ export function createCompetitionRanking({
             label: t('ranking.officialPlace'),
           }),
         );
-      const previousPage = starts.length > 1 ? cache.get(starts.at(-2)) : null;
-      const rows = marks.length
-        ? comparisonLines(
-            mergeCompanions(data.rows, podium.rest, {
-              after: previousPage?.rows.filter((r) => r.position > 3).at(-1)?.score ?? null,
-              more: data.more,
-            }),
-            marks,
-            data.participants,
-          )
-        : data.rows.filter((r) => r.position > 3);
+      const rows = firstPage
+        ? podium.rest
+        : comparisonRows(data.rows, marks, {
+            previous: cache.get(starts.at(-2)).rows.at(-1),
+            more: data.more,
+          });
       if (rows.length) {
         const list = el('ol', 'lumen-rank-list v2-competition-list');
         for (const row of rows) {
-          if (row.companion) {
-            const mark = createCompanionRow(document, row, { value, t });
-            mark.dataset.companion = String(row.id);
-            list.append(mark);
-            continue;
-          }
           const item = createRankRow(document, row, { value, t });
-          item.dataset.position = String(row.position);
+          if (row.companion) item.dataset.companion = String(row.id);
+          else item.dataset.position = String(row.position);
           if (row.virtual) item.append(el('small', 'ranking-virtual', t('ranking.echo')));
           list.append(item);
         }
         root.append(list);
       }
-      // One notice for the whole list (#1580): no row is singled out.
-      if (marks.length) root.append(el('p', 'v2-competition-caption', t('ranking.virtualNote')));
       if (starts.length > 1 || data.more) {
         const nav = el('div', 'v2-competition-pages');
         const previous = el('button', '', t('v2.compPreviousPage')),
@@ -170,7 +156,7 @@ export function createCompetitionRanking({
         nav.append(previous, after);
         root.append(nav);
       }
-      onPage(data);
+      onPage(data, { top: podium.top, mineListed: rows.some((r) => r.mine) });
     } catch {
       if (request === token && owner() === account) {
         root.replaceChildren(el('p', 'v2-competition-status', t('v2.compUnavailableList')));

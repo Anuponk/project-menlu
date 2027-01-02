@@ -143,7 +143,8 @@ try {
   await waitFor(cardOpen);
   await onTop();
   await capture('04-companion');
-  assert.match(await evaluate("document.querySelector('.player-card').textContent"), /Compagnon virtuel.*1:00/s);
+  assert.match(await evaluate("document.querySelector('.player-card').textContent"), /1:00.*Duel d’entraînement/s);
+  assert.equal(await evaluate("/virtuel/i.test(document.querySelector('.player-card').textContent)"), false, 'no badge (#1580)');
   assert.equal(await evaluate("!!document.querySelector('.player-card-friend,.player-card-block')"), false);
   const before = await campaign();
   await click('.player-card-duel');
